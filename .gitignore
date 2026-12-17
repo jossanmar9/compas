@@ -28,3 +28,7 @@ docs/pdf/
 # Materials generats i entorn de prova dels PDF (pot contindre claus temporals)
 tmp/pdfs/
 output/pdf/
+rust/target/
+rust/ui/node_modules/
+rust/ui/dist/
+rust/app/gen/

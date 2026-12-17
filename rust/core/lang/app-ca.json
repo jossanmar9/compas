@@ -1,0 +1,7 @@
+{
+  "err.sessio": "Cal entrar primer.",
+  "err.ja_installat": "Compàs ja està configurat en este equip.",
+  "err.email": "El correu electrònic no és vàlid.",
+  "err.data_no_valida": "La data de «%s» no és vàlida.",
+  "err.ja_es_soci": "Esta persona ja té fitxa de soci."
+}

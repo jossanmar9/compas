@@ -1,0 +1,18 @@
+# Compàs en Rust (en construcció): el nucli (compas-core) i l'app d'escriptori i mòbil amb Tauri (compas-app).
+# La versió oficial continua sent la de PHP fins que esta ho faça tot.
+[workspace]
+resolver = "2"
+members = ["core", "app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+authors = ["José Vicente Sanjuan"]
+repository = "https://github.com/jossanmar9/compas"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "s"

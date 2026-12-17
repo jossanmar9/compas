@@ -1,0 +1,7 @@
+{
+  "err.sessio": "Hay que entrar primero.",
+  "err.ja_installat": "Compàs ya está configurado en este equipo.",
+  "err.email": "El correo electrónico no es válido.",
+  "err.data_no_valida": "La fecha de «%s» no es válida.",
+  "err.ja_es_soci": "Esta persona ya tiene ficha de socio."
+}
