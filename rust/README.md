@@ -12,6 +12,9 @@ Versió nova de Compàs feta en **Rust** amb **Tauri**: un sol programa per a Wi
 - **Permisos**: els mateixos rols (administrador, gestió, consulta) i capacitats.
 - **Persones**: cerca sense accents, filtres, fitxa, alta (amb avís de possibles duplicats), edició i eliminació.
 - **Socis**: número únic que no es torna a donar (ni després d'una baixa o d'esborrar-lo), tipus, alta, baixa i llista.
+- **Usuaris**: alta, rols, idioma, activar o desactivar i eliminar, sense quedar-se mai sense administrador/a. **Codi de recuperació** i «He oblidat la contrasenya» (amb el codi o amb el fitxer `recupera-acces`), com a PHP.
+- **Còpies de seguretat**: automàtica cada dia i en tancar (si hi ha canvis), manual, desar-ne una on es vulga, carpeta externa amb **xifrat compatible amb PHP** (els mateixos fitxers `.xifrat`), rotació, restaurar de la llista o d'un fitxer i eliminar.
+- **Configuració**: dades de l'entitat, tipus i exercici, idioma, logotip, textos dels documents i mòduls.
 - Textos en valencià i castellà, amb el vocabulari de cada tipus d'entitat (fallers, esportistes…).
 
 ## Com està fet
@@ -23,7 +26,7 @@ rust/
     tests/     proves del nucli
   app/         l'app de Tauri: només passa les ordres de la interfície al nucli
   ui/          la interfície (Svelte + TypeScript)
-  proves/      compatibilitat.py: PHP i Rust obrin les mateixes dades
+  proves/      compatibilitat.py: PHP i Rust obrin les mateixes dades i les mateixes còpies xifrades
 ```
 
 - **La base de dades és la mateixa que la de PHP** (`src/schema.sql`, compartit): les dues versions obrin les mateixes dades. Les contrasenyes es guarden igual (bcrypt `$2y$`), i l'ordre alfabètic (`COLLATE ALFA`) i la cerca sense accents funcionen igual.
@@ -45,10 +48,9 @@ Per a desenvolupar la interfície amb recàrrega automàtica: `npm run dev` a `r
 
 ## Què falta (per ordre)
 
-1. Usuaris i permisos (pantalla), còpies de seguretat i restauració, configuració de l'entitat.
-2. Escola (alumnat, professorat, cursos, notes i butlletins).
-3. Economia (tarifes, rebuts, remeses SEPA), loteria i llibre de caixa.
-4. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD.
-5. Importacions (CSV, ODS, XLSX) i llistats.
-6. Android.
-7. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.
+1. Escola (alumnat, professorat, cursos, notes i butlletins).
+2. Economia (tarifes, rebuts, remeses SEPA), loteria i llibre de caixa.
+3. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD.
+4. Importacions (CSV, ODS, XLSX) i llistats.
+5. Android.
+6. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.

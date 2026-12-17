@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use compas_core::persones::{FiltrePersones, Persona, PersonaFitxa};
 use compas_core::socis::{FiltreSocis, Soci, SociFitxa, TipusSoci};
+use compas_core::configuracio::{Configuracio, InfoSistema, Modul};
+use compas_core::copies::{ConfigCopies, EstatCopies};
+use compas_core::usuaris::{DadesUsuari, EstatCodi, Recuperacio, UsuariFila};
 use compas_core::{textos, Compas, ConfiguracioInicial, Error, Estat, Pagina, Resum, Usuari};
 use serde::Serialize;
 use std::collections::HashMap;
@@ -72,7 +75,11 @@ fn configura(app: State<App>, dades: ConfiguracioInicial) -> R<String> {
 
 #[tauri::command]
 fn entra(app: State<App>, usuari: String, contrasenya: String) -> R<Usuari> {
-    bloqueja(&app).entra(&usuari, &contrasenya)
+    let mut c = bloqueja(&app);
+    let u = c.entra(&usuari, &contrasenya)?;
+    // La còpia del dia, la primera vegada que s'entra (si falla, ja es veurà a Còpies de seguretat)
+    let _ = c.copia_automatica();
+    Ok(u)
 }
 
 #[tauri::command]
@@ -188,6 +195,130 @@ fn carpeta_dades(app: State<App>) -> String {
     app.fitxer.parent().map(|p| p.display().to_string()).unwrap_or_default()
 }
 
+
+/* ---------------- Usuaris i recuperació ---------------- */
+
+#[tauri::command]
+fn usuaris(app: State<App>) -> R<Vec<UsuariFila>> {
+    bloqueja(&app).usuaris()
+}
+
+#[tauri::command]
+fn desa_usuari(app: State<App>, usuari: DadesUsuari) -> R<i64> {
+    bloqueja(&app).desa_usuari(&usuari)
+}
+
+#[tauri::command]
+fn elimina_usuari(app: State<App>, id: i64) -> R<()> {
+    bloqueja(&app).elimina_usuari(id)
+}
+
+#[tauri::command]
+fn estat_codi(app: State<App>) -> R<EstatCodi> {
+    bloqueja(&app).estat_codi()
+}
+
+#[tauri::command]
+fn genera_codi(app: State<App>) -> R<String> {
+    bloqueja(&app).genera_codi()
+}
+
+#[tauri::command]
+fn fitxer_recuperacio(app: State<App>) -> bool {
+    bloqueja(&app).fitxer_recuperacio().is_some()
+}
+
+#[tauri::command]
+fn recupera_acces(app: State<App>, dades: Recuperacio) -> R<String> {
+    bloqueja(&app).recupera_acces(&dades)
+}
+
+/* ---------------- Còpies de seguretat ---------------- */
+
+#[tauri::command]
+fn estat_copies(app: State<App>) -> R<EstatCopies> {
+    bloqueja(&app).estat_copies()
+}
+
+#[tauri::command]
+fn fes_copia(app: State<App>) -> R<(String, Option<String>)> {
+    bloqueja(&app).fes_copia_manual()
+}
+
+#[tauri::command]
+fn desa_copia_a(app: State<App>, desti: String) -> R<()> {
+    bloqueja(&app).desa_copia_a(&PathBuf::from(desti))
+}
+
+#[tauri::command]
+fn elimina_copia(app: State<App>, nom: String) -> R<()> {
+    bloqueja(&app).elimina_copia(&nom)
+}
+
+#[tauri::command]
+fn configura_copies(app: State<App>, config: ConfigCopies) -> R<()> {
+    bloqueja(&app).configura_copies(&config)
+}
+
+#[tauri::command]
+fn restaura_fitxer(app: State<App>, fitxer: String, contrasenya: Option<String>) -> R<()> {
+    bloqueja(&app).restaura(&PathBuf::from(fitxer), contrasenya.as_deref())
+}
+
+#[tauri::command]
+fn restaura_copia(app: State<App>, nom: String) -> R<()> {
+    bloqueja(&app).restaura_de_la_llista(&nom)
+}
+
+#[tauri::command]
+fn es_xifrat(fitxer: String) -> bool {
+    compas_core::xifrat::es_xifrat(&PathBuf::from(fitxer))
+}
+
+/* ---------------- Configuració ---------------- */
+
+#[tauri::command]
+fn configuracio(app: State<App>) -> R<Configuracio> {
+    bloqueja(&app).configuracio()
+}
+
+#[tauri::command]
+fn desa_configuracio(app: State<App>, config: Configuracio) -> R<Estat> {
+    let mut c = bloqueja(&app);
+    c.desa_configuracio(&config)?;
+    c.estat()
+}
+
+#[tauri::command]
+fn moduls(app: State<App>) -> R<Vec<Modul>> {
+    bloqueja(&app).moduls()
+}
+
+#[tauri::command]
+fn desa_moduls(app: State<App>, actius: Vec<String>) -> R<()> {
+    bloqueja(&app).desa_moduls(&actius)
+}
+
+#[tauri::command]
+fn logo(app: State<App>) -> R<Option<String>> {
+    bloqueja(&app).logo()
+}
+
+#[tauri::command]
+fn desa_logo(app: State<App>, fitxer: String) -> R<()> {
+    bloqueja(&app).desa_logo(&PathBuf::from(fitxer))
+}
+
+#[tauri::command]
+fn esborra_logo(app: State<App>) -> R<()> {
+    bloqueja(&app).esborra_logo()
+}
+
+#[tauri::command]
+fn info_sistema(app: State<App>) -> R<InfoSistema> {
+    bloqueja(&app).info_sistema()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -229,8 +360,39 @@ pub fn run() {
             tipus_socis,
             seguent_numero_soci,
             importa_dades,
-            carpeta_dades
+            carpeta_dades,
+            usuaris,
+            desa_usuari,
+            elimina_usuari,
+            estat_codi,
+            genera_codi,
+            fitxer_recuperacio,
+            recupera_acces,
+            estat_copies,
+            fes_copia,
+            desa_copia_a,
+            elimina_copia,
+            configura_copies,
+            restaura_fitxer,
+            restaura_copia,
+            es_xifrat,
+            configuracio,
+            desa_configuracio,
+            moduls,
+            desa_moduls,
+            logo,
+            desa_logo,
+            esborra_logo,
+            info_sistema
         ])
+        // En tancar la finestra, una còpia si hi ha hagut canvis (com la versió d'ordinador)
+        .on_window_event(|finestra, event| {
+            if let tauri::WindowEvent::CloseRequested { .. } = event {
+                if let Some(app) = finestra.try_state::<App>() {
+                    let _ = bloqueja(&app).copia_en_tancar();
+                }
+            }
+        })
         .run(tauri::generate_context!())
         .expect("no s'ha pogut obrir Compàs");
 }

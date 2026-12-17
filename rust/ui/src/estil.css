@@ -134,7 +134,7 @@ input:hover, select:hover, textarea:hover { border-color: var(--suau); }
 input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; min-height: 0; accent-color: var(--nit); margin: 0; flex: none; }
 .fila-camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 18px; }
 fieldset { border: 0; padding: 0; margin: 0 0 18px; }
-.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+.check, .camp label.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
 
 /* ---------- Avisos ---------- */
 .avis { border-radius: var(--radi-petit); padding: 12px 16px; margin: 0 0 18px; border-left: 5px solid; }

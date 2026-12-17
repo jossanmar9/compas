@@ -13,9 +13,15 @@
   import Socis from './pages/Socis.svelte';
   import SociForm from './pages/SociForm.svelte';
   import Compte from './pages/Compte.svelte';
+  import Usuaris from './pages/Usuaris.svelte';
+  import UsuariForm from './pages/UsuariForm.svelte';
+  import Copies from './pages/Copies.svelte';
+  import Entitat from './pages/Entitat.svelte';
+  import Recupera from './pages/Recupera.svelte';
 
   let error = $state('');
   let menuObert = $state(false);
+  let recuperant = $state(false);
 
   async function refresca() {
     try {
@@ -38,8 +44,16 @@
     { ruta: 'persones', clau: 'ent.persones', cap: 'persones.view' },
     { ruta: 'socis', clau: 'ent.socis', cap: 'socis.view' },
   ];
+  const menuAdmin = [
+    { ruta: 'usuaris', clau: 'menu.usuaris', cap: 'usuaris.manage' },
+    { ruta: 'copies', clau: 'menu.copia', cap: 'copia.manage' },
+    { ruta: 'configuracio', clau: 'menu.configuracio', cap: 'config.manage' },
+  ];
   // Pàgina activa al menú (les fitxes pengen de la seua llista)
-  const seccio = $derived(ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom);
+  const seccio = $derived(
+    ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
+  );
+  const admin = $derived(menuAdmin.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)));
   $effect(() => {
     ruta.nom;
     menuObert = false;
@@ -58,8 +72,10 @@
   <main class="sol"><p class="suau">…</p></main>
 {:else if !app.estat.installat}
   <Configuracio onfet={refresca} />
+{:else if !app.estat.usuari && recuperant}
+  <Recupera ontorna={() => (recuperant = false)} onfet={() => { recuperant = false; refresca(); vesA('inici'); }} />
 {:else if !app.estat.usuari}
-  <Entrada onfet={refresca} />
+  <Entrada onfet={refresca} onoblit={() => (recuperant = true)} />
 {:else}
   <a class="salta" href="#contingut">{t('app.salta')}</a>
   <div class="marc" class:menu-obert={menuObert}>
@@ -77,6 +93,14 @@
           <li><a href={enllac(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
         {/each}
       </ul>
+      {#if admin.length}
+        <p class="grup" id="grup-admin">{t('app.administracio')}</p>
+        <ul aria-labelledby="grup-admin">
+          {#each admin as m}
+            <li><a href={enllac(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
+          {/each}
+        </ul>
+      {/if}
       <div class="peu-rail">
         <a href={enllac('compte')} aria-current={seccio === 'compte' ? 'page' : undefined}>{app.estat.usuari.usuari}</a>
         <button class="enllac" onclick={ix}>{t('app.ix')}</button>
@@ -93,6 +117,10 @@
       {:else if ruta.nom === 'socis'}<Socis />
       {:else if ruta.nom === 'soci-form'}<SociForm id={ruta.params.id ? Number(ruta.params.id) : null} persona={ruta.params.persona ? Number(ruta.params.persona) : null} />
       {:else if ruta.nom === 'compte'}<Compte />
+      {:else if ruta.nom === 'usuaris'}<Usuaris />
+      {:else if ruta.nom === 'usuari-form'}<UsuariForm id={ruta.params.id ? Number(ruta.params.id) : null} />
+      {:else if ruta.nom === 'copies'}<Copies />
+      {:else if ruta.nom === 'configuracio'}<Entitat />
       {:else}<Inici />{/if}
     </main>
   </div>
@@ -115,6 +143,7 @@
   .rail a { display: block; color: inherit; text-decoration: none; padding: 10px 12px; border-radius: var(--radi-petit); border-left: 4px solid transparent; }
   .rail a:hover { background: var(--nit-2); }
   .rail a[aria-current='page'] { background: var(--nit-2); border-left-color: var(--focus); font-weight: 700; }
+  .grup { margin: 22px 12px 6px; font-size: .875rem; color: #9fb0c8; }
   .peu-rail { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 0 0; border-top: 1px solid #ffffff22; }
   .peu-rail a { padding: 8px 10px; border-left: 0; }
   .peu-rail button { color: #c9d4e4; margin-right: 10px; }

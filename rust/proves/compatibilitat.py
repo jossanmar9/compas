@@ -103,6 +103,34 @@ ok('Entitat feta amb Rust' in h and 'r=eixir' in h, 'PHP entra amb la contraseny
 ok('Feta en Rust' in p.obri('r=llista&e=persones'), 'PHP veu la persona feta amb Rust')
 ok('Fatal error' not in p.obri('r=llista&e=socis'), 'llista de socis sense errors')
 p.tanca()
+p = PHP(d)
+ok('r=eixir' in p.entra('secre', 'secre-rust-1'), 'PHP entra amb un usuari creat amb Rust')
+p.tanca()
+shutil.rmtree(d, ignore_errors=True)
+
+print('Còpies xifrades (el mateix format a les dues versions)')
+d = Path(tempfile.mkdtemp(prefix='compas-xifrat-'))
+clar = d / 'clar.db'
+clar.write_bytes(os.urandom(1_200_000))  # més d'un bloc
+PHP_XIFRAT = """<?php
+$cfg = [];
+function config($k, $d = null) { global $cfg; return $cfg[$k] ?? $d; }
+function desa_config($k, $v) { global $cfg; $cfg[$k] = $v; }
+require '%s/src/xifrat.php';
+[$ordre, $o, $desti, $c] = array_slice($argv, 1);
+if ($ordre === 'xifra') { configura_xifrat($c); echo xifra_fitxer($o, $desti) ? 'ok' : 'no'; }
+else { echo desxifra_fitxer($o, $desti, $c) ? 'ok' : 'no'; }
+""" % ARREL
+(d / 'x.php').write_text(PHP_XIFRAT)
+def php_xifrat(*a):
+    return subprocess.run(['php', str(d / 'x.php'), *a], capture_output=True, text=True).stdout.strip()
+ok(php_xifrat('xifra', str(clar), str(d / 'php.xifrat'), 'clau-compartida') == 'ok', 'PHP xifra')
+ok(rust('desxifra', str(d / 'php.xifrat'), str(d / 'de-php.db'), 'clau-compartida')['ok'] and (d / 'de-php.db').read_bytes() == clar.read_bytes(),
+   'Rust desxifra el que ha xifrat PHP')
+ok(not rust('desxifra', str(d / 'php.xifrat'), str(d / 'mal.db'), 'una-altra')['ok'], 'Rust no desxifra amb una altra contrasenya')
+ok(rust('xifra', str(clar), str(d / 'rust.xifrat'), 'clau-compartida')['ok'], 'Rust xifra')
+ok(php_xifrat('desxifra', str(d / 'rust.xifrat'), str(d / 'de-rust.db'), 'clau-compartida') == 'ok' and (d / 'de-rust.db').read_bytes() == clar.read_bytes(),
+   'PHP desxifra el que ha xifrat Rust')
 shutil.rmtree(d, ignore_errors=True)
 
 print(f"\n{'Tot correcte' if not fallades else str(len(fallades)) + ' fallades'}")

@@ -3,6 +3,7 @@
   import { api, comError, type PersonaFitxa } from '../lib/api';
   import { dataLlegible, t } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
+  import { confirma } from '../lib/dialeg';
   import { avisa, pot } from '../lib/sessio.svelte';
   import NumeroSoci from '../components/NumeroSoci.svelte';
 
@@ -15,7 +16,7 @@
   });
 
   async function elimina() {
-    if (!confirm(t('app.confirma_elimina'))) return;
+    if (!(await confirma(t('app.confirma_elimina')))) return;
     try {
       await api.eliminaPersona(id);
       avisa(t('eliminat'));

@@ -5,11 +5,15 @@
 // El nucli fa tota la feina (base de dades, entrada, permisos, validacions) i l'app (Tauri) només el crida.
 // La base de dades és la mateixa que la de la versió PHP: les dues poden obrir les mateixes dades.
 
+pub mod configuracio;
+pub mod copies;
 pub mod db;
 pub mod error;
 pub mod persones;
 pub mod socis;
 pub mod textos;
+pub mod usuaris;
+pub mod xifrat;
 
 pub use error::{Error, Result};
 
@@ -18,7 +22,7 @@ use regex::Regex;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use textos::Textos;
 
 pub const VERSIO: &str = env!("CARGO_PKG_VERSION");
@@ -65,6 +69,8 @@ pub struct Compas {
     pub(crate) conn: Connection,
     usuari: Option<Usuari>,
     idioma_triat: Option<String>,
+    /// On és la base de dades (None: en memòria, per a les proves). La carpeta de dades és la que la conté.
+    fitxer: Option<PathBuf>,
 }
 
 impl Compas {
@@ -72,19 +78,23 @@ impl Compas {
         if let Some(d) = fitxer.parent() {
             std::fs::create_dir_all(d)?;
         }
-        Ok(Compas {
-            conn: db::obri(fitxer)?,
-            usuari: None,
-            idioma_triat: None,
-        })
+        Ok(Compas { conn: db::obri(fitxer)?, usuari: None, idioma_triat: None, fitxer: Some(fitxer.to_path_buf()) })
     }
 
     pub fn en_memoria() -> Result<Self> {
-        Ok(Compas {
-            conn: db::en_memoria()?,
-            usuari: None,
-            idioma_triat: None,
-        })
+        Ok(Compas { conn: db::en_memoria()?, usuari: None, idioma_triat: None, fitxer: None })
+    }
+
+    /// La carpeta de dades (la de compas.db): còpies, logotip…
+    pub fn dades(&self) -> Result<PathBuf> {
+        self.fitxer
+            .as_ref()
+            .and_then(|f| f.parent().map(Path::to_path_buf))
+            .ok_or_else(|| Error::Fitxer("sense carpeta de dades".into()))
+    }
+
+    pub fn fitxer(&self) -> Option<&Path> {
+        self.fitxer.as_deref()
     }
 
     pub fn conn(&self) -> &Connection {
@@ -150,6 +160,10 @@ impl Compas {
         self.usuari.as_ref()
     }
 
+    pub(crate) fn posa_usuari(&mut self, u: Option<Usuari>) {
+        self.usuari = u;
+    }
+
     pub fn pot(&self, capacitat: &str) -> bool {
         self.usuari.as_ref().is_some_and(|u| u.capacitats.contains(capacitat))
     }
@@ -174,7 +188,7 @@ impl Compas {
         Ok(())
     }
 
-    fn carrega_usuari(&self, id: i64) -> Result<Usuari> {
+    pub(crate) fn carrega_usuari(&self, id: i64) -> Result<Usuari> {
         let (usuari, idioma): (String, Option<String>) =
             self.conn.query_row("SELECT usuari, idioma FROM usuaris WHERE id = ?", [id], |r| {
                 Ok((r.get(0)?, r.get(1)?))
@@ -402,7 +416,7 @@ pub fn verifica_contrasenya(c: &str, resum: &str) -> bool {
 }
 
 /// 16 caràcters en grups de 4; només se'n guarda el resum (com genera_codi_recuperacio de PHP)
-fn genera_codi_recuperacio(conn: &Connection) -> Result<String> {
+pub(crate) fn genera_codi_recuperacio(conn: &Connection) -> Result<String> {
     let mut rng = rand::rngs::OsRng;
     let codi: String = (0..16)
         .map(|_| CODI_ALFABET[rng.gen_range(0..CODI_ALFABET.len())] as char)

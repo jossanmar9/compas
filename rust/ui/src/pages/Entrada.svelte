@@ -4,7 +4,7 @@
   import { app } from '../lib/sessio.svelte';
   import Camp from '../components/Camp.svelte';
 
-  let { onfet }: { onfet: () => void } = $props();
+  let { onfet, onoblit }: { onfet: () => void; onoblit: () => void } = $props();
   let usuari = $state('');
   let contrasenya = $state('');
   let error = $state('');
@@ -44,7 +44,7 @@
     </Camp>
     <button disabled={enviant}>{t('entra')}</button>
   </form>
-  <p class="suau oblit">{t('entrada.oblit')}</p>
+  <p class="suau oblit">{t('entrada.oblit')} <button class="enllac" onclick={onoblit}>{t('app.oblit')}</button></p>
   <p class="idiomes">
     {#each [['ca', 'Valencià'], ['es', 'Castellano']] as [l, nom]}
       {#if textos.idioma === l}<strong>{nom}</strong>{:else}<button class="enllac" onclick={() => idioma(l)}>{nom}</button>{/if}

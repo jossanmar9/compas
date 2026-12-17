@@ -3,6 +3,7 @@
   import { api, comError, type PersonaFitxa, type Soci, type TipusSoci } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
+  import { confirma } from '../lib/dialeg';
   import { avisa } from '../lib/sessio.svelte';
   import Camp from '../components/Camp.svelte';
 
@@ -50,7 +51,7 @@
   }
 
   async function baixa() {
-    if (!id || !confirm(t('app.confirma_baixa'))) return;
+    if (!id || !(await confirma(t('app.confirma_baixa')))) return;
     try {
       await api.baixaSoci(id);
       avisa(t('desat'));
