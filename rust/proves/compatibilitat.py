@@ -5,7 +5,8 @@ Compatibilitat entre la versió PHP i la de Rust: les dues han de poder obrir le
  1. PHP → Rust: Compàs (PHP) s'instal·la amb dades d'exemple; Rust obri eixa base de dades, entra amb el
     mateix usuari i contrasenya, la llig i hi afig una persona i un soci.
  2. I tornada a PHP: PHP torna a obrir-la i veu el que ha fet Rust.
- 3. Rust → PHP: Rust configura una entitat nova i PHP hi entra amb la contrasenya feta per Rust.
+ 3. Escola: Rust posa notes, dona d'alta un alumne i passa de curs, i PHP ho veu.
+ 4. Rust → PHP: Rust configura una entitat nova i PHP hi entra amb la contrasenya feta per Rust.
 
 Ús (des de l'arrel del repositori): python3 rust/proves/compatibilitat.py
 SPDX-License-Identifier: AGPL-3.0-or-later
@@ -90,6 +91,24 @@ h = p.entra('admin', 'contrasenya-llarga1')
 ok('Prova Compatible' in p.obri('r=llista&e=persones&q=Compatible'), 'PHP veu la persona feta amb Rust')
 ok(f">{r['numero']}<" in p.obri('r=llista&e=socis&q=Compatible') or r['numero'] in p.obri('r=llista&e=socis&q=Compatible'), 'PHP veu el soci fet amb Rust')
 ok('Fatal error' not in p.obri('r=inici') and 'Warning' not in p.obri('r=inici'), 'PHP obri la base de dades sense errors')
+p.tanca()
+
+print('Escola: Rust treballa sobre les dades de PHP i PHP ho veu')
+r = rust('escola', str(bd), 'admin', 'contrasenya-llarga1')
+ok(r['alumnes'] >= 5 and r['grups'] >= 3, f"Rust llig l'alumnat ({r['alumnes']}) i els grups ({r['grups']}) de PHP")
+ok(r['nota'] is not None, 'Rust desa una qualificació')
+ok(r['butlletins'] >= r['alumnes'], f"Rust prepara els butlletins ({r['butlletins']})")
+p = PHP(c.dades)
+p.entra('admin', 'contrasenya-llarga1')
+h = p.obri(f"r=notes&grup={r['nota']['grup']}&periode={r['nota']['periode']}")
+ok('Excel·lent (Rust)' in h and 'Posada amb Rust' in h, 'PHP veu la qualificació posada amb Rust')
+h = p.obri(f"r=fitxa&e=alumnes&id={r['alumne']}")
+ok('Feta en Rust' in h and '987654' in h, "PHP veu l'alumna donada d'alta amb Rust")
+ok('Mare' in p.obri(f"r=llista&e=tutories&q=Rust") or 'Feta en Rust' in p.obri('r=llista&e=tutories'), 'PHP veu la mare (tutoria) feta amb Rust')
+h = p.obri(f"r=fitxa&e=cursos&id={r['curs_nou_id']}")
+ok(r['curs_nou'] in h and 'Fatal error' not in h, f"PHP veu el curs nou ({r['curs_nou']})")
+h = p.obri(f"r=butlleti&imprimir=1&curs={r['curs']}&ambit=tots")
+ok('Excel·lent (Rust)' in h and 'Fatal error' not in h, 'PHP imprimeix el butlletí amb la nota de Rust')
 p.tanca()
 shutil.rmtree(c.dades, ignore_errors=True)
 

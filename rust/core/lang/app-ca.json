@@ -66,7 +66,7 @@
   "app.canvia_contrasenya": "Canvia la contrasenya",
   "app.contrasenya_canviada": "Contrasenya canviada.",
   "app.contrasenya_nova": "Contrasenya nova",
-  "app.versio_prova": "Versió nova en construcció: de moment, persones, socis, usuaris, còpies de seguretat i configuració. La resta continua a la versió d'ordinador.",
+  "app.versio_prova": "Versió nova en construcció: de moment, persones, socis, escola, usuaris, còpies de seguretat i configuració. La resta continua a la versió d'ordinador.",
   "app.dades_a": "Les dades són a %s",
   "app.menu": "Menú",
   "app.obligatori": "obligatori",
@@ -119,5 +119,14 @@
   "app.torna_entrada": "Torna a l'entrada",
   "app.sistema": "Sistema",
   "app.accions": "Accions",
-  "app.comprova": "Ja l'he creat"
+  "app.comprova": "Ja l'he creat",
+  "err.format": "El valor de «%s» no té el format correcte.",
+  "app.canvia": "Canvia",
+  "app.si": "Sí",
+  "app.de_persona_existent": "D'una persona que ja hi és",
+  "app.cerca": "Cerca",
+  "app.encara_cap": "Encara no hi ha cap registre (%s).",
+  "app.curs_actual": "Curs actual",
+  "app.canvis_sense_desar": "Hi ha canvis sense desar",
+  "app.fes_alumne": "Dona d'alta com a alumne"
 }

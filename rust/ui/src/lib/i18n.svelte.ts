@@ -32,3 +32,20 @@ export function dataLlegible(d: string | null | undefined): string {
   const [a, m, dia] = d.slice(0, 10).split('-');
   return a && m && dia ? `${Number(dia)}/${Number(m)}/${a}` : d;
 }
+
+/** «de soci», «d'alumne» (en castellà, sempre «de») */
+export function deNom(nom: string): string {
+  return textos.idioma !== 'es' && /^h?[aeiouàèéíïòóúü]/iu.test(nom) ? "d'" + nom : 'de ' + nom;
+}
+
+/** Com es mostra un valor d'una fila (dates llegibles, sí/no, el nom de les referències) */
+export function valorLlegible(fila: Record<string, unknown>, camp: { nom: string; tipus: { tipus: string } }): string {
+  const nom = fila[camp.nom + '_nom'];
+  if (nom !== undefined && nom !== null) return String(nom);
+  const v = fila[camp.nom];
+  if (v === null || v === undefined || v === '') return '';
+  if (camp.tipus.tipus === 'bool') return v === 1 || v === true ? t('app.si') : '';
+  if (camp.tipus.tipus === 'date') return dataLlegible(String(v));
+  if (camp.tipus.tipus === 'decimal') return String(v).replace('.', ',');
+  return String(v);
+}

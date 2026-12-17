@@ -8,7 +8,9 @@
 pub mod configuracio;
 pub mod copies;
 pub mod db;
+pub mod entitats;
 pub mod error;
+pub mod escola;
 pub mod persones;
 pub mod socis;
 pub mod textos;
@@ -78,11 +80,21 @@ impl Compas {
         if let Some(d) = fitxer.parent() {
             std::fs::create_dir_all(d)?;
         }
-        Ok(Compas { conn: db::obri(fitxer)?, usuari: None, idioma_triat: None, fitxer: Some(fitxer.to_path_buf()) })
+        Ok(Compas {
+            conn: db::obri(fitxer)?,
+            usuari: None,
+            idioma_triat: None,
+            fitxer: Some(fitxer.to_path_buf()),
+        })
     }
 
     pub fn en_memoria() -> Result<Self> {
-        Ok(Compas { conn: db::en_memoria()?, usuari: None, idioma_triat: None, fitxer: None })
+        Ok(Compas {
+            conn: db::en_memoria()?,
+            usuari: None,
+            idioma_triat: None,
+            fitxer: None,
+        })
     }
 
     /// La carpeta de dades (la de compas.db): còpies, logotip…

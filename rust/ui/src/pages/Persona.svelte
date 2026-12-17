@@ -4,7 +4,7 @@
   import { dataLlegible, t } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
-  import { avisa, pot } from '../lib/sessio.svelte';
+  import { avisa, modul, pot } from '../lib/sessio.svelte';
   import NumeroSoci from '../components/NumeroSoci.svelte';
 
   let { id }: { id: number } = $props();
@@ -94,7 +94,7 @@
             {#if f.tipus === 'socis'}
               <a href={enllac('soci-form', { id: f.id })}>{t('app.soci_num', f.detall ?? '')}</a>
             {:else}
-              <span>{t(f.tipus === 'alumnes' ? 'app.alumne' : 'app.professor')}{#if f.detall} ({f.detall}){/if}</span>
+              <a href={enllac('fila', { e: f.tipus, id: f.id })}>{t(f.tipus === 'alumnes' ? 'app.alumne' : 'app.professor')}{#if f.detall} ({f.detall}){/if}</a>
             {/if}
             {#if f.estat === 'baixa'}<small> ({t('app.de_baixa_curt')})</small>{/if}
           </li>
@@ -102,6 +102,9 @@
       </ul>
       {#if !soci && pot('socis.edit')}
         <a class="boto secundari" href={enllac('soci-form', { persona: id })}>{t('app.fes_soci')}</a>
+      {/if}
+      {#if !p.perfils.some((f) => f.tipus === 'alumnes') && pot('escola.edit') && modul('escola')}
+        <a class="boto secundari" href={enllac('alta-alumne', { persona: id })}>{t('app.fes_alumne')}</a>
       {/if}
       {#if p.creat}<p class="suau metadades">{t('app.creat')}: {dataLlegible(p.creat)}{#if p.modificat}<br />{t('app.modificat')}: {dataLlegible(p.modificat)}{/if}</p>{/if}
     </aside>
@@ -121,6 +124,7 @@
   dt { color: var(--suau); }
   dd { margin: 0; overflow-wrap: anywhere; }
   .adreca, .obs { margin: 0; white-space: pre-line; }
+  .perfils .boto + .boto { margin-top: 8px; }
   .perfils ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
   .perfils ul:empty { display: none; }
   .metadades { font-size: .8125rem; margin: 18px 0 0; }

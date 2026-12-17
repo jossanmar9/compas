@@ -247,7 +247,7 @@ impl Compas {
     }
 
     /// Valida i neteja les dades d'una persona (com normalitza i 'req' de PHP)
-    fn neteja_persona(&self, d: &Persona) -> Result<Persona> {
+    pub(crate) fn neteja_persona(&self, d: &Persona) -> Result<Persona> {
         let mut p = Persona {
             id: d.id,
             nom: net(&d.nom),
@@ -304,6 +304,11 @@ impl Compas {
     pub fn desa_persona(&mut self, d: &Persona) -> Result<i64> {
         self.requereix("persones.edit")?;
         let p = self.neteja_persona(d)?;
+        self.escriu_persona(&p)
+    }
+
+    /// Desa una persona ja neta (sense mirar permisos: qui la crida ja ho ha fet)
+    pub(crate) fn escriu_persona(&self, p: &Persona) -> Result<i64> {
         let vals = params![
             p.nom,
             p.cognoms,

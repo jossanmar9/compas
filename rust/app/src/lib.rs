@@ -1,10 +1,15 @@
 // Compàs: Gestió lliure per a associacions — l'app (Tauri): la interfície crida estes ordres i el nucli fa la feina
 // Copyright (C) 2026 José Vicente Sanjuan
 // SPDX-License-Identifier: AGPL-3.0-or-later
-use compas_core::persones::{FiltrePersones, Persona, PersonaFitxa};
-use compas_core::socis::{FiltreSocis, Soci, SociFitxa, TipusSoci};
 use compas_core::configuracio::{Configuracio, InfoSistema, Modul};
 use compas_core::copies::{ConfigCopies, EstatCopies};
+use compas_core::entitats::{Esquema, FiltreLlista, Valors};
+use compas_core::escola::{
+    Butlletins, DadesAlta, DadesPas, DemandaButlleti, FullNotes, Horari, Nota, OpcionsButlleti, PreparaAlta, PreparaPas, ResultatAlta,
+    ResultatPas,
+};
+use compas_core::persones::{FiltrePersones, Persona, PersonaFitxa};
+use compas_core::socis::{FiltreSocis, Soci, SociFitxa, TipusSoci};
 use compas_core::usuaris::{DadesUsuari, EstatCodi, Recuperacio, UsuariFila};
 use compas_core::{textos, Compas, ConfiguracioInicial, Error, Estat, Pagina, Resum, Usuari};
 use serde::Serialize;
@@ -195,7 +200,6 @@ fn carpeta_dades(app: State<App>) -> String {
     app.fitxer.parent().map(|p| p.display().to_string()).unwrap_or_default()
 }
 
-
 /* ---------------- Usuaris i recuperació ---------------- */
 
 #[tauri::command]
@@ -319,6 +323,94 @@ fn info_sistema(app: State<App>) -> R<InfoSistema> {
     bloqueja(&app).info_sistema()
 }
 
+/* ---------- Entitats genèriques (escola i les que vindran) ---------- */
+
+#[tauri::command]
+fn esquema(app: State<App>, entitat: String) -> R<Esquema> {
+    bloqueja(&app).esquema(&entitat)
+}
+
+#[tauri::command]
+fn llista(app: State<App>, entitat: String, filtre: FiltreLlista) -> R<Pagina<Valors>> {
+    bloqueja(&app).llista(&entitat, &filtre)
+}
+
+#[tauri::command]
+fn fila(app: State<App>, entitat: String, id: i64) -> R<Valors> {
+    bloqueja(&app).fila(&entitat, id)
+}
+
+#[tauri::command]
+fn desa_fila(app: State<App>, entitat: String, id: Option<i64>, dades: Valors) -> R<i64> {
+    bloqueja(&app).desa_fila(&entitat, id, &dades)
+}
+
+#[tauri::command]
+fn elimina_fila(app: State<App>, entitat: String, id: i64) -> R<()> {
+    bloqueja(&app).elimina_fila(&entitat, id)
+}
+
+#[tauri::command]
+fn opcions_ref(app: State<App>, entitat: String) -> R<Vec<(i64, String)>> {
+    let c = bloqueja(&app);
+    if c.usuari().is_none() {
+        return Err(Error::SenseSessio(c.t("err.sessio")));
+    }
+    c.opcions_ref(&entitat)
+}
+
+#[tauri::command]
+fn curs_actual(app: State<App>) -> R<Option<i64>> {
+    bloqueja(&app).curs_actual()
+}
+
+/* ---------- Escola ---------- */
+
+#[tauri::command]
+fn full_notes(app: State<App>, grup: Option<i64>, periode: Option<i64>) -> R<FullNotes> {
+    bloqueja(&app).full_notes(grup, periode)
+}
+
+#[tauri::command]
+fn desa_notes(app: State<App>, grup: i64, periode: i64, notes: Vec<Nota>) -> R<()> {
+    bloqueja(&app).desa_notes(grup, periode, &notes)
+}
+
+#[tauri::command]
+fn horari(app: State<App>, curs: Option<i64>, professor: Option<i64>, aula: Option<i64>) -> R<Horari> {
+    bloqueja(&app).horari(curs, professor, aula)
+}
+
+#[tauri::command]
+fn opcions_butlleti(app: State<App>, curs: i64) -> R<OpcionsButlleti> {
+    bloqueja(&app).opcions_butlleti(curs)
+}
+
+#[tauri::command]
+fn butlletins(app: State<App>, demanda: DemandaButlleti) -> R<Butlletins> {
+    bloqueja(&app).butlletins(&demanda)
+}
+
+#[tauri::command]
+fn prepara_alta(app: State<App>, persona: Option<i64>) -> R<PreparaAlta> {
+    bloqueja(&app).prepara_alta(persona)
+}
+
+#[tauri::command]
+fn alta_alumne(app: State<App>, dades: DadesAlta) -> R<ResultatAlta> {
+    bloqueja(&app).alta_alumne(&dades)
+}
+
+#[tauri::command]
+fn prepara_pas_curs(app: State<App>, curs: i64) -> R<PreparaPas> {
+    bloqueja(&app).prepara_pas_curs(curs)
+}
+
+#[tauri::command]
+fn passa_curs(app: State<App>, curs: i64, dades: DadesPas) -> R<ResultatPas> {
+    bloqueja(&app).passa_curs(curs, &dades)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -383,7 +475,23 @@ pub fn run() {
             logo,
             desa_logo,
             esborra_logo,
-            info_sistema
+            info_sistema,
+            esquema,
+            llista,
+            fila,
+            desa_fila,
+            elimina_fila,
+            opcions_ref,
+            curs_actual,
+            full_notes,
+            desa_notes,
+            horari,
+            opcions_butlleti,
+            butlletins,
+            prepara_alta,
+            alta_alumne,
+            prepara_pas_curs,
+            passa_curs
         ])
         // En tancar la finestra, una còpia si hi ha hagut canvis (com la versió d'ordinador)
         .on_window_event(|finestra, event| {

@@ -19,8 +19,15 @@ const ROTACIO_MINIM: usize = 7;
 pub const MESOS: [i64; 5] = [1, 3, 6, 12, 24];
 /// Configuració que es queda la de l'equip en restaurar (no la de la còpia)
 const CONSERVA: [&str; 9] = [
-    "copia_externa", "copia_mesos", "copia_ultima_externa", "copia_auto_dia", "codi_recuperacio", "codi_recuperacio_data",
-    "copia_xifra_clau", "copia_xifra_sal", "copia_xifra_data",
+    "copia_externa",
+    "copia_mesos",
+    "copia_ultima_externa",
+    "copia_auto_dia",
+    "codi_recuperacio",
+    "codi_recuperacio_data",
+    "copia_xifra_clau",
+    "copia_xifra_sal",
+    "copia_xifra_data",
 ];
 
 fn patro() -> Regex {
@@ -95,7 +102,9 @@ impl Compas {
     }
 
     pub fn carpeta_externa(&self) -> Result<Option<PathBuf>> {
-        Ok(self.config("copia_externa")?.map(|c| PathBuf::from(c.trim_end_matches(['/', '\\']))))
+        Ok(self
+            .config("copia_externa")?
+            .map(|c| PathBuf::from(c.trim_end_matches(['/', '\\']))))
     }
 
     fn mesos_copies(&self) -> i64 {
@@ -109,7 +118,11 @@ impl Compas {
 
     fn ultim_canvi(&self) -> Result<i64> {
         let marques = ACCIONS_SENSE_CANVIS.iter().map(|a| format!("'{a}'")).collect::<Vec<_>>().join(",");
-        Ok(self.conn.query_row(&format!("SELECT COALESCE(MAX(id), 0) FROM auditoria WHERE accio NOT IN ({marques})"), [], |r| r.get(0))?)
+        Ok(self.conn.query_row(
+            &format!("SELECT COALESCE(MAX(id), 0) FROM auditoria WHERE accio NOT IN ({marques})"),
+            [],
+            |r| r.get(0),
+        )?)
     }
 
     /// Hi ha canvis en les dades des de l'última còpia?
@@ -137,7 +150,11 @@ impl Compas {
         let canvi = self.ultim_canvi()?;
         self.conn.execute("VACUUM INTO ?", [desti.to_string_lossy()])?;
         db::desa_config(&self.conn, "copia_ultim_canvi", Some(&canvi.to_string()))?;
-        db::desa_config(&self.conn, "copia_ultima", Some(&Local::now().format("%Y-%m-%d %H:%M:%S").to_string()))?;
+        db::desa_config(
+            &self.conn,
+            "copia_ultima",
+            Some(&Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
+        )?;
 
         let mut error_externa = None;
         if let Some(ext) = self.carpeta_externa()? {
@@ -146,7 +163,10 @@ impl Compas {
                 error_externa = Some(self.tf("copia.err_externa", &[&ext.to_string_lossy()]));
             } else {
                 let copiat = if self.xifrat_actiu()? {
-                    let clau = self.config("copia_xifra_clau")?.and_then(|c| B64.decode(c).ok()).unwrap_or_default();
+                    let clau = self
+                        .config("copia_xifra_clau")?
+                        .and_then(|c| B64.decode(c).ok())
+                        .unwrap_or_default();
                     let sal = self.config("copia_xifra_sal")?.and_then(|c| B64.decode(c).ok()).unwrap_or_default();
                     match <[u8; 32]>::try_from(clau.as_slice()) {
                         Ok(clau) => xifrat::xifra_fitxer(&desti, &ext.join(format!("{nom}{}", xifrat::EXTENSIO)), &clau, &sal).is_ok(),
@@ -156,7 +176,11 @@ impl Compas {
                     std::fs::copy(&desti, ext.join(&nom)).is_ok()
                 };
                 if copiat {
-                    db::desa_config(&self.conn, "copia_ultima_externa", Some(&Local::now().format("%Y-%m-%d %H:%M:%S").to_string()))?;
+                    db::desa_config(
+                        &self.conn,
+                        "copia_ultima_externa",
+                        Some(&Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
+                    )?;
                     self.neteja_copies(&ext)?;
                 } else {
                     error_externa = Some(self.tf("copia.err_copiar", &[&ext.to_string_lossy()]));
@@ -226,7 +250,11 @@ impl Compas {
             .filter_map(|e| {
                 let nom = e.file_name().to_string_lossy().to_string();
                 let tipus = re.captures(&nom)?[1].to_string();
-                Some(Copia { mida: e.metadata().map(|m| m.len()).unwrap_or(0), nom, tipus })
+                Some(Copia {
+                    mida: e.metadata().map(|m| m.len()).unwrap_or(0),
+                    nom,
+                    tipus,
+                })
             })
             .collect();
         copies.sort_by(|a, b| b.nom.cmp(&a.nom));
@@ -287,7 +315,11 @@ impl Compas {
             let clau = xifrat::deriva_clau(&c1, &sal, xifrat::OPS_INTERACTIVE, xifrat::MEM_INTERACTIVE)?;
             db::desa_config(&self.conn, "copia_xifra_sal", Some(&B64.encode(sal)))?;
             db::desa_config(&self.conn, "copia_xifra_clau", Some(&B64.encode(clau)))?;
-            db::desa_config(&self.conn, "copia_xifra_data", Some(&Local::now().format("%Y-%m-%d %H:%M:%S").to_string()))?;
+            db::desa_config(
+                &self.conn,
+                "copia_xifra_data",
+                Some(&Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
+            )?;
             self.audita("copia_xifrat", None, None, Some("activat"))?;
         } else if !c.xifra && self.xifrat_actiu()? {
             for k in ["copia_xifra_clau", "copia_xifra_sal", "copia_xifra_data"] {
@@ -308,7 +340,10 @@ impl Compas {
     /// Abans es fa una còpia de les dades d'ara. Després cal tornar a entrar.
     pub fn restaura(&mut self, origen: &Path, contrasenya: Option<&str>) -> Result<()> {
         self.requereix("copia.restaura")?;
-        let fitxer = self.fitxer().ok_or_else(|| Error::Fitxer("sense base de dades".into()))?.to_path_buf();
+        let fitxer = self
+            .fitxer()
+            .ok_or_else(|| Error::Fitxer("sense base de dades".into()))?
+            .to_path_buf();
         let temporal = self.dades()?.join(format!("restaura-{}.db", std::process::id()));
         let _ = std::fs::remove_file(&temporal);
         // Còpia xifrada: es desxifra amb la contrasenya abans de comprovar-la
@@ -358,7 +393,10 @@ impl Compas {
 /// Una base de dades de Compàs amb usuaris, persones i rols
 pub fn es_bd_valida(f: &Path) -> bool {
     let mut cap = [0u8; 16];
-    let sqlite = std::fs::File::open(f).and_then(|mut x| std::io::Read::read_exact(&mut x, &mut cap)).is_ok() && &cap == b"SQLite format 3\0";
+    let sqlite = std::fs::File::open(f)
+        .and_then(|mut x| std::io::Read::read_exact(&mut x, &mut cap))
+        .is_ok()
+        && &cap == b"SQLite format 3\0";
     sqlite && es_base_de_dades_compas(f)
 }
 

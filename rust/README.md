@@ -15,6 +15,7 @@ Versió nova de Compàs feta en **Rust** amb **Tauri**: un sol programa per a Wi
 - **Usuaris**: alta, rols, idioma, activar o desactivar i eliminar, sense quedar-se mai sense administrador/a. **Codi de recuperació** i «He oblidat la contrasenya» (amb el codi o amb el fitxer `recupera-acces`), com a PHP.
 - **Còpies de seguretat**: automàtica cada dia i en tancar (si hi ha canvis), manual, desar-ne una on es vulga, carpeta externa amb **xifrat compatible amb PHP** (els mateixos fitxers `.xifrat`), rotació, restaurar de la llista o d'un fitxer i eliminar.
 - **Configuració**: dades de l'entitat, tipus i exercici, idioma, logotip, textos dels documents i mòduls.
+- **Escola**: alumnat (amb NIA de 6 xifres sense repetir), professorat, tutors legals, cursos (un sol curs actual), períodes d'avaluació, assignatures, aules, grups, horaris i matrícules. **Alta d'alumne** en una sola pantalla (dades, família si és menor i grups), **qualificacions** per grup i període, **horari** de la setmana, **butlletins** per a imprimir o guardar en PDF i **passar de curs**.
 - Textos en valencià i castellà, amb el vocabulari de cada tipus d'entitat (fallers, esportistes…).
 
 ## Com està fet
@@ -32,6 +33,7 @@ rust/
 - **La base de dades és la mateixa que la de PHP** (`src/schema.sql`, compartit): les dues versions obrin les mateixes dades. Les contrasenyes es guarden igual (bcrypt `$2y$`), i l'ordre alfabètic (`COLLATE ALFA`) i la cerca sense accents funcionen igual.
 - **Els textos són els de PHP.** Quan es canvien a `src/lang/`, cal tornar a fer `php eines/textos-rust.php` (el workflow comprova que coincidixen).
 - **Les regles són al nucli**, no a la interfície: validacions, permisos i números de soci. La interfície només mostra el que el nucli li dona i els errors que torna (ja traduïts).
+- **Entitats genèriques** (`core/src/entitats.rs`): cada taula senzilla (alumnes, grups, aules…) es descriu una vegada (camps, tipus, obligatoris, referències, filtres, llistes filles i validacions pròpies) i la mateixa llista, fitxa i formulari serveixen per a totes. Els mòduls que falten s'afegiran així.
 
 ## Compilar i provar
 
@@ -48,9 +50,8 @@ Per a desenvolupar la interfície amb recàrrega automàtica: `npm run dev` a `r
 
 ## Què falta (per ordre)
 
-1. Escola (alumnat, professorat, cursos, notes i butlletins).
-2. Economia (tarifes, rebuts, remeses SEPA), loteria i llibre de caixa.
-3. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD.
-4. Importacions (CSV, ODS, XLSX) i llistats.
-5. Android.
-6. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.
+1. Economia (tarifes, rebuts, remeses SEPA), loteria i llibre de caixa.
+2. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD.
+3. Importacions (CSV, ODS, XLSX) i llistats.
+4. Android.
+5. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.

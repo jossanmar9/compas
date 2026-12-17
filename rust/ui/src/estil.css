@@ -189,3 +189,12 @@ fieldset { border: 0; padding: 0; margin: 0 0 18px; }
 .paginacio { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--suau); }
 .buit { padding: 32px 16px; text-align: center; color: var(--suau); background: var(--superficie); border: 1px dashed var(--linia-forta); border-radius: var(--radi); }
 .superficie { background: var(--superficie); border: 1px solid var(--linia); border-radius: var(--radi); padding: 20px 22px; }
+
+/* ---------- Impressió (butlletins): només el que s'imprimeix ---------- */
+@page { size: A4; margin: 14mm 13mm; }
+@media print {
+  body { background: #fff; }
+  .rail, .barra-mobil, .salta, .tel, .no-imprimeix, main#contingut > .avis { display: none !important; }
+  .marc { display: block !important; }
+  main#contingut { padding: 0 !important; max-width: none !important; }
+}

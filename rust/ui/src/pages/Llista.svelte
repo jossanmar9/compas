@@ -1,0 +1,108 @@
+<script lang="ts">
+  // La llista d'una entitat genèrica (alumnes, cursos, grups…): cerca, filtres i pàgines
+  import { api, comError, type Esquema, type Fila, type Pagina } from '../lib/api';
+  import { deNom, t, valorLlegible } from '../lib/i18n.svelte';
+  import { enllac, vesA } from '../lib/rutes.svelte';
+  import { pot } from '../lib/sessio.svelte';
+
+  let { entitat, filtreInicial = '' }: { entitat: string; filtreInicial?: string } = $props();
+
+  let esquema = $state<Esquema | null>(null);
+  let cerca = $state('');
+  let filtre = $state('');
+  let pagina = $state(1);
+  let dades = $state<Pagina<Fila> | null>(null);
+  let error = $state('');
+  let temps: ReturnType<typeof setTimeout> | undefined;
+
+  $effect(() => {
+    const e = entitat;
+    esquema = null;
+    dades = null;
+    cerca = '';
+    filtre = filtreInicial;
+    pagina = 1;
+    api.esquema(e).then((r) => (esquema = r)).catch((x) => (error = comError(x).missatge));
+  });
+
+  $effect(() => {
+    cerca; filtre; pagina; esquema;
+    if (!esquema) return;
+    clearTimeout(temps);
+    temps = setTimeout(async () => {
+      try {
+        dades = await api.llista(entitat, { cerca, filtre: filtre || undefined, pagina });
+      } catch (x) {
+        error = comError(x).missatge;
+      }
+    }, 150);
+  });
+
+  const columnes = $derived(esquema ? esquema.camps.filter((c) => c.llista && !(esquema!.persona && c.nom === 'persona_id')) : []);
+  const darrera = $derived(dades ? Math.max(1, Math.ceil(dades.total / dades.per_pagina)) : 1);
+</script>
+
+{#if error}<div class="avis error" role="alert">{error}</div>{/if}
+{#if esquema}
+  <div class="cap-pagina">
+    <h1>{esquema.titol}</h1>
+    {#if esquema.pot_editar}
+      <div class="accions">
+        {#if entitat === 'alumnes'}
+          <a class="boto" href={enllac('alta-alumne')}>{t('altaal.titol', deNom(esquema.titol1.toLowerCase()))}</a>
+          <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>{t('app.de_persona_existent')}</a>
+        {:else}
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+        {/if}
+      </div>
+    {/if}
+  </div>
+
+  <div class="barra-filtres" role="search">
+    <input type="search" bind:value={cerca} oninput={() => (pagina = 1)} placeholder={t('app.cerca')} aria-label={t('app.cerca')} />
+    {#if esquema.filtres.length}
+      <select bind:value={filtre} onchange={() => (pagina = 1)} aria-label={t('filtrar')}>
+        <option value="">{t('app.tots')}</option>
+        {#each esquema.filtres as [k, nom]}<option value={k}>{nom}</option>{/each}
+      </select>
+    {/if}
+  </div>
+
+  {#if dades}
+    {#if dades.files.length}
+      <table class="taula responsiva">
+        <thead>
+          <tr>
+            {#if esquema.persona}<th>{t('camp.nom')}</th>{/if}
+            {#each columnes as c, i}<th class:amaga-mobil={i > (esquema.persona ? 0 : 1)}>{c.etiqueta}</th>{/each}
+            {#each esquema.extres as [, et]}<th class="amaga-mobil">{et}</th>{/each}
+          </tr>
+        </thead>
+        <tbody>
+          {#each dades.files as f}
+            <tr onclick={() => vesA('fila', { e: entitat, id: Number(f.id) })}>
+              {#if esquema.persona}<td><a href={enllac('fila', { e: entitat, id: Number(f.id) })}>{f._persona}</a></td>{/if}
+              {#each columnes as c, i}
+                <td class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:secundaria={i === (esquema.persona ? 0 : 1)}>
+                  {#if i === 0 && !esquema.persona}
+                    <a href={enllac('fila', { e: entitat, id: Number(f.id) })}>{valorLlegible(f, c) || '—'}</a>
+                  {:else}{valorLlegible(f, c)}{/if}
+                </td>
+              {/each}
+              {#each esquema.extres as [n]}<td class="amaga-mobil">{f[n] ?? ''}</td>{/each}
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      {#if darrera > 1}
+        <nav class="paginacio" aria-label={t('app.n_de_n', dades.pagina, darrera)}>
+          <button class="secundari" disabled={pagina <= 1} onclick={() => pagina--}>{t('app.anterior')}</button>
+          <span>{dades.total}, {t('app.n_de_n', dades.pagina, darrera)}</span>
+          <button class="secundari" disabled={pagina >= darrera} onclick={() => pagina++}>{t('app.seguent')}</button>
+        </nav>
+      {/if}
+    {:else}
+      <p class="buit">{cerca || filtre ? t('app.cap_resultat') : t('app.encara_cap', esquema.titol1.toLowerCase())}</p>
+    {/if}
+  {/if}
+{/if}

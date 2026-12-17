@@ -3,7 +3,7 @@
   import { api, comError } from './lib/api';
   import { carregaTextos, t } from './lib/i18n.svelte';
   import { ruta, enllac, vesA } from './lib/rutes.svelte';
-  import { app } from './lib/sessio.svelte';
+  import { app, carregaModuls, modul } from './lib/sessio.svelte';
   import Configuracio from './pages/Configuracio.svelte';
   import Entrada from './pages/Entrada.svelte';
   import Inici from './pages/Inici.svelte';
@@ -18,6 +18,14 @@
   import Copies from './pages/Copies.svelte';
   import Entitat from './pages/Entitat.svelte';
   import Recupera from './pages/Recupera.svelte';
+  import Llista from './pages/Llista.svelte';
+  import Fila from './pages/Fila.svelte';
+  import FilaForm from './pages/FilaForm.svelte';
+  import Notes from './pages/escola/Notes.svelte';
+  import Horari from './pages/escola/Horari.svelte';
+  import Butlletins from './pages/escola/Butlletins.svelte';
+  import AltaAlumne from './pages/escola/AltaAlumne.svelte';
+  import PassaCurs from './pages/escola/PassaCurs.svelte';
 
   let error = $state('');
   let menuObert = $state(false);
@@ -27,6 +35,7 @@
     try {
       app.estat = await api.estat();
       await carregaTextos(app.estat.idioma);
+      if (app.estat.usuari) await carregaModuls();
     } catch (e) {
       error = comError(e).missatge;
     }
@@ -49,14 +58,35 @@
     { ruta: 'copies', clau: 'menu.copia', cap: 'copia.manage' },
     { ruta: 'configuracio', clau: 'menu.configuracio', cap: 'config.manage' },
   ];
+  const menuEscola = [
+    { ruta: 'llista:alumnes', clau: 'ent.alumnes', cap: 'escola.view' },
+    { ruta: 'llista:professors', clau: 'ent.professors', cap: 'escola.view' },
+    { ruta: 'notes', clau: 'menu.notes', cap: 'escola.notes' },
+    { ruta: 'horari', clau: 'menu.horari', cap: 'escola.view' },
+    { ruta: 'butlletins', clau: 'menu.butlletins', cap: 'escola.view' },
+    { ruta: 'llista:cursos', clau: 'ent.cursos', cap: 'escola.view' },
+    { ruta: 'llista:grups', clau: 'ent.grups', cap: 'escola.view' },
+    { ruta: 'llista:assignatures', clau: 'ent.assignatures', cap: 'escola.view' },
+    { ruta: 'llista:aules', clau: 'ent.aules', cap: 'escola.view' },
+  ];
+  // Les entitats sense entrada pròpia al menú pengen d'una altra
+  const pare: Record<string, string> = { matricules: 'alumnes', tutories: 'alumnes', periodes: 'cursos', horaris: 'grups', matricula_grups: 'grups' };
+  const href = (r: string) => (r.startsWith('llista:') ? enllac('llista', { e: r.slice(7) }) : enllac(r));
   // Pàgina activa al menú (les fitxes pengen de la seua llista)
   const seccio = $derived(
-    ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
+    ['llista', 'fila', 'fila-form'].includes(ruta.nom)
+      ? 'llista:' + (pare[ruta.params.e] ?? ruta.params.e)
+      : ruta.nom === 'alta-alumne' ? 'llista:alumnes'
+      : ruta.nom === 'passa-curs' ? 'llista:cursos'
+      : ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
   );
+  const escola = $derived(modul('escola') ? menuEscola.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)) : []);
   const admin = $derived(menuAdmin.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)));
   $effect(() => {
     ruta.nom;
     menuObert = false;
+    // Si s'han canviat els mòduls a Configuració, el menú ho ha de saber
+    if (ruta.nom === 'inici' && app.estat?.usuari) carregaModuls();
   });
   // Escape tanca el menú del mòbil
   $effect(() => {
@@ -93,6 +123,14 @@
           <li><a href={enllac(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
         {/each}
       </ul>
+      {#if escola.length}
+        <p class="grup" id="grup-escola">{t('menu.escola')}</p>
+        <ul aria-labelledby="grup-escola">
+          {#each escola as m}
+            <li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
+          {/each}
+        </ul>
+      {/if}
       {#if admin.length}
         <p class="grup" id="grup-admin">{t('app.administracio')}</p>
         <ul aria-labelledby="grup-admin">
@@ -121,6 +159,14 @@
       {:else if ruta.nom === 'usuari-form'}<UsuariForm id={ruta.params.id ? Number(ruta.params.id) : null} />
       {:else if ruta.nom === 'copies'}<Copies />
       {:else if ruta.nom === 'configuracio'}<Entitat />
+      {:else if ruta.nom === 'llista'}<Llista entitat={ruta.params.e} />
+      {:else if ruta.nom === 'fila'}<Fila entitat={ruta.params.e} id={Number(ruta.params.id)} />
+      {:else if ruta.nom === 'fila-form'}<FilaForm entitat={ruta.params.e} id={ruta.params.id ? Number(ruta.params.id) : null} />
+      {:else if ruta.nom === 'notes'}<Notes />
+      {:else if ruta.nom === 'horari'}<Horari />
+      {:else if ruta.nom === 'butlletins'}<Butlletins />
+      {:else if ruta.nom === 'alta-alumne'}<AltaAlumne />
+      {:else if ruta.nom === 'passa-curs'}<PassaCurs curs={Number(ruta.params.curs)} />
       {:else}<Inici />{/if}
     </main>
   </div>
@@ -135,6 +181,7 @@
     display: flex; flex-direction: column;
     position: sticky; top: 0; height: 100vh;
     padding: 22px 14px 18px;
+    overflow-y: auto;
   }
   .entitat { padding: 0 10px 22px; display: flex; flex-direction: column; gap: 4px; }
   .marca { font-size: .875rem; color: #9fb0c8; }

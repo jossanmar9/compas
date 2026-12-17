@@ -1,6 +1,7 @@
 // Eina per a rust/proves/compatibilitat.py: obri una base de dades i hi fa coses amb el nucli de Rust.
 //   prova_bd llig <bd> <usuari> <contrasenya>   → entra, compta i crea una persona i un soci
 //   prova_bd nova <bd>                          → configura una entitat nova (admin / contrasenya-rust) amb un usuari «secre»
+//   prova_bd escola <bd> <usuari> <contrasenya> → notes, alta d'un alumne i pas de curs
 //   prova_bd xifra <origen> <desti> <contrasenya>   → xifra com les còpies externes
 //   prova_bd desxifra <origen> <desti> <contrasenya>
 // Escriu el resultat en JSON.
@@ -98,6 +99,91 @@ fn main() {
             })
             .unwrap();
             serde_json::json!({ "codi": codi })
+        }
+        "escola" => {
+            use compas_core::entitats::FiltreLlista;
+            use compas_core::escola::{DadesAlta, DadesPas, DemandaButlleti, Nota};
+            c.entra(&a[3], &a[4]).expect("entrar");
+            let alumnes = c.llista("alumnes", &FiltreLlista::default()).unwrap().total;
+            let grups = c.llista("grups", &FiltreLlista::default()).unwrap().total;
+            // Notes del primer grup que tinga alumnes, en el primer període
+            let full = c.full_notes(None, None).unwrap();
+            let mut nota = serde_json::Value::Null;
+            for g in &full.grups {
+                let f = c.full_notes(Some(g.id), None).unwrap();
+                if let (Some(p), Some(n)) = (f.periode, f.notes.first()) {
+                    c.desa_notes(
+                        g.id,
+                        p,
+                        &[Nota {
+                            alumne_id: n.alumne_id,
+                            alumne: String::new(),
+                            nota: Some("Excel·lent (Rust)".into()),
+                            observacions: Some("Posada amb Rust".into()),
+                        }],
+                    )
+                    .unwrap();
+                    nota = serde_json::json!({ "grup": g.id, "periode": p });
+                    break;
+                }
+            }
+            let grup = nota["grup"].as_i64();
+            let alta = c
+                .alta_alumne(&DadesAlta {
+                    alumne: Persona {
+                        nom: Some("Alumna".into()),
+                        cognoms: Some("Feta en Rust".into()),
+                        data_naixement: Some("2015-05-05".into()),
+                        ..Default::default()
+                    },
+                    nia: Some("987654".into()),
+                    tutor_mode: "nova".into(),
+                    tutor: Persona {
+                        nom: Some("Mare".into()),
+                        cognoms: Some("Feta en Rust".into()),
+                        data_naixement: Some("1980-05-05".into()),
+                        document: Some("11111111H".into()),
+                        telefon: Some("600111222".into()),
+                        ..Default::default()
+                    },
+                    relacio: Some("mare".into()),
+                    grups: grup.into_iter().collect(),
+                    ..Default::default()
+                })
+                .unwrap();
+            let curs = c.curs_actual().unwrap().unwrap();
+            let b = c
+                .butlletins(&DemandaButlleti {
+                    curs,
+                    periode: None,
+                    ambit: "tots".into(),
+                    grup: None,
+                    alumne: None,
+                    peu: None,
+                })
+                .unwrap();
+            let p = c.prepara_pas_curs(curs).unwrap();
+            let pas = c
+                .passa_curs(
+                    curs,
+                    &DadesPas {
+                        nom: p.nom.clone(),
+                        data_inici: p.data_inici,
+                        data_fi: p.data_fi,
+                        periodes: true,
+                        grups: true,
+                        professors: true,
+                        horaris: true,
+                        matricules: true,
+                        actual: false,
+                        tanca: false,
+                    },
+                )
+                .unwrap();
+            serde_json::json!({
+                "alumnes": alumnes, "grups": grups, "nota": nota, "alumne": alta.alumne_id,
+                "butlletins": b.butlletins.len(), "curs_nou": p.nom, "curs_nou_id": pas.curs_id, "curs": curs
+            })
         }
         _ => panic!("ordre desconeguda"),
     };

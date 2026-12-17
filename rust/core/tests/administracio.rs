@@ -34,7 +34,12 @@ fn usuari(nom: &str, rol: &str) -> DadesUsuari {
 }
 
 fn persona(nom: &str) -> Persona {
-    Persona { nom: Some(nom.into()), cognoms: Some("Prova".into()), data_naixement: Some("1990-01-01".into()), ..Default::default() }
+    Persona {
+        nom: Some(nom.into()),
+        cognoms: Some("Prova".into()),
+        data_naixement: Some("1990-01-01".into()),
+        ..Default::default()
+    }
 }
 
 #[test]
@@ -98,8 +103,13 @@ fn recuperacio_amb_codi_i_amb_fitxer() {
     assert!(c.recupera_acces(&r("admin", &codi)).is_err());
     // Amb el fitxer «recupera-acces» a la carpeta de dades no cal codi (i després s'esborra)
     std::fs::write(d.path().join("recupera-acces.txt"), "").unwrap();
-    c.recupera_acces(&Recuperacio { usuari: "admin".into(), codi: None, contrasenya: "una-altra-mes".into(), contrasenya2: "una-altra-mes".into() })
-        .unwrap();
+    c.recupera_acces(&Recuperacio {
+        usuari: "admin".into(),
+        codi: None,
+        contrasenya: "una-altra-mes".into(),
+        contrasenya2: "una-altra-mes".into(),
+    })
+    .unwrap();
     assert!(!d.path().join("recupera-acces.txt").exists());
 }
 
@@ -109,10 +119,20 @@ fn bloqueig_de_la_recuperacio() {
     let (mut c, codi) = nou(d.path());
     c.surt().unwrap();
     for _ in 0..5 {
-        let _ = c.recupera_acces(&Recuperacio { usuari: "admin".into(), codi: Some("XXXX".into()), contrasenya: "x".into(), contrasenya2: "x".into() });
+        let _ = c.recupera_acces(&Recuperacio {
+            usuari: "admin".into(),
+            codi: Some("XXXX".into()),
+            contrasenya: "x".into(),
+            contrasenya2: "x".into(),
+        });
     }
     let e = c
-        .recupera_acces(&Recuperacio { usuari: "admin".into(), codi: Some(codi), contrasenya: "nova-contrasenya".into(), contrasenya2: "nova-contrasenya".into() })
+        .recupera_acces(&Recuperacio {
+            usuari: "admin".into(),
+            codi: Some(codi),
+            contrasenya: "nova-contrasenya".into(),
+            contrasenya2: "nova-contrasenya".into(),
+        })
         .unwrap_err();
     assert!(e.to_string().contains("60"), "{e}");
 }
@@ -130,8 +150,14 @@ fn copies_de_seguretat() {
     let id = c.desa_persona(&persona("Abans")).unwrap();
     assert!(c.copia_en_tancar().unwrap());
     // Manual, també a la carpeta externa
-    c.configura_copies(&ConfigCopies { externa: Some(ext.path().to_string_lossy().into()), mesos: 6, xifra: false, contrasenya: None, contrasenya2: None })
-        .unwrap();
+    c.configura_copies(&ConfigCopies {
+        externa: Some(ext.path().to_string_lossy().into()),
+        mesos: 6,
+        xifra: false,
+        contrasenya: None,
+        contrasenya2: None,
+    })
+    .unwrap();
     let (nom, err) = c.fes_copia("manual").unwrap();
     assert!(err.is_none());
     assert!(ext.path().join(&nom).is_file());
@@ -145,11 +171,20 @@ fn copies_de_seguretat() {
     c.entra("admin", "contrasenya-llarga").unwrap();
     assert_eq!(c.persones(&FiltrePersones::default()).unwrap().total, 1);
     // La configuració de les còpies és la de l'equip, no la de la còpia
-    assert_eq!(c.estat_copies().unwrap().externa.as_deref(), Some(ext.path().to_string_lossy().as_ref()));
+    assert_eq!(
+        c.estat_copies().unwrap().externa.as_deref(),
+        Some(ext.path().to_string_lossy().as_ref())
+    );
     assert!(c.estat_copies().unwrap().copies.iter().any(|x| x.tipus == "abans-restaurar"));
     // Una carpeta externa que no existeix no es pot configurar
     assert!(c
-        .configura_copies(&ConfigCopies { externa: Some("/no/existeix".into()), mesos: 12, xifra: false, contrasenya: None, contrasenya2: None })
+        .configura_copies(&ConfigCopies {
+            externa: Some("/no/existeix".into()),
+            mesos: 12,
+            xifra: false,
+            contrasenya: None,
+            contrasenya2: None
+        })
         .is_err());
 }
 
@@ -166,8 +201,12 @@ fn copies_xifrades() {
         contrasenya2: Some("curta".into()),
     };
     assert!(c.configura_copies(&sense).is_err());
-    c.configura_copies(&ConfigCopies { contrasenya: Some("clau-de-les-copies".into()), contrasenya2: Some("clau-de-les-copies".into()), ..sense })
-        .unwrap();
+    c.configura_copies(&ConfigCopies {
+        contrasenya: Some("clau-de-les-copies".into()),
+        contrasenya2: Some("clau-de-les-copies".into()),
+        ..sense
+    })
+    .unwrap();
     assert!(c.estat_copies().unwrap().xifrat);
     c.desa_persona(&persona("Xifrada")).unwrap();
     let (nom, err) = c.fes_copia("manual").unwrap();

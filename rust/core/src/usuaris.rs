@@ -98,7 +98,9 @@ impl Compas {
         }
         let repetit: bool = self
             .conn
-            .query_row("SELECT 1 FROM usuaris WHERE usuari = ? AND id IS NOT ?", params![nom, d.id], |_| Ok(true))
+            .query_row("SELECT 1 FROM usuaris WHERE usuari = ? AND id IS NOT ?", params![nom, d.id], |_| {
+                Ok(true)
+            })
             .optional()?
             .unwrap_or(false);
         if repetit {
@@ -108,12 +110,20 @@ impl Compas {
         if d.id.is_none() || c1.is_some() {
             self.valida_contrasenya(c1.as_deref().unwrap_or(""), d.contrasenya2.as_deref().unwrap_or(""))?;
         }
-        let rol = if ROLS.contains(&d.rol.as_str()) { d.rol.as_str() } else { "administratiu" };
+        let rol = if ROLS.contains(&d.rol.as_str()) {
+            d.rol.as_str()
+        } else {
+            "administratiu"
+        };
         let idioma = d.idioma.as_deref().filter(|l| *l == "ca" || *l == "es");
         let tx = self.conn.unchecked_transaction()?;
         let id = match d.id {
             Some(id) => {
-                if tx.execute("UPDATE usuaris SET usuari = ?, actiu = ?, idioma = ? WHERE id = ?", params![nom, d.actiu as i64, idioma, id])? == 0 {
+                if tx.execute(
+                    "UPDATE usuaris SET usuari = ?, actiu = ?, idioma = ? WHERE id = ?",
+                    params![nom, d.actiu as i64, idioma, id],
+                )? == 0
+                {
                     return Err(Error::NoTrobat(self.t("err.no_trobat")));
                 }
                 if let Some(c) = &c1 {
@@ -130,13 +140,21 @@ impl Compas {
             }
         };
         tx.execute("DELETE FROM usuari_rols WHERE usuari_id = ?", [id])?;
-        tx.execute("INSERT INTO usuari_rols(usuari_id, rol_id) SELECT ?, id FROM rols WHERE clau = ?", params![id, rol])?;
+        tx.execute(
+            "INSERT INTO usuari_rols(usuari_id, rol_id) SELECT ?, id FROM rols WHERE clau = ?",
+            params![id, rol],
+        )?;
         if !self.queda_administrador()? {
             return Err(Error::validacio(Some("rol"), self.t("err.ultim_admin")));
         }
         tx.commit()?;
         let detall = format!("{nom}{}", if c1.is_some() && d.id.is_some() { " (contrasenya)" } else { "" });
-        self.audita(if d.id.is_some() { "modifica" } else { "crea" }, Some("usuaris"), Some(id), Some(&detall))?;
+        self.audita(
+            if d.id.is_some() { "modifica" } else { "crea" },
+            Some("usuaris"),
+            Some(id),
+            Some(&detall),
+        )?;
         // Si s'ha canviat a si mateix, s'actualitzen els seus permisos
         if self.usuari().is_some_and(|u| u.id == id) {
             let u = self.carrega_usuari(id)?;
@@ -150,7 +168,10 @@ impl Compas {
         if propi == id {
             return Err(Error::validacio(None, self.t("err.eliminar_propi")));
         }
-        let nom: Option<String> = self.conn.query_row("SELECT usuari FROM usuaris WHERE id = ?", [id], |r| r.get(0)).optional()?;
+        let nom: Option<String> = self
+            .conn
+            .query_row("SELECT usuari FROM usuaris WHERE id = ?", [id], |r| r.get(0))
+            .optional()?;
         let nom = nom.ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
         let tx = self.conn.unchecked_transaction()?;
         tx.execute("DELETE FROM usuaris WHERE id = ?", [id])?;
@@ -164,7 +185,10 @@ impl Compas {
     /* ---------------- Codi de recuperació ---------------- */
 
     pub fn estat_codi(&self) -> Result<EstatCodi> {
-        Ok(EstatCodi { te_codi: self.config("codi_recuperacio")?.is_some(), data: self.config("codi_recuperacio_data")? })
+        Ok(EstatCodi {
+            te_codi: self.config("codi_recuperacio")?.is_some(),
+            data: self.config("codi_recuperacio_data")?,
+        })
     }
 
     /// Un codi nou (l'anterior deixa de valdre). Es mostra una sola vegada.
@@ -203,11 +227,16 @@ impl Compas {
         let fallides: i64 = self.config("recupera_fallides")?.and_then(|v| v.parse().ok()).unwrap_or(0);
         let darrer: i64 = self.config("recupera_darrer")?.and_then(|v| v.parse().ok()).unwrap_or(0);
         if fallides >= RECUPERACIO_INTENTS && ara - darrer < RECUPERACIO_ESPERA {
-            return Err(Error::validacio(None, self.tf("recup.massa_intents", &[&RECUPERACIO_ESPERA.to_string()])));
+            return Err(Error::validacio(
+                None,
+                self.tf("recup.massa_intents", &[&RECUPERACIO_ESPERA.to_string()]),
+            ));
         }
         let fitxer = self.fitxer_recuperacio();
         let u: Option<i64> = if nom_usuari_valid(&r.usuari) {
-            self.conn.query_row("SELECT id FROM usuaris WHERE usuari = ? AND actiu = 1", [&r.usuari], |x| x.get(0)).optional()?
+            self.conn
+                .query_row("SELECT id FROM usuaris WHERE usuari = ? AND actiu = 1", [&r.usuari], |x| x.get(0))
+                .optional()?
         } else {
             None
         };
@@ -221,7 +250,11 @@ impl Compas {
                 _ => false,
             };
         if !es_admin || !(fitxer.is_some() || codi_bo) {
-            db::desa_config(&self.conn, "recupera_fallides", Some(&(if fallides >= RECUPERACIO_INTENTS { 1 } else { fallides + 1 }).to_string()))?;
+            db::desa_config(
+                &self.conn,
+                "recupera_fallides",
+                Some(&(if fallides >= RECUPERACIO_INTENTS { 1 } else { fallides + 1 }).to_string()),
+            )?;
             db::desa_config(&self.conn, "recupera_darrer", Some(&ara.to_string()))?;
             let nom: String = r.usuari.chars().take(60).collect();
             self.conn.execute(
@@ -233,7 +266,10 @@ impl Compas {
         self.valida_contrasenya(&r.contrasenya, &r.contrasenya2)?;
         let id = u.unwrap_or_default();
         let tx = self.conn.unchecked_transaction()?;
-        tx.execute("UPDATE usuaris SET contrasenya = ? WHERE id = ?", params![hash_contrasenya(&r.contrasenya)?, id])?;
+        tx.execute(
+            "UPDATE usuaris SET contrasenya = ? WHERE id = ?",
+            params![hash_contrasenya(&r.contrasenya)?, id],
+        )?;
         let codi = genera_codi_recuperacio(&tx)?;
         db::desa_config(&tx, "recupera_fallides", Some("0"))?;
         tx.commit()?;
@@ -242,7 +278,12 @@ impl Compas {
         }
         let usuari = self.carrega_usuari(id)?;
         self.posa_usuari(Some(usuari));
-        self.audita("recuperacio_contrasenya", Some("usuaris"), Some(id), Some(if fitxer.is_some() { "fitxer" } else { "codi" }))?;
+        self.audita(
+            "recuperacio_contrasenya",
+            Some("usuaris"),
+            Some(id),
+            Some(if fitxer.is_some() { "fitxer" } else { "codi" }),
+        )?;
         Ok(codi)
     }
 }

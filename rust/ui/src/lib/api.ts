@@ -188,6 +188,77 @@ export interface InfoSistema {
   mida_bd: number;
 }
 
+/* ---------- Entitats genèriques ---------- */
+
+export type Valor = string | number | boolean | null;
+export type Fila = Record<string, Valor>;
+
+export type TipusCamp =
+  | { tipus: 'text' | 'textarea' | 'number' | 'decimal' | 'date' | 'time' | 'bool' | 'dia' }
+  | { tipus: 'select'; valor: string[] }
+  | { tipus: 'ref'; valor: string };
+
+export interface CampEsquema {
+  nom: string;
+  etiqueta: string;
+  tipus: TipusCamp;
+  req: boolean;
+  llista: boolean;
+  ajuda: string | null;
+  defecte: Valor;
+  opcions: [Valor, string][];
+}
+
+export interface Esquema {
+  nom: string;
+  titol: string;
+  titol1: string;
+  camps: CampEsquema[];
+  filtres: [string, string][];
+  /** [entitat filla, camp que apunta ací, títol] */
+  fills: [string, string, string][];
+  persona: boolean;
+  pot_editar: boolean;
+  /** Columnes calculades: [nom, etiqueta] */
+  extres: [string, string][];
+}
+
+export interface FiltreLlista {
+  cerca?: string;
+  filtre?: string;
+  pagina?: number;
+  pare?: [string, number];
+  totes?: boolean;
+}
+
+/* ---------- Escola ---------- */
+
+export interface Opcio { id: number; nom: string }
+export interface Nota { alumne_id: number; alumne: string; nota: string | null; observacions: string | null }
+export interface FullNotes { grups: Opcio[]; grup: number | null; curs_id: number | null; periodes: Opcio[]; periode: number | null; notes: Nota[] }
+export interface Sessio { dia: number; hora_inici: string; hora_fi: string; grup_id: number; assignatura: string; grup: string; professor: string | null; aula: string | null }
+export interface Horari { dies: [number, string, Sessio[]][]; buit: boolean }
+export interface OpcionsButlleti { periodes: Opcio[]; grups: Opcio[]; alumnes: Opcio[]; peu: string }
+export interface DemandaButlleti { curs: number; periode: number | null; ambit: string; grup: number | null; alumne: number | null; peu: string | null }
+export interface Butlleti { nom: string; data_naixement: string | null; nia: string | null; files: { assignatura: string; grup: string; professor: string | null; notes: (string | null)[] }[]; observacions: [string, string][] }
+export interface Butlletins { curs: string; periode: string; periodes: string[]; actual: number | null; peu: string; entitat: string; dades_entitat: string[]; avui: string; butlletins: Butlleti[] }
+export interface GrupAlta { id: number; assignatura: string; nom: string; horari: [number, string][]; alumnes: number }
+export interface PreparaAlta { curs: Opcio | null; grups: GrupAlta[]; persona: Opcio | null; persona_naixement: string | null; ja_alumne: number | null }
+export interface DadesAlta {
+  persona_id: number | null;
+  alumne: Persona;
+  nia: string | null;
+  tutor_mode: string;
+  tutor_id: number | null;
+  tutor: Persona;
+  relacio: string;
+  mateixa_casa: boolean;
+  grups: number[];
+  data_alta: string | null;
+}
+export interface PreparaPas { curs: string; nom: string; data_inici: string | null; data_fi: string | null; periodes: number; grups: number; horaris: number; matricules: number }
+export interface DadesPas { nom: string; data_inici: string | null; data_fi: string | null; periodes: boolean; grups: boolean; professors: boolean; horaris: boolean; matricules: boolean; actual: boolean; tanca: boolean }
+
 export const api = {
   estat: () => invoke<Estat>('estat'),
   textos: () => invoke<Record<string, string>>('textos'),
@@ -240,6 +311,24 @@ export const api = {
   desaLogo: (fitxer: string) => invoke<void>('desa_logo', { fitxer }),
   esborraLogo: () => invoke<void>('esborra_logo'),
   infoSistema: () => invoke<InfoSistema>('info_sistema'),
+  // Entitats genèriques
+  esquema: (entitat: string) => invoke<Esquema>('esquema', { entitat }),
+  llista: (entitat: string, filtre: FiltreLlista) => invoke<Pagina<Fila>>('llista', { entitat, filtre }),
+  fila: (entitat: string, id: number) => invoke<Fila>('fila', { entitat, id }),
+  desaFila: (entitat: string, id: number | null, dades: Fila) => invoke<number>('desa_fila', { entitat, id, dades }),
+  eliminaFila: (entitat: string, id: number) => invoke<void>('elimina_fila', { entitat, id }),
+  opcionsRef: (entitat: string) => invoke<[number, string][]>('opcions_ref', { entitat }),
+  cursActual: () => invoke<number | null>('curs_actual'),
+  // Escola
+  fullNotes: (grup: number | null, periode: number | null) => invoke<FullNotes>('full_notes', { grup, periode }),
+  desaNotes: (grup: number, periode: number, notes: Nota[]) => invoke<void>('desa_notes', { grup, periode, notes }),
+  horari: (curs: number | null, professor: number | null, aula: number | null) => invoke<Horari>('horari', { curs, professor, aula }),
+  opcionsButlleti: (curs: number) => invoke<OpcionsButlleti>('opcions_butlleti', { curs }),
+  butlletins: (demanda: DemandaButlleti) => invoke<Butlletins>('butlletins', { demanda }),
+  preparaAlta: (persona: number | null) => invoke<PreparaAlta>('prepara_alta', { persona }),
+  altaAlumne: (dades: DadesAlta) => invoke<{ alumne_id: number; missatge: string }>('alta_alumne', { dades }),
+  preparaPasCurs: (curs: number) => invoke<PreparaPas>('prepara_pas_curs', { curs }),
+  passaCurs: (curs: number, dades: DadesPas) => invoke<{ curs_id: number; missatge: string }>('passa_curs', { curs, dades }),
 };
 
 /** Normalitza qualsevol error (també els que no venen del nucli) */

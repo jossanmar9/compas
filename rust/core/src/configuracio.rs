@@ -7,15 +7,42 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 /// Dades de l'entitat (claus de la taula config, les mateixes que a PHP)
-pub const CAMPS: [&str; 7] = ["societat_nom", "societat_cif", "societat_adreca", "societat_poblacio", "societat_telefon", "societat_email", "societat_web"];
+pub const CAMPS: [&str; 7] = [
+    "societat_nom",
+    "societat_cif",
+    "societat_adreca",
+    "societat_poblacio",
+    "societat_telefon",
+    "societat_email",
+    "societat_web",
+];
 pub const CAMPS_DOCUMENTS: [&str; 3] = ["certificat_signant", "certificat_carrec", "certificat_president"];
 pub const TEXTOS_LLARGS: [&str; 4] = ["consentiment_extra", "full_alta_intro", "full_alta_peu", "cessio_condicions"];
 pub const MODULS: [&str; 16] = [
-    "escola", "agrupacions", "repertori", "instruments", "uniformes", "economia", "loteria", "caixa", "junta", "documents", "comunicats",
-    "subvencions", "activitats", "llicencies", "entitats", "carrecs_festa",
+    "escola",
+    "agrupacions",
+    "repertori",
+    "instruments",
+    "uniformes",
+    "economia",
+    "loteria",
+    "caixa",
+    "junta",
+    "documents",
+    "comunicats",
+    "subvencions",
+    "activitats",
+    "llicencies",
+    "entitats",
+    "carrecs_festa",
 ];
 /// Formats de logotip (com LOGO_TIPUS de PHP): el fitxer és <dades>/logo.<extensió>
-const LOGOS: [(&str, &str); 4] = [("png", "image/png"), ("jpg", "image/jpeg"), ("webp", "image/webp"), ("gif", "image/gif")];
+const LOGOS: [(&str, &str); 4] = [
+    ("png", "image/png"),
+    ("jpg", "image/jpeg"),
+    ("webp", "image/webp"),
+    ("gif", "image/gif"),
+];
 const LOGO_MAX: u64 = 3 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -57,7 +84,11 @@ impl Compas {
             valors,
             idioma: self.config("idioma")?.unwrap_or_else(|| "ca".into()),
             tipus_entitat: self.tipus_entitat(),
-            mes_exercici: self.config("mes_exercici")?.and_then(|m| m.parse().ok()).filter(|m| (1..=12).contains(m)).unwrap_or(1),
+            mes_exercici: self
+                .config("mes_exercici")?
+                .and_then(|m| m.parse().ok())
+                .filter(|m| (1..=12).contains(m))
+                .unwrap_or(1),
             aplica_moduls: false,
         })
     }
@@ -66,12 +97,19 @@ impl Compas {
         self.requereix("config.manage")?;
         let nom = c.valors.get("societat_nom").map(|s| s.trim()).unwrap_or("");
         if nom.is_empty() {
-            return Err(Error::validacio(Some("societat_nom"), self.tf("err.obligatori", &[&self.t("camp.societat_nom")])));
+            return Err(Error::validacio(
+                Some("societat_nom"),
+                self.tf("err.obligatori", &[&self.t("camp.societat_nom")]),
+            ));
         }
         let tx = self.conn.unchecked_transaction()?;
         for (claus, max) in [(&CAMPS[..], 200), (&CAMPS_DOCUMENTS[..], 200), (&TEXTOS_LLARGS[..], 3000)] {
             for k in claus {
-                let v: Option<String> = c.valors.get(*k).map(|s| s.trim().chars().take(max).collect::<String>()).filter(|s| !s.is_empty());
+                let v: Option<String> = c
+                    .valors
+                    .get(*k)
+                    .map(|s| s.trim().chars().take(max).collect::<String>())
+                    .filter(|s| !s.is_empty());
                 db::desa_config(&tx, k, v.as_deref())?;
             }
         }
@@ -108,7 +146,13 @@ impl Compas {
     pub fn moduls(&self) -> Result<Vec<Modul>> {
         let desactivats = self.config("moduls_desactivats")?.unwrap_or_default();
         let desactivats: Vec<&str> = desactivats.split(',').collect();
-        Ok(MODULS.iter().map(|m| Modul { clau: m.to_string(), actiu: !desactivats.contains(m) }).collect())
+        Ok(MODULS
+            .iter()
+            .map(|m| Modul {
+                clau: m.to_string(),
+                actiu: !desactivats.contains(m),
+            })
+            .collect())
     }
 
     pub fn desa_moduls(&mut self, actius: &[String]) -> Result<()> {
