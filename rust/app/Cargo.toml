@@ -1,9 +1,22 @@
 [package]
 name = "compas-app"
+description = "Compàs: Gestió lliure per a associacions"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[lib]
+name = "compas_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
 [dependencies]
 compas-core = { path = "../core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

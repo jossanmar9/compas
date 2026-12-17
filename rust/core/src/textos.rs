@@ -49,7 +49,11 @@ fn paquets() -> &'static HashMap<&'static str, Paquet> {
 }
 
 pub fn idioma_valid(l: &str) -> &'static str {
-    if l == "es" { "es" } else { "ca" }
+    if l == "es" {
+        "es"
+    } else {
+        "ca"
+    }
 }
 
 pub fn paquet(idioma: &str) -> &'static Paquet {
@@ -74,7 +78,10 @@ pub struct Textos {
 
 impl Textos {
     pub fn new(idioma: &str, tipus_entitat: &str) -> Self {
-        Textos { idioma: idioma_valid(idioma), tipus_entitat: tipus_entitat.to_string() }
+        Textos {
+            idioma: idioma_valid(idioma),
+            tipus_entitat: tipus_entitat.to_string(),
+        }
     }
 
     pub fn t(&self, clau: &str) -> String {
@@ -112,7 +119,12 @@ pub fn formata(plantilla: &str, args: &[&str]) -> String {
         let mut num = String::new();
         let mut prova = cs.clone();
         while let Some(&d) = prova.peek() {
-            if d.is_ascii_digit() { num.push(d); prova.next(); } else { break; }
+            if d.is_ascii_digit() {
+                num.push(d);
+                prova.next();
+            } else {
+                break;
+            }
         }
         let mut idx = None;
         if !num.is_empty() && prova.peek() == Some(&'$') {
@@ -123,7 +135,11 @@ pub fn formata(plantilla: &str, args: &[&str]) -> String {
         match cs.peek() {
             Some('s') | Some('d') | Some('u') => {
                 cs.next();
-                let i = idx.unwrap_or_else(|| { let i = seguent; seguent += 1; i });
+                let i = idx.unwrap_or_else(|| {
+                    let i = seguent;
+                    seguent += 1;
+                    i
+                });
                 out.push_str(args.get(i).copied().unwrap_or(""));
             }
             _ => out.push('%'),

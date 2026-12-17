@@ -1,0 +1,127 @@
+<script lang="ts">
+  // La fitxa d'una persona: les dades, el que li falta i les seues altres fitxes (soci, alumne…)
+  import { api, comError, type PersonaFitxa } from '../lib/api';
+  import { dataLlegible, t } from '../lib/i18n.svelte';
+  import { enllac, vesA } from '../lib/rutes.svelte';
+  import { avisa, pot } from '../lib/sessio.svelte';
+  import NumeroSoci from '../components/NumeroSoci.svelte';
+
+  let { id }: { id: number } = $props();
+  let p = $state<PersonaFitxa | null>(null);
+  let error = $state('');
+
+  $effect(() => {
+    api.persona(id).then((r) => (p = r)).catch((e) => (error = comError(e).missatge));
+  });
+
+  async function elimina() {
+    if (!confirm(t('app.confirma_elimina'))) return;
+    try {
+      await api.eliminaPersona(id);
+      avisa(t('eliminat'));
+      vesA('persones');
+    } catch (e) {
+      error = comError(e).missatge;
+    }
+  }
+
+  const soci = $derived(p?.perfils.find((f) => f.tipus === 'socis'));
+  const valor = (v: string | null | undefined) => v || '—';
+</script>
+
+{#if error}<div class="avis error" role="alert">{error}</div>{/if}
+{#if p}
+  <div class="cap-pagina">
+    <div>
+      <p class="tornar"><a href={enllac('persones')}>{t('ent.persones')}</a></p>
+      <h1>{p.nom ?? ''} {p.cognoms ?? ''}</h1>
+      <p class="subtitol">
+        {#if soci}<NumeroSoci numero={soci.detall} baixa={soci.estat === 'baixa'} />{/if}
+        {#if p.edat !== null}<span>{t('app.edat', p.edat)}</span>{/if}
+        {#if p.categoria}<span>{p.categoria}</span>{/if}
+        {#if !p.actiu}<span class="inactiva">{t('app.inactives')}</span>{/if}
+      </p>
+    </div>
+    {#if pot('persones.edit')}
+      <div class="accions">
+        <a class="boto" href={enllac('persona-form', { id })}>{t('edita')}</a>
+        <button class="perill" onclick={elimina}>{t('elimina')}</button>
+      </div>
+    {/if}
+  </div>
+
+  {#if p.falten.length}
+    <div class="avis pendent"><p>{t('persona.falten', p.falten.join(', '))}</p></div>
+  {/if}
+
+  <div class="fitxa">
+    <div class="dades superficie">
+      <section>
+        <h2>{t('app.contacte')}</h2>
+        <dl>
+          <dt>{t('camp.telefon')}</dt><dd>{#if p.telefon}<a href="tel:{p.telefon}">{p.telefon}</a>{:else}—{/if}</dd>
+          <dt>{t('camp.email')}</dt><dd>{#if p.email}<a href="mailto:{p.email}">{p.email}</a>{:else}—{/if}</dd>
+          <dt>{t('camp.document')}</dt><dd>{valor(p.document)}</dd>
+          <dt>{t('camp.data_naixement')}</dt><dd>{p.data_naixement ? dataLlegible(p.data_naixement) : '—'}</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>{t('app.adreca')}</h2>
+        <p class="adreca">
+          {#if p.adreca || p.poblacio}
+            {p.adreca ?? ''}<br />{[p.codi_postal, p.poblacio].filter(Boolean).join(' ')}{#if p.provincia} ({p.provincia}){/if}
+          {:else}—{/if}
+        </p>
+      </section>
+      <section>
+        <h2>{t('app.imatge')}</h2>
+        <p>{t('opt.' + (p.consentiment_imatge ?? 'pendent'))}{#if p.consentiment_data}, {t('app.signat', dataLlegible(p.consentiment_data))}{/if}</p>
+      </section>
+      {#if p.observacions}
+        <section>
+          <h2>{t('camp.observacions')}</h2>
+          <p class="obs">{p.observacions}</p>
+        </section>
+      {/if}
+    </div>
+
+    <aside class="perfils superficie" aria-labelledby="titol-fitxes">
+      <h2 id="titol-fitxes">{t('app.fitxes')}</h2>
+      <ul>
+        {#each p.perfils as f}
+          <li>
+            {#if f.tipus === 'socis'}
+              <a href={enllac('soci-form', { id: f.id })}>{t('app.soci_num', f.detall ?? '')}</a>
+            {:else}
+              <span>{t(f.tipus === 'alumnes' ? 'app.alumne' : 'app.professor')}{#if f.detall} ({f.detall}){/if}</span>
+            {/if}
+            {#if f.estat === 'baixa'}<small> ({t('app.de_baixa_curt')})</small>{/if}
+          </li>
+        {/each}
+      </ul>
+      {#if !soci && pot('socis.edit')}
+        <a class="boto secundari" href={enllac('soci-form', { persona: id })}>{t('app.fes_soci')}</a>
+      {/if}
+      {#if p.creat}<p class="suau metadades">{t('app.creat')}: {dataLlegible(p.creat)}{#if p.modificat}<br />{t('app.modificat')}: {dataLlegible(p.modificat)}{/if}</p>{/if}
+    </aside>
+  </div>
+{/if}
+
+<style>
+  .tornar { margin: 0 0 6px; font-size: .9375rem; }
+  .subtitol { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--suau); margin: 8px 0 0; }
+  .inactiva { color: var(--alerta); font-weight: 700; }
+  .fitxa { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+  .dades { display: grid; gap: 0; padding-top: 6px; padding-bottom: 6px; }
+  .dades section { padding: 16px 0; }
+  .dades section + section { border-top: 1px solid var(--linia); }
+  .dades p { margin: 0; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0; }
+  dt { color: var(--suau); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .adreca, .obs { margin: 0; white-space: pre-line; }
+  .perfils ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+  .perfils ul:empty { display: none; }
+  .metadades { font-size: .8125rem; margin: 18px 0 0; }
+  @media (max-width: 860px) { .fitxa { grid-template-columns: 1fr; } .perfils { order: -1; } }
+</style>

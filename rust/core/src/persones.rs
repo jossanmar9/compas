@@ -117,9 +117,9 @@ impl Compas {
         let mut vals: Vec<Value> = vec![];
         match f.filtre.as_deref() {
             Some("incomplets") => on.push(INCOMPLETA_SQL.to_string()),
-            Some("imatge_pendent") => on.push(
-                "t.consentiment_imatge = 'pendent' AND t.id IN (SELECT persona_id FROM alumnes WHERE estat = 'actiu')".into(),
-            ),
+            Some("imatge_pendent") => {
+                on.push("t.consentiment_imatge = 'pendent' AND t.id IN (SELECT persona_id FROM alumnes WHERE estat = 'actiu')".into())
+            }
             Some("imatge_no") => on.push("t.consentiment_imatge = 'no_autoritza'".into()),
             Some("inactius") => on.push("t.actiu = 0".into()),
             Some("tots") => {}
@@ -129,19 +129,31 @@ impl Compas {
             // Cada paraula ha d'aparéixer en algun camp (nom, cognoms, correu, telèfon, document o població)
             for paraula in c.split_whitespace() {
                 on.push(
-                    "(t.nom LIKE ? OR t.cognoms LIKE ? OR t.email LIKE ? OR t.telefon LIKE ? OR t.document LIKE ? OR t.poblacio LIKE ?)".into(),
+                    "(CLAU(t.nom) LIKE ?1x OR CLAU(t.cognoms) LIKE ?1x OR CLAU(t.email) LIKE ?1x OR CLAU(t.poblacio) LIKE ?1x \
+                     OR REPLACE(t.telefon, ' ', '') LIKE ?2x OR UPPER(t.document) LIKE UPPER(?2x))"
+                        .replace("?1x", "?")
+                        .replace("?2x", "?"),
                 );
-                let p = format!("%{paraula}%");
-                vals.extend(std::iter::repeat(Value::Text(p)).take(6));
+                let clau = format!("%{}%", crate::db::clau_alfabetica(paraula));
+                let tal = format!("%{paraula}%");
+                vals.extend([clau.clone(), clau.clone(), clau.clone(), clau].map(Value::Text));
+                vals.extend([tal.clone(), tal].map(Value::Text));
             }
         }
         let on = if on.is_empty() { "1".to_string() } else { on.join(" AND ") };
-        let total: i64 =
-            self.conn.query_row(&format!("SELECT COUNT(*) FROM persones t WHERE {on}"), params_from_iter(vals.iter()), |r| r.get(0))?;
+        let total: i64 = self.conn.query_row(
+            &format!("SELECT COUNT(*) FROM persones t WHERE {on}"),
+            params_from_iter(vals.iter()),
+            |r| r.get(0),
+        )?;
         let pagina = f.pagina.unwrap_or(1).max(1);
         let sql = format!(
             "SELECT {} FROM persones t WHERE {on} ORDER BY t.cognoms COLLATE ALFA, t.nom COLLATE ALFA LIMIT {PER_PAGINA} OFFSET {}",
-            COLUMNES.split(", ").map(|c| format!("t.{}", c.trim())).collect::<Vec<_>>().join(", "),
+            COLUMNES
+                .split(", ")
+                .map(|c| format!("t.{}", c.trim()))
+                .collect::<Vec<_>>()
+                .join(", "),
             (pagina - 1) * PER_PAGINA
         );
         let mut st = self.conn.prepare(&sql)?;
@@ -151,7 +163,12 @@ impl Compas {
             .into_iter()
             .map(|(p, creat, modificat)| self.fitxa(p, creat, modificat, false))
             .collect::<Result<Vec<_>>>()?;
-        Ok(Pagina { files, total, pagina, per_pagina: PER_PAGINA })
+        Ok(Pagina {
+            files,
+            total,
+            pagina,
+            per_pagina: PER_PAGINA,
+        })
     }
 
     pub fn persona(&self, id: i64) -> Result<PersonaFitxa> {
@@ -192,7 +209,17 @@ impl Compas {
             None => None,
         };
         let perfils = if perfils { self.perfils(p.id.unwrap_or(0))? } else { vec![] };
-        Ok(PersonaFitxa { nom_complet: nom_complet(&p.nom, &p.cognoms), edat, major_edat, categoria, falten, perfils, creat, modificat, persona: p })
+        Ok(PersonaFitxa {
+            nom_complet: nom_complet(&p.nom, &p.cognoms),
+            edat,
+            major_edat,
+            categoria,
+            falten,
+            perfils,
+            creat,
+            modificat,
+            persona: p,
+        })
     }
 
     fn perfils(&self, id: i64) -> Result<Vec<Perfil>> {
@@ -204,9 +231,16 @@ impl Compas {
         ];
         for (tipus, sql) in consultes {
             let mut st = self.conn.prepare(sql)?;
-            for f in st.query_map([id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, Option<String>>(2)?)))? {
+            for f in st.query_map([id], |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, Option<String>>(2)?))
+            })? {
                 let (pid, estat, detall) = f?;
-                v.push(Perfil { tipus: tipus.into(), id: pid, estat, detall });
+                v.push(Perfil {
+                    tipus: tipus.into(),
+                    id: pid,
+                    estat,
+                    detall,
+                });
             }
         }
         Ok(v)
@@ -233,13 +267,19 @@ impl Compas {
         };
         for (camp, v) in [("nom", &p.nom), ("cognoms", &p.cognoms), ("data_naixement", &p.data_naixement)] {
             if v.is_none() {
-                return Err(Error::validacio(Some(camp), self.tf("err.obligatori", &[&self.t(&format!("camp.{camp}"))])));
+                return Err(Error::validacio(
+                    Some(camp),
+                    self.tf("err.obligatori", &[&self.t(&format!("camp.{camp}"))]),
+                ));
             }
         }
         for (camp, v) in [("data_naixement", &p.data_naixement), ("consentiment_data", &p.consentiment_data)] {
             if let Some(d) = v {
                 if !data_valida(d) {
-                    return Err(Error::validacio(Some(camp), self.tf("err.data_no_valida", &[&self.t(&format!("camp.{camp}"))])));
+                    return Err(Error::validacio(
+                        Some(camp),
+                        self.tf("err.data_no_valida", &[&self.t(&format!("camp.{camp}"))]),
+                    ));
                 }
             }
         }
@@ -265,8 +305,20 @@ impl Compas {
         self.requereix("persones.edit")?;
         let p = self.neteja_persona(d)?;
         let vals = params![
-            p.nom, p.cognoms, p.data_naixement, p.document, p.telefon, p.email, p.adreca, p.codi_postal, p.poblacio,
-            p.provincia, p.observacions, p.consentiment_imatge, p.consentiment_data, p.actiu.unwrap_or(true) as i64
+            p.nom,
+            p.cognoms,
+            p.data_naixement,
+            p.document,
+            p.telefon,
+            p.email,
+            p.adreca,
+            p.codi_postal,
+            p.poblacio,
+            p.provincia,
+            p.observacions,
+            p.consentiment_imatge,
+            p.consentiment_data,
+            p.actiu.unwrap_or(true) as i64
         ];
         let id = match p.id {
             Some(id) => {
@@ -321,7 +373,9 @@ impl Compas {
             .query_map(params![d.id, doc, net(&d.data_naixement)], llig)?
             .collect::<std::result::Result<Vec<_>, _>>()?;
         v.into_iter()
-            .filter(|(p, _, _)| (doc.is_some() && p.document == doc) || (clau(&p.nom) == nom && clau(&p.cognoms) == cognoms && !nom.is_empty()))
+            .filter(|(p, _, _)| {
+                (doc.is_some() && p.document == doc) || (clau(&p.nom) == nom && clau(&p.cognoms) == cognoms && !nom.is_empty())
+            })
             .take(5)
             .map(|(p, c, m)| self.fitxa(p, c, m, false))
             .collect()

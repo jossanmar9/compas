@@ -18,7 +18,12 @@ fn configura(c: &mut Compas) -> String {
 }
 
 fn persona(nom: &str, cognoms: &str, naix: &str) -> Persona {
-    Persona { nom: Some(nom.into()), cognoms: Some(cognoms.into()), data_naixement: Some(naix.into()), ..Default::default() }
+    Persona {
+        nom: Some(nom.into()),
+        cognoms: Some(cognoms.into()),
+        data_naixement: Some(naix.into()),
+        ..Default::default()
+    }
 }
 
 #[test]
@@ -30,14 +35,22 @@ fn configuracio_i_entrada() {
     assert!(c.installat().unwrap());
     assert!(c.pot("usuaris.manage"));
     // No es pot tornar a configurar
-    assert!(c.configura(&ConfiguracioInicial {
-        entitat: "Altra".into(), tipus_entitat: "falla".into(), idioma: "ca".into(), usuari: "altre".into(),
-        contrasenya: "12345678".into(), contrasenya2: "12345678".into(), accepta_avis: true,
-    }).is_err());
+    assert!(c
+        .configura(&ConfiguracioInicial {
+            entitat: "Altra".into(),
+            tipus_entitat: "falla".into(),
+            idioma: "ca".into(),
+            usuari: "altre".into(),
+            contrasenya: "12345678".into(),
+            contrasenya2: "12345678".into(),
+            accepta_avis: true,
+        })
+        .is_err());
     c.surt().unwrap();
     assert!(!c.pot("persones.view"));
     assert!(c.entra("admin", "dolenta").is_err());
-    c.entra("ADMIN", "contrasenya-llarga").expect("el nom d'usuari no distingix majúscules");
+    c.entra("ADMIN", "contrasenya-llarga")
+        .expect("el nom d'usuari no distingix majúscules");
     assert_eq!(c.estat().unwrap().entitat.as_deref(), Some("Societat Musical de Prova"));
     // Els tipus de soci inicials
     assert_eq!(c.tipus_socis().unwrap().len(), 4);
@@ -59,8 +72,13 @@ fn bloqueig_despres_de_cinc_intents() {
 fn validacions_de_la_configuracio() {
     let mut c = Compas::en_memoria().unwrap();
     let mut d = ConfiguracioInicial {
-        entitat: "X".into(), tipus_entitat: "falla".into(), idioma: "es".into(), usuari: "a b".into(),
-        contrasenya: "curta".into(), contrasenya2: "curta".into(), accepta_avis: true,
+        entitat: "X".into(),
+        tipus_entitat: "falla".into(),
+        idioma: "es".into(),
+        usuari: "a b".into(),
+        contrasenya: "curta".into(),
+        contrasenya2: "curta".into(),
+        accepta_avis: true,
     };
     assert!(matches!(c.configura(&d), Err(Error::Validacio { camp: Some(ref k), .. }) if k == "usuari"));
     d.usuari = "admin".into();
@@ -84,7 +102,12 @@ fn persones() {
     let mut c = Compas::en_memoria().unwrap();
     configura(&mut c);
     // Obligatoris
-    let e = c.desa_persona(&Persona { nom: Some("Anna".into()), ..Default::default() }).unwrap_err();
+    let e = c
+        .desa_persona(&Persona {
+            nom: Some("Anna".into()),
+            ..Default::default()
+        })
+        .unwrap_err();
     assert!(matches!(e, Error::Validacio { camp: Some(ref k), .. } if k == "cognoms"));
     let mut p = persona("Anna", "Puig Soler", "1990-03-02");
     p.email = Some("ANNA@Exemple.cat ".into());
@@ -111,7 +134,20 @@ fn persones() {
     let l = c.persones(&FiltrePersones::default()).unwrap();
     assert_eq!(l.total, 3);
     assert_eq!(l.files[0].persona.cognoms.as_deref(), Some("Àlvarez"));
-    let l = c.persones(&FiltrePersones { cerca: Some("puig anna".into()), ..Default::default() }).unwrap();
+    let l = c
+        .persones(&FiltrePersones {
+            cerca: Some("puig anna".into()),
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(l.total, 1);
+    // Sense accents ni majúscules
+    let l = c
+        .persones(&FiltrePersones {
+            cerca: Some("alvarez".into()),
+            ..Default::default()
+        })
+        .unwrap();
     assert_eq!(l.total, 1);
     // Possibles duplicats
     assert_eq!(c.persones_semblants(&persona("anna", "puig soler", "1990-03-02")).unwrap().len(), 1);
@@ -131,26 +167,61 @@ fn numeros_de_soci_no_es_reutilitzen() {
     let a = c.desa_persona(&persona("A", "Un", "1980-01-01")).unwrap();
     let b = c.desa_persona(&persona("B", "Dos", "1981-01-01")).unwrap();
     let d = c.desa_persona(&persona("D", "Tres", "1982-01-01")).unwrap();
-    let sa = c.desa_soci(&Soci { persona_id: Some(a), ..Default::default() }).unwrap();
+    let sa = c
+        .desa_soci(&Soci {
+            persona_id: Some(a),
+            ..Default::default()
+        })
+        .unwrap();
     assert_eq!(c.soci(sa).unwrap().soci.numero.as_deref(), Some("1"));
-    let sb = c.desa_soci(&Soci { persona_id: Some(b), numero: Some("10".into()), ..Default::default() }).unwrap();
+    let sb = c
+        .desa_soci(&Soci {
+            persona_id: Some(b),
+            numero: Some("10".into()),
+            ..Default::default()
+        })
+        .unwrap();
     assert_eq!(c.seguent_numero_soci().unwrap(), "11");
     // El número 10 ja és de B
-    let e = c.desa_soci(&Soci { persona_id: Some(d), numero: Some("10".into()), ..Default::default() }).unwrap_err();
+    let e = c
+        .desa_soci(&Soci {
+            persona_id: Some(d),
+            numero: Some("10".into()),
+            ..Default::default()
+        })
+        .unwrap_err();
     assert!(e.to_string().contains("10"), "{e}");
     // Una persona, una fitxa de soci
-    assert!(c.desa_soci(&Soci { persona_id: Some(a), ..Default::default() }).is_err());
+    assert!(c
+        .desa_soci(&Soci {
+            persona_id: Some(a),
+            ..Default::default()
+        })
+        .is_err());
     // Baixa i esborrat: el 10 no es torna a donar
     c.baixa_soci(sb, None).unwrap();
     assert_eq!(c.soci(sb).unwrap().soci.estat.as_deref(), Some("baixa"));
     c.elimina_soci(sb).unwrap();
-    let sd = c.desa_soci(&Soci { persona_id: Some(d), ..Default::default() }).unwrap();
+    let sd = c
+        .desa_soci(&Soci {
+            persona_id: Some(d),
+            ..Default::default()
+        })
+        .unwrap();
     assert_eq!(c.soci(sd).unwrap().soci.numero.as_deref(), Some("11"));
     // La persona amb soci no es pot eliminar
     assert!(c.elimina_persona(d).is_err());
     // Llistes
     assert_eq!(c.socis(&FiltreSocis::default()).unwrap().total, 2);
-    assert_eq!(c.socis(&FiltreSocis { cerca: Some("11".into()), ..Default::default() }).unwrap().total, 1);
+    assert_eq!(
+        c.socis(&FiltreSocis {
+            cerca: Some("11".into()),
+            ..Default::default()
+        })
+        .unwrap()
+        .total,
+        1
+    );
 }
 
 #[test]
@@ -158,9 +229,15 @@ fn permisos() {
     let mut c = Compas::en_memoria().unwrap();
     configura(&mut c);
     // Un usuari consultor (només veure)
-    let id_rol: i64 = c.conn().query_row("SELECT id FROM rols WHERE clau = 'consultor'", [], |r| r.get(0)).unwrap();
+    let id_rol: i64 = c
+        .conn()
+        .query_row("SELECT id FROM rols WHERE clau = 'consultor'", [], |r| r.get(0))
+        .unwrap();
     c.conn()
-        .execute("INSERT INTO usuaris(usuari, contrasenya) VALUES('consulta', ?)", [compas_core::hash_contrasenya("consulta-1234").unwrap()])
+        .execute(
+            "INSERT INTO usuaris(usuari, contrasenya) VALUES('consulta', ?)",
+            [compas_core::hash_contrasenya("consulta-1234").unwrap()],
+        )
         .unwrap();
     let uid = c.conn().last_insert_rowid();
     c.conn().execute("INSERT INTO usuari_rols VALUES(?, ?)", [uid, id_rol]).unwrap();

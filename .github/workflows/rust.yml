@@ -1,0 +1,95 @@
+# Compàs en Rust (en construcció): proves del nucli, compatibilitat amb la versió PHP i l'app per a cada sistema
+name: Rust
+
+on:
+  push:
+    branches: ['rust']
+    paths: ['rust/**', 'src/schema.sql', 'src/lang/**', '.github/workflows/rust.yml']
+  pull_request:
+    paths: ['rust/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proves:
+    name: Proves i compatibilitat amb PHP
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, sodium
+      - name: Dependències de Tauri (Linux)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
+      - name: Els textos coincidixen amb els de PHP
+        run: |
+          php eines/textos-rust.php
+          git diff --exit-code rust/core/lang/ca.json rust/core/lang/es.json
+      - name: Interfície
+        working-directory: rust/ui
+        run: |
+          npm ci
+          npm run check
+          npm run build
+      - name: Nucli
+        working-directory: rust
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Compatibilitat entre PHP i Rust
+        run: python3 rust/proves/compatibilitat.py
+
+  app:
+    name: App (${{ matrix.nom }})
+    needs: proves
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: Linux
+            runner: ubuntu-24.04
+          - nom: Windows
+            runner: windows-latest
+          - nom: macOS
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependències de Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
+      - name: Interfície
+        working-directory: rust/ui
+        run: |
+          npm ci
+          npm run build
+      - name: Compila l'app
+        working-directory: rust/app
+        run: ../ui/node_modules/.bin/tauri build
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compas-rust-${{ matrix.nom }}
+          path: |
+            rust/target/release/bundle/**/*.deb
+            rust/target/release/bundle/**/*.AppImage
+            rust/target/release/bundle/**/*.msi
+            rust/target/release/bundle/**/*-setup.exe
+            rust/target/release/bundle/**/*.dmg
+          retention-days: 14

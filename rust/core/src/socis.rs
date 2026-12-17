@@ -72,8 +72,18 @@ fn llig(r: &Row) -> rusqlite::Result<SociFitxa> {
 impl Compas {
     pub fn tipus_socis(&self) -> Result<Vec<TipusSoci>> {
         self.requereix("socis.view")?;
-        let mut st = self.conn.prepare("SELECT id, nom, estat FROM tipus_socis ORDER BY COALESCE(ordre, 999999), nom COLLATE ALFA")?;
-        let v = st.query_map([], |r| Ok(TipusSoci { id: r.get(0)?, nom: r.get(1)?, estat: r.get(2)? }))?.collect::<std::result::Result<_, _>>()?;
+        let mut st = self
+            .conn
+            .prepare("SELECT id, nom, estat FROM tipus_socis ORDER BY COALESCE(ordre, 999999), nom COLLATE ALFA")?;
+        let v = st
+            .query_map([], |r| {
+                Ok(TipusSoci {
+                    id: r.get(0)?,
+                    nom: r.get(1)?,
+                    estat: r.get(2)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
         Ok(v)
     }
 
@@ -92,8 +102,8 @@ impl Compas {
         }
         if let Some(c) = net(&f.cerca) {
             for paraula in c.split_whitespace() {
-                on.push("(p.nom LIKE ? OR p.cognoms LIKE ? OR t.numero = ?)".into());
-                let p = format!("%{paraula}%");
+                on.push("(CLAU(p.nom) LIKE ? OR CLAU(p.cognoms) LIKE ? OR t.numero = ?)".into());
+                let p = format!("%{}%", crate::db::clau_alfabetica(paraula));
                 vals.extend([Value::Text(p.clone()), Value::Text(p), Value::Text(paraula.to_string())]);
             }
         }
@@ -109,8 +119,15 @@ impl Compas {
             "{SELECT} WHERE {on} ORDER BY t.numero COLLATE ALFA, p.cognoms COLLATE ALFA LIMIT {PER_PAGINA} OFFSET {}",
             (pagina - 1) * PER_PAGINA
         ))?;
-        let files = st.query_map(params_from_iter(vals.iter()), llig)?.collect::<std::result::Result<_, _>>()?;
-        Ok(Pagina { files, total, pagina, per_pagina: PER_PAGINA })
+        let files = st
+            .query_map(params_from_iter(vals.iter()), llig)?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(Pagina {
+            files,
+            total,
+            pagina,
+            per_pagina: PER_PAGINA,
+        })
     }
 
     pub fn soci(&self, id: i64) -> Result<SociFitxa> {
@@ -124,7 +141,10 @@ impl Compas {
     /// El soci d'una persona, si en té
     pub fn soci_de(&self, persona_id: i64) -> Result<Option<SociFitxa>> {
         self.requereix("socis.view")?;
-        Ok(self.conn.query_row(&format!("{SELECT} WHERE t.persona_id = ?"), [persona_id], llig).optional()?)
+        Ok(self
+            .conn
+            .query_row(&format!("{SELECT} WHERE t.persona_id = ?"), [persona_id], llig)
+            .optional()?)
     }
 
     /// Un més que el més alt que s'ha donat mai: els números dels socis de baixa o esborrats no es tornen a donar
@@ -152,22 +172,37 @@ impl Compas {
 
     pub fn desa_soci(&mut self, d: &Soci) -> Result<i64> {
         self.requereix("socis.edit")?;
-        let persona_id = d.persona_id.ok_or_else(|| Error::validacio(Some("persona_id"), self.tf("err.obligatori", &[&self.t("camp.persona_id")])))?;
-        let existeix: bool = self.conn.query_row("SELECT 1 FROM persones WHERE id = ?", [persona_id], |_| Ok(true)).optional()?.unwrap_or(false);
+        let persona_id = d
+            .persona_id
+            .ok_or_else(|| Error::validacio(Some("persona_id"), self.tf("err.obligatori", &[&self.t("camp.persona_id")])))?;
+        let existeix: bool = self
+            .conn
+            .query_row("SELECT 1 FROM persones WHERE id = ?", [persona_id], |_| Ok(true))
+            .optional()?
+            .unwrap_or(false);
         if !existeix {
             return Err(Error::validacio(Some("persona_id"), self.t("err.relacio")));
         }
         let numero = net(&d.numero);
-        let estat = net(&d.estat).filter(|e| ESTATS.contains(&e.as_str())).unwrap_or_else(|| "actiu".into());
+        let estat = net(&d.estat)
+            .filter(|e| ESTATS.contains(&e.as_str()))
+            .unwrap_or_else(|| "actiu".into());
         let data_alta = net(&d.data_alta).or_else(|| if d.id.is_none() { Some(avui()) } else { None });
         let data_baixa = net(&d.data_baixa);
         for (camp, v) in [("data_alta", &data_alta), ("data_baixa", &data_baixa)] {
             if v.as_deref().is_some_and(|x| !data_valida(x)) {
-                return Err(Error::validacio(Some(camp), self.tf("err.data_no_valida", &[&self.t(&format!("camp.{camp}"))])));
+                return Err(Error::validacio(
+                    Some(camp),
+                    self.tf("err.data_no_valida", &[&self.t(&format!("camp.{camp}"))]),
+                ));
             }
         }
         if let Some(tp) = net(&d.tipus) {
-            let ok: bool = self.conn.query_row("SELECT 1 FROM tipus_socis WHERE CAST(id AS TEXT) = ?", [&tp], |_| Ok(true)).optional()?.unwrap_or(false);
+            let ok: bool = self
+                .conn
+                .query_row("SELECT 1 FROM tipus_socis WHERE CAST(id AS TEXT) = ?", [&tp], |_| Ok(true))
+                .optional()?
+                .unwrap_or(false);
             if !ok {
                 return Err(Error::validacio(Some("tipus"), self.t("err.relacio")));
             }
@@ -188,7 +223,14 @@ impl Compas {
             }
         }
         // Una persona només pot tindre una fitxa de soci
-        let ja: Option<i64> = self.conn.query_row("SELECT id FROM socis WHERE persona_id = ? AND id IS NOT ?", params![persona_id, d.id], |r| r.get(0)).optional()?;
+        let ja: Option<i64> = self
+            .conn
+            .query_row(
+                "SELECT id FROM socis WHERE persona_id = ? AND id IS NOT ?",
+                params![persona_id, d.id],
+                |r| r.get(0),
+            )
+            .optional()?;
         if ja.is_some() {
             return Err(Error::validacio(Some("persona_id"), self.t("err.ja_es_soci")));
         }
@@ -207,7 +249,15 @@ impl Compas {
             None => {
                 tx.execute(
                     "INSERT INTO socis(persona_id, numero, tipus, data_alta, data_baixa, estat, observacions) VALUES(?,?,?,?,?,?,?)",
-                    params![persona_id, numero, net(&d.tipus), data_alta, data_baixa, estat, net(&d.observacions)],
+                    params![
+                        persona_id,
+                        numero,
+                        net(&d.tipus),
+                        data_alta,
+                        data_baixa,
+                        estat,
+                        net(&d.observacions)
+                    ],
                 )?;
                 tx.last_insert_rowid()
             }
@@ -229,9 +279,14 @@ impl Compas {
         self.requereix("socis.edit")?;
         let data = net(&data).unwrap_or_else(avui);
         if !data_valida(&data) {
-            return Err(Error::validacio(Some("data_baixa"), self.tf("err.data_no_valida", &[&self.t("camp.data_baixa")])));
+            return Err(Error::validacio(
+                Some("data_baixa"),
+                self.tf("err.data_no_valida", &[&self.t("camp.data_baixa")]),
+            ));
         }
-        let n = self.conn.execute("UPDATE socis SET estat = 'baixa', data_baixa = ? WHERE id = ?", params![data, id])?;
+        let n = self
+            .conn
+            .execute("UPDATE socis SET estat = 'baixa', data_baixa = ? WHERE id = ?", params![data, id])?;
         if n == 0 {
             return Err(Error::NoTrobat(self.t("err.no_trobat")));
         }

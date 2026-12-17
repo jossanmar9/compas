@@ -23,7 +23,14 @@ fn prepara(conn: Connection) -> Result<Connection> {
     conn.execute_batch("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;")?;
     // WAL no es pot en memòria: s'ignora l'error
     let _ = conn.query_row("PRAGMA journal_mode = WAL", [], |_| Ok(()));
-    conn.create_collation("ALFA", |a, b| compara_alfa(a, b))?;
+    conn.create_collation("ALFA", compara_alfa)?;
+    // CLAU(text): minúscules i sense accents, per a buscar sense haver de posar-ne («alvarez» troba «Àlvarez»)
+    conn.create_scalar_function(
+        "CLAU",
+        1,
+        rusqlite::functions::FunctionFlags::SQLITE_UTF8 | rusqlite::functions::FunctionFlags::SQLITE_DETERMINISTIC,
+        |ctx| Ok(ctx.get::<Option<String>>(0)?.map(|s| clau_alfabetica(&s))),
+    )?;
     actualitza_esquema(&conn)?;
     Ok(conn)
 }
@@ -55,7 +62,10 @@ fn actualitza_esquema(conn: &Connection) -> Result<()> {
 pub fn columnes_esquema() -> Vec<(String, Vec<(String, String)>)> {
     let sense_comentaris: String = ESQUEMA
         .lines()
-        .map(|l| match l.find("--") { Some(i) => &l[..i], None => l })
+        .map(|l| match l.find("--") {
+            Some(i) => &l[..i],
+            None => l,
+        })
         .collect::<Vec<_>>()
         .join("\n");
     let re = Regex::new(r"(?is)CREATE\s+TABLE\s+IF\s+NOT\s+EXISTS\s+(\w+)\s*\(").unwrap();
@@ -85,8 +95,14 @@ pub fn columnes_esquema() -> Vec<(String, Vec<(String, String)>)> {
         let mut actual = String::new();
         for ch in cos.chars() {
             match ch {
-                '(' => { prof += 1; actual.push(ch) }
-                ')' => { prof -= 1; actual.push(ch) }
+                '(' => {
+                    prof += 1;
+                    actual.push(ch)
+                }
+                ')' => {
+                    prof -= 1;
+                    actual.push(ch)
+                }
                 ',' if prof == 0 => parts.push(std::mem::take(&mut actual)),
                 _ => actual.push(ch),
             }
@@ -128,14 +144,18 @@ fn definicio_afegible(def: &str) -> String {
 fn afig_columnes(conn: &Connection) -> Result<()> {
     for (taula, cols) in columnes_esquema() {
         let existeix: bool = conn
-            .query_row("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [&taula], |_| Ok(true))
+            .query_row("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [&taula], |_| {
+                Ok(true)
+            })
             .optional()?
             .unwrap_or(false);
         if !existeix {
             continue;
         }
         let mut st = conn.prepare(&format!("PRAGMA table_info({taula})"))?;
-        let teniu: HashSet<String> = st.query_map([], |r| r.get::<_, String>(1))?.collect::<std::result::Result<_, _>>()?;
+        let teniu: HashSet<String> = st
+            .query_map([], |r| r.get::<_, String>(1))?
+            .collect::<std::result::Result<_, _>>()?;
         for (col, def) in cols {
             if !teniu.contains(&col) {
                 conn.execute_batch(&format!("ALTER TABLE {taula} ADD COLUMN {col} {}", definicio_afegible(&def)))?;
@@ -151,18 +171,48 @@ pub const NOMES_ADMIN: [&str; 4] = ["usuaris.manage", "config.manage", "auditori
 
 pub fn totes_capacitats() -> Vec<&'static str> {
     vec![
-        "persones.view", "persones.edit", "socis.view", "socis.edit", "escola.view", "escola.edit", "escola.notes",
-        "agrupacions.view", "agrupacions.edit", "instruments.view", "instruments.edit", "economia.view", "economia.edit",
-        "societat.view", "societat.edit", "copia.manage", "dades.exporta",
-        "usuaris.manage", "config.manage", "auditoria.view", "copia.restaura",
+        "persones.view",
+        "persones.edit",
+        "socis.view",
+        "socis.edit",
+        "escola.view",
+        "escola.edit",
+        "escola.notes",
+        "agrupacions.view",
+        "agrupacions.edit",
+        "instruments.view",
+        "instruments.edit",
+        "economia.view",
+        "economia.edit",
+        "societat.view",
+        "societat.edit",
+        "copia.manage",
+        "dades.exporta",
+        "usuaris.manage",
+        "config.manage",
+        "auditoria.view",
+        "copia.restaura",
     ]
 }
 
 pub fn rols_per_defecte() -> Vec<(&'static str, Vec<&'static str>)> {
     vec![
         ("admin", totes_capacitats()),
-        ("administratiu", totes_capacitats().into_iter().filter(|c| !NOMES_ADMIN.contains(c)).collect()),
-        ("consultor", vec!["consulta.limitada", "persones.view", "socis.view", "escola.view", "agrupacions.view", "instruments.view"]),
+        (
+            "administratiu",
+            totes_capacitats().into_iter().filter(|c| !NOMES_ADMIN.contains(c)).collect(),
+        ),
+        (
+            "consultor",
+            vec![
+                "consulta.limitada",
+                "persones.view",
+                "socis.view",
+                "escola.view",
+                "agrupacions.view",
+                "instruments.view",
+            ],
+        ),
     ]
 }
 
@@ -189,9 +239,19 @@ pub fn sembra_tipus_socis(conn: &Connection, idioma: &str) -> Result<()> {
         return Ok(());
     }
     let noms: [(&str, &str); 4] = if idioma == "es" {
-        [("ordinari", "Ordinario"), ("protector", "Protector"), ("juvenil", "Juvenil"), ("honorari", "De honor")]
+        [
+            ("ordinari", "Ordinario"),
+            ("protector", "Protector"),
+            ("juvenil", "Juvenil"),
+            ("honorari", "De honor"),
+        ]
     } else {
-        [("ordinari", "Ordinari"), ("protector", "Protector"), ("juvenil", "Juvenil"), ("honorari", "D'honor")]
+        [
+            ("ordinari", "Ordinari"),
+            ("protector", "Protector"),
+            ("juvenil", "Juvenil"),
+            ("honorari", "D'honor"),
+        ]
     };
     let n: i64 = conn.query_row("SELECT COUNT(*) FROM tipus_socis", [], |r| r.get(0))?;
     if n == 0 {
@@ -298,18 +358,26 @@ mod proves {
     #[test]
     fn esquema_complet() {
         let c = en_memoria().unwrap();
-        let n: i64 = c.query_row("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'", [], |r| r.get(0)).unwrap();
+        let n: i64 = c
+            .query_row("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'", [], |r| r.get(0))
+            .unwrap();
         assert!(n >= 60, "taules: {n}");
         let caps: i64 = c.query_row("SELECT COUNT(*) FROM rol_capacitats", [], |r| r.get(0)).unwrap();
         assert!(caps > 30);
         let p = columnes_esquema().into_iter().find(|(t, _)| t == "persones").unwrap();
-        assert!(p.1.iter().any(|(c, d)| c == "consentiment_imatge" && d.contains("DEFAULT 'pendent'")));
+        assert!(p
+            .1
+            .iter()
+            .any(|(c, d)| c == "consentiment_imatge" && d.contains("DEFAULT 'pendent'")));
     }
 
     #[test]
     fn afegible() {
         assert_eq!(definicio_afegible("TEXT DEFAULT (datetime('now','localtime'))"), "TEXT");
-        assert_eq!(definicio_afegible("TEXT NOT NULL DEFAULT 'pendent'"), "TEXT NOT NULL DEFAULT 'pendent'");
+        assert_eq!(
+            definicio_afegible("TEXT NOT NULL DEFAULT 'pendent'"),
+            "TEXT NOT NULL DEFAULT 'pendent'"
+        );
         assert_eq!(definicio_afegible("INTEGER NOT NULL"), "INTEGER");
         assert_eq!(definicio_afegible("TEXT NOT NULL UNIQUE COLLATE NOCASE"), "TEXT");
     }

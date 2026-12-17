@@ -72,11 +72,19 @@ impl Compas {
         if let Some(d) = fitxer.parent() {
             std::fs::create_dir_all(d)?;
         }
-        Ok(Compas { conn: db::obri(fitxer)?, usuari: None, idioma_triat: None })
+        Ok(Compas {
+            conn: db::obri(fitxer)?,
+            usuari: None,
+            idioma_triat: None,
+        })
     }
 
     pub fn en_memoria() -> Result<Self> {
-        Ok(Compas { conn: db::en_memoria()?, usuari: None, idioma_triat: None })
+        Ok(Compas {
+            conn: db::en_memoria()?,
+            usuari: None,
+            idioma_triat: None,
+        })
     }
 
     pub fn conn(&self) -> &Connection {
@@ -88,7 +96,10 @@ impl Compas {
     }
 
     pub fn tipus_entitat(&self) -> String {
-        self.config("tipus_entitat").ok().flatten().unwrap_or_else(|| "societat_musical".into())
+        self.config("tipus_entitat")
+            .ok()
+            .flatten()
+            .unwrap_or_else(|| "societat_musical".into())
     }
 
     /// Idioma: el que ha triat la persona, el seu, el de l'entitat o el valencià
@@ -165,14 +176,24 @@ impl Compas {
 
     fn carrega_usuari(&self, id: i64) -> Result<Usuari> {
         let (usuari, idioma): (String, Option<String>) =
-            self.conn.query_row("SELECT usuari, idioma FROM usuaris WHERE id = ?", [id], |r| Ok((r.get(0)?, r.get(1)?)))?;
-        let mut st = self.conn.prepare("SELECT r.clau FROM usuari_rols ur JOIN rols r ON r.id = ur.rol_id WHERE ur.usuari_id = ?")?;
+            self.conn.query_row("SELECT usuari, idioma FROM usuaris WHERE id = ?", [id], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })?;
+        let mut st = self
+            .conn
+            .prepare("SELECT r.clau FROM usuari_rols ur JOIN rols r ON r.id = ur.rol_id WHERE ur.usuari_id = ?")?;
         let rols: Vec<String> = st.query_map([id], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
         let mut st = self.conn.prepare(
             "SELECT DISTINCT rc.capacitat FROM usuari_rols ur JOIN rol_capacitats rc ON rc.rol_id = ur.rol_id WHERE ur.usuari_id = ?",
         )?;
         let capacitats = st.query_map([id], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
-        Ok(Usuari { id, usuari, idioma, rols, capacitats })
+        Ok(Usuari {
+            id,
+            usuari,
+            idioma,
+            rols,
+            capacitats,
+        })
     }
 
     /* ---------------- Configuració inicial ---------------- */
@@ -196,7 +217,11 @@ impl Compas {
             return Err(Error::validacio(Some("accepta_avis"), self.t("avis_resp.cal_acceptar")));
         }
         let paquet = textos::paquet(idioma);
-        let tipus = if paquet.tipus.contains_key(&c.tipus_entitat) { c.tipus_entitat.as_str() } else { "societat_musical" };
+        let tipus = if paquet.tipus.contains_key(&c.tipus_entitat) {
+            c.tipus_entitat.as_str()
+        } else {
+            "societat_musical"
+        };
         let info = &paquet.tipus[tipus];
 
         let tx = self.conn.unchecked_transaction()?;
@@ -205,7 +230,11 @@ impl Compas {
         // El tipus d'entitat: mòduls, mes d'inici de l'exercici i categories d'edat (com aplica_tipus de PHP)
         db::desa_config(&tx, "tipus_entitat", Some(tipus))?;
         let desactivats = info.moduls_desactivats.join(",");
-        db::desa_config(&tx, "moduls_desactivats", if desactivats.is_empty() { None } else { Some(&desactivats) })?;
+        db::desa_config(
+            &tx,
+            "moduls_desactivats",
+            if desactivats.is_empty() { None } else { Some(&desactivats) },
+        )?;
         db::desa_config(&tx, "mes_exercici", Some(&info.mes_exercici.to_string()))?;
         if tx.query_row("SELECT COUNT(*) FROM categories", [], |r| r.get::<_, i64>(0))? == 0 {
             for (i, cat) in info.categories.iter().enumerate() {
@@ -223,7 +252,10 @@ impl Compas {
             params![c.usuari, hash_contrasenya(&c.contrasenya)?, idioma],
         )?;
         let id = tx.last_insert_rowid();
-        tx.execute("INSERT INTO usuari_rols(usuari_id, rol_id) SELECT ?, id FROM rols WHERE clau = 'admin'", [id])?;
+        tx.execute(
+            "INSERT INTO usuari_rols(usuari_id, rol_id) SELECT ?, id FROM rols WHERE clau = 'admin'",
+            [id],
+        )?;
         let codi = genera_codi_recuperacio(&tx)?;
         tx.commit()?;
         self.usuari = Some(self.carrega_usuari(id)?);
@@ -233,7 +265,10 @@ impl Compas {
 
     pub fn valida_contrasenya(&self, c1: &str, c2: &str) -> Result<()> {
         if c1.chars().count() < MIN_CONTRASENYA {
-            return Err(Error::validacio(Some("contrasenya"), self.tf("err.contrasenya_curta", &[&MIN_CONTRASENYA.to_string()])));
+            return Err(Error::validacio(
+                Some("contrasenya"),
+                self.tf("err.contrasenya_curta", &[&MIN_CONTRASENYA.to_string()]),
+            ));
         }
         if c1 != c2 {
             return Err(Error::validacio(Some("contrasenya2"), self.t("err.contrasenyes")));
@@ -252,7 +287,11 @@ impl Compas {
         }
         let fila: Option<(i64, String)> = if nom_usuari_valid(usuari) {
             self.conn
-                .query_row("SELECT id, contrasenya FROM usuaris WHERE usuari = ? AND actiu = 1", [usuari], |r| Ok((r.get(0)?, r.get(1)?)))
+                .query_row(
+                    "SELECT id, contrasenya FROM usuaris WHERE usuari = ? AND actiu = 1",
+                    [usuari],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )
                 .optional()?
         } else {
             None
@@ -260,7 +299,8 @@ impl Compas {
         if let Some((id, resum)) = fila {
             if verifica_contrasenya(contrasenya, &resum) {
                 db::desa_config(&self.conn, "entrada_fallides", None)?;
-                self.conn.execute("UPDATE usuaris SET ultim_acces = datetime('now','localtime') WHERE id = ?", [id])?;
+                self.conn
+                    .execute("UPDATE usuaris SET ultim_acces = datetime('now','localtime') WHERE id = ?", [id])?;
                 let u = self.carrega_usuari(id)?;
                 self.usuari = Some(u.clone());
                 self.idioma_triat = None;
@@ -268,10 +308,17 @@ impl Compas {
                 return Ok(u);
             }
         }
-        db::desa_config(&self.conn, "entrada_fallides", Some(&(if intents >= MAX_INTENTS { 1 } else { intents + 1 }).to_string()))?;
+        db::desa_config(
+            &self.conn,
+            "entrada_fallides",
+            Some(&(if intents >= MAX_INTENTS { 1 } else { intents + 1 }).to_string()),
+        )?;
         db::desa_config(&self.conn, "entrada_darrer", Some(&ara.to_string()))?;
         let nom: String = usuari.chars().take(60).collect();
-        self.conn.execute("INSERT INTO auditoria(accio, usuari, detall) VALUES('entrada_fallida', ?, 'app')", [nom])?;
+        self.conn.execute(
+            "INSERT INTO auditoria(accio, usuari, detall) VALUES('entrada_fallida', ?, 'app')",
+            [nom],
+        )?;
         Err(Error::validacio(None, self.t("err.entrada")))
     }
 
@@ -286,14 +333,57 @@ impl Compas {
     /// Canvia la contrasenya de qui ha entrat (cal l'actual)
     pub fn canvia_contrasenya(&mut self, actual: &str, nova: &str, nova2: &str) -> Result<()> {
         let id = self.usuari.as_ref().ok_or_else(|| Error::SenseSessio(self.t("err.sessio")))?.id;
-        let resum: String = self.conn.query_row("SELECT contrasenya FROM usuaris WHERE id = ?", [id], |r| r.get(0))?;
+        let resum: String = self
+            .conn
+            .query_row("SELECT contrasenya FROM usuaris WHERE id = ?", [id], |r| r.get(0))?;
         if !verifica_contrasenya(actual, &resum) {
             return Err(Error::validacio(Some("actual"), self.t("err.contrasenya_actual")));
         }
         self.valida_contrasenya(nova, nova2)?;
-        self.conn.execute("UPDATE usuaris SET contrasenya = ? WHERE id = ?", params![hash_contrasenya(nova)?, id])?;
+        self.conn.execute(
+            "UPDATE usuaris SET contrasenya = ? WHERE id = ?",
+            params![hash_contrasenya(nova)?, id],
+        )?;
         self.audita("contrasenya", None, None, None)
     }
+}
+
+/// Xifres per a la pantalla d'inici
+#[derive(Debug, Clone, Serialize)]
+pub struct Resum {
+    pub persones: i64,
+    pub incompletes: i64,
+    pub socis: i64,
+    pub altes_any: i64,
+    pub baixes_any: i64,
+    pub imatge_pendent: i64,
+}
+
+impl Compas {
+    pub fn resum(&self) -> Result<Resum> {
+        self.requereix("persones.view")?;
+        let n = |sql: &str| -> Result<i64> { Ok(self.conn.query_row(sql, [], |r| r.get(0))?) };
+        let any = &avui()[..4];
+        Ok(Resum {
+            persones: n("SELECT COUNT(*) FROM persones WHERE actiu = 1")?,
+            incompletes: n(&format!("SELECT COUNT(*) FROM persones t WHERE t.actiu = 1 AND {}", persones::INCOMPLETA_SQL))?,
+            socis: n("SELECT COUNT(*) FROM socis WHERE estat = 'actiu'")?,
+            altes_any: n(&format!("SELECT COUNT(*) FROM socis WHERE substr(data_alta, 1, 4) = '{any}'"))?,
+            baixes_any: n(&format!("SELECT COUNT(*) FROM socis WHERE estat = 'baixa' AND substr(data_baixa, 1, 4) = '{any}'"))?,
+            imatge_pendent: n("SELECT COUNT(*) FROM persones WHERE consentiment_imatge = 'pendent' AND id IN (SELECT persona_id FROM alumnes WHERE estat = 'actiu')")?,
+        })
+    }
+}
+
+/// Comprova que un fitxer és una base de dades de Compàs amb algun usuari (abans d'obrir-la com a pròpia)
+pub fn es_base_de_dades_compas(fitxer: &Path) -> bool {
+    let Ok(c) = Connection::open_with_flags(fitxer, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY) else {
+        return false;
+    };
+    c.query_row("SELECT COUNT(*) FROM usuaris", [], |r| r.get::<_, i64>(0))
+        .map(|n| n > 0)
+        .unwrap_or(false)
+        && c.query_row("SELECT COUNT(*) FROM config", [], |r| r.get::<_, i64>(0)).is_ok()
 }
 
 pub fn nom_usuari_valid(nom: &str) -> bool {
@@ -314,10 +404,21 @@ pub fn verifica_contrasenya(c: &str, resum: &str) -> bool {
 /// 16 caràcters en grups de 4; només se'n guarda el resum (com genera_codi_recuperacio de PHP)
 fn genera_codi_recuperacio(conn: &Connection) -> Result<String> {
     let mut rng = rand::rngs::OsRng;
-    let codi: String = (0..16).map(|_| CODI_ALFABET[rng.gen_range(0..CODI_ALFABET.len())] as char).collect();
+    let codi: String = (0..16)
+        .map(|_| CODI_ALFABET[rng.gen_range(0..CODI_ALFABET.len())] as char)
+        .collect();
     db::desa_config(conn, "codi_recuperacio", Some(&hash_contrasenya(&codi)?))?;
-    db::desa_config(conn, "codi_recuperacio_data", Some(&chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()))?;
-    Ok(codi.as_bytes().chunks(4).map(|c| std::str::from_utf8(c).unwrap()).collect::<Vec<_>>().join("-"))
+    db::desa_config(
+        conn,
+        "codi_recuperacio_data",
+        Some(&chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
+    )?;
+    Ok(codi
+        .as_bytes()
+        .chunks(4)
+        .map(|c| std::str::from_utf8(c).unwrap())
+        .collect::<Vec<_>>()
+        .join("-"))
 }
 
 /// Text net: sense espais als extrems, i buit → None

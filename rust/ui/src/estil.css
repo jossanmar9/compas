@@ -1,0 +1,191 @@
+/* Compàs — estil de l'app
+   Pensat per a qui fa de secretari/ària o tresorer/a unes hores al mes: lletra molt llegible (Atkinson Hyperlegible,
+   feta per a persones amb poca vista), controls grans i un sol color d'accent, el llautó dels instruments i dels botons
+   dels uniformes, reservat per al que identifica (el número de soci) i per al focus.
+   SPDX-License-Identifier: AGPL-3.0-or-later */
+
+:root {
+  --nit: #0e2340;
+  --nit-2: #1a3560;
+  --paper: #f2f4f7;
+  --superficie: #ffffff;
+  --tinta: #152033;
+  --suau: #566275;
+  --linia: #d6dce5;
+  --linia-forta: #b9c2cf;
+  --llauto: #a8721a;
+  --llauto-clar: #f6e7c8;
+  --focus: #e0a93b;
+  --ok: #1f7a4d;
+  --ok-fons: #e3f3ea;
+  --alerta: #b42318;
+  --alerta-fons: #fdecea;
+  --avis-fons: #fff3d1;
+  --avis-tinta: #5e4100;
+  --radi: 10px;
+  --radi-petit: 6px;
+  --rail: 236px;
+  --lletra: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nit: #08162a;
+    --nit-2: #132a4b;
+    --paper: #0d1522;
+    --superficie: #152134;
+    --tinta: #e8edf4;
+    --suau: #a5b0c0;
+    --linia: #26354c;
+    --linia-forta: #3a4b65;
+    --llauto: #e3ad4c;
+    --llauto-clar: #3a2c10;
+    --ok: #5fcf97;
+    --ok-fons: #12301f;
+    --alerta: #ff8a80;
+    --alerta-fons: #3a1614;
+    --avis-fons: #33280b;
+    --avis-tinta: #f3d58f;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--lletra);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.0625rem; }
+p { margin: 0 0 1em; max-width: 70ch; }
+a { color: inherit; text-underline-offset: 3px; }
+small, .suau { color: var(--suau); }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+.salta { position: absolute; left: -9999px; }
+.salta:focus { left: 12px; top: 12px; z-index: 10; background: var(--superficie); padding: 8px 12px; }
+
+/* ---------- Botons ---------- */
+button, .boto {
+  font: inherit;
+  font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radi-petit);
+  border: 1.5px solid var(--nit);
+  background: var(--nit);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+button:hover, .boto:hover { background: var(--nit-2); border-color: var(--nit-2); }
+@media (prefers-color-scheme: dark) {
+  button, .boto { background: #dfe6f0; border-color: #dfe6f0; color: #0e2340; }
+  button:hover, .boto:hover { background: #fff; border-color: #fff; }
+}
+button.secundari, .boto.secundari { background: transparent; color: var(--tinta); border-color: var(--linia-forta); }
+button.secundari:hover, .boto.secundari:hover { border-color: var(--tinta); background: transparent; }
+button.perill { background: transparent; color: var(--alerta); border-color: currentColor; }
+button.perill:hover { background: var(--alerta-fons); }
+button.enllac { background: none; border: 0; color: inherit; padding: 0; min-height: auto; text-decoration: underline; font-weight: 400; }
+button:disabled { opacity: .55; cursor: default; }
+
+/* ---------- Formularis ---------- */
+.camp { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.camp label, .camp legend { font-weight: 700; }
+.camp .ajuda { font-size: .875rem; color: var(--suau); }
+.camp .error-camp { font-size: .9375rem; color: var(--alerta); font-weight: 700; }
+input, select, textarea {
+  font: inherit;
+  color: var(--tinta);
+  background: var(--superficie);
+  border: 1.5px solid var(--linia-forta);
+  border-radius: var(--radi-petit);
+  min-height: 44px;
+  padding: 8px 12px;
+  width: 100%;
+}
+textarea { min-height: 96px; resize: vertical; }
+select {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 20px center, right 14px center;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+input:hover, select:hover, textarea:hover { border-color: var(--suau); }
+[aria-invalid='true'] { border-color: var(--alerta); background: var(--alerta-fons); }
+input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; min-height: 0; accent-color: var(--nit); margin: 0; flex: none; }
+.fila-camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 18px; }
+fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+
+/* ---------- Avisos ---------- */
+.avis { border-radius: var(--radi-petit); padding: 12px 16px; margin: 0 0 18px; border-left: 5px solid; }
+.avis.error { background: var(--alerta-fons); border-color: var(--alerta); }
+.avis.ok { background: var(--ok-fons); border-color: var(--ok); }
+.avis.pendent { background: var(--avis-fons); border-color: var(--llauto); color: var(--avis-tinta); }
+.avis p:last-child { margin-bottom: 0; }
+
+/* ---------- El número de soci: la peça pròpia de Compàs ---------- */
+.num-soci {
+  display: inline-flex; align-items: baseline; gap: 3px;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+  padding: 1px 9px;
+  border: 1.5px solid var(--llauto);
+  border-radius: 999px;
+  background: var(--llauto-clar);
+  color: var(--tinta);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.num-soci::before { content: 'nº'; font-weight: 400; font-size: .8em; color: var(--suau); }
+.num-soci.baixa { border-style: dashed; background: transparent; color: var(--suau); }
+
+/* ---------- Taules ---------- */
+.taula { width: 100%; border-collapse: collapse; background: var(--superficie); border: 1px solid var(--linia); border-radius: var(--radi); overflow: hidden; }
+.taula th, .taula td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--linia); vertical-align: top; }
+.taula th { font-size: .875rem; color: var(--suau); font-weight: 700; background: var(--paper); }
+.taula tr:last-child td { border-bottom: 0; }
+.taula tbody tr { cursor: pointer; }
+.taula tbody tr:hover td { background: color-mix(in srgb, var(--llauto-clar) 45%, transparent); }
+.taula a { text-decoration: none; font-weight: 700; }
+.taula .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.taula .curt { white-space: nowrap; }
+.marca-falten { display: inline-block; white-space: nowrap; margin-left: 6px; color: var(--avis-tinta); background: var(--avis-fons); font-size: .8125rem; padding: 0 7px; border-radius: 4px; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .taula.responsiva thead { display: none; }
+  .taula.responsiva tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 14px; border-bottom: 1px solid var(--linia); gap: 2px 12px; }
+  .taula.responsiva td { border: 0; padding: 0; }
+  .taula.responsiva td.secundaria { grid-column: 1 / -1; color: var(--suau); font-size: .9375rem; }
+  .taula.responsiva td.amaga-mobil { display: none; }
+}
+
+/* ---------- Pàgina ---------- */
+.cap-pagina { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.cap-pagina h1 { margin: 0; }
+.cap-pagina .accions { display: flex; gap: 10px; flex-wrap: wrap; }
+.barra-filtres { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.barra-filtres input[type='search'] { flex: 1 1 260px; max-width: 460px; }
+.barra-filtres select { width: auto; flex: 0 1 auto; max-width: 340px; }
+.paginacio { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--suau); }
+.buit { padding: 32px 16px; text-align: center; color: var(--suau); background: var(--superficie); border: 1px dashed var(--linia-forta); border-radius: var(--radi); }
+.superficie { background: var(--superficie); border: 1px solid var(--linia); border-radius: var(--radi); padding: 20px 22px; }

@@ -23,7 +23,10 @@ pub enum Error {
 
 impl Error {
     pub fn validacio(camp: Option<&str>, missatge: impl Into<String>) -> Self {
-        Error::Validacio { camp: camp.map(str::to_string), missatge: missatge.into() }
+        Error::Validacio {
+            camp: camp.map(str::to_string),
+            missatge: missatge.into(),
+        }
     }
     pub fn tipus(&self) -> &'static str {
         match self {
@@ -55,10 +58,13 @@ impl Serialize for Error {
         use serde::ser::SerializeStruct;
         let mut st = s.serialize_struct("Error", 3)?;
         st.serialize_field("tipus", self.tipus())?;
-        st.serialize_field("camp", &match self {
-            Error::Validacio { camp, .. } => camp.clone(),
-            _ => None,
-        })?;
+        st.serialize_field(
+            "camp",
+            &match self {
+                Error::Validacio { camp, .. } => camp.clone(),
+                _ => None,
+            },
+        )?;
         st.serialize_field("missatge", &self.to_string())?;
         st.end()
     }
