@@ -58,9 +58,12 @@ pub fn llig_csv(dades: &[u8]) -> Vec<Vec<String>> {
         String::from_utf8_lossy(r).to_string()
     } else if dades.starts_with(b"\xFF\xFE") || dades.starts_with(b"\xFE\xFF") {
         let le = dades.starts_with(b"\xFF\xFE");
-        let u: Vec<u16> = dades[2..]
-            .chunks_exact(2)
-            .map(|c| if le { u16::from_le_bytes([c[0], c[1]]) } else { u16::from_be_bytes([c[0], c[1]]) })
+        let u: Vec<u16> = (2..dades.len().saturating_sub(1))
+            .step_by(2)
+            .map(|i| {
+                let c = [dades[i], dades[i + 1]];
+                if le { u16::from_le_bytes(c) } else { u16::from_be_bytes(c) }
+            })
             .collect();
         String::from_utf16_lossy(&u)
     } else {
