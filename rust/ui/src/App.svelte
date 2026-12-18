@@ -177,9 +177,9 @@
   // Captures per als manuals (només en desenvolupament): comencen quan ja s'ha entrat
   let capturant = false;
   $effect(() => {
-    if (app.estat?.usuari && !capturant) {
+    if (app.estat && !capturant) {
       capturant = true;
-      captures().catch(() => {});
+      captures(app.estat.installat, !!app.estat.usuari, refresca).catch(() => {});
     }
   });
   $effect(() => {

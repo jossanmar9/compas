@@ -424,5 +424,6 @@
   "graf.nota_caixa": "Els mateixos imports que el llibre de caixa (any natural).",
   "ajuda_pant.pressupost": "Escriu el que preveus ingressar i gastar en cada categoria i desa. La barra mostra quant se n'ha fet fins ara; en roig, les despeses que ja passen del previst. Amb «Omple a partir de…» parteixes del pressupost o dels comptes de l'any anterior.",
   "ajuda_pant.banc": "Baixa de la web del banc l'extracte en Norma 43 o XML i obri'l ací. Els moviments que no són a Compàs es poden afegir triant la categoria; els rebuts retornats es poden marcar d'una vegada.",
-  "ajuda_pant.proteccio-dades": "Tria les persones que vols anonimitzar i prem el botó. Només hi apareixen les que no tenen res actiu ni cap relació recent amb l'entitat."
+  "ajuda_pant.proteccio-dades": "Tria les persones que vols anonimitzar i prem el botó. Només hi apareixen les que no tenen res actiu ni cap relació recent amb l'entitat.",
+  "copia.tipus.abans-anonimitzar": "Abans d'anonimitzar"
 }

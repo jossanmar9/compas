@@ -57,6 +57,7 @@ body:
         - "Windows 11"
         - "Windows 10"
         - "Linux (indica la distribució i versió més avall / indica distribución y versión abajo)"
+        - "macOS"
         - "Altre / Otro"
         - "No ho sé / No lo sé"
   - type: dropdown
@@ -65,9 +66,11 @@ body:
       label: "Com l'has instal·lat? / ¿Cómo lo has instalado?"
       options:
         - "Instal·lador Windows / Instalador Windows"
-        - "Portable Windows (.zip)"
         - "Linux (.deb)"
-        - "Linux (.tar.gz)"
+        - "Linux (.rpm)"
+        - "Linux (AppImage)"
+        - "macOS (.dmg)"
+        - "Versió 2 (anterior / anterior)"
         - "Codi font / Código fuente"
         - "No ho sé / No lo sé"
   - type: input
@@ -80,7 +83,7 @@ body:
     id: entorn
     attributes:
       label: "Altres detalls / Otros detalles"
-      description: "Distribució i versió de Linux, navegador o visor, mòduls actius, si passa amb dades d'exemple… / Distribución y versión de Linux, navegador o visor, módulos activos, si ocurre con datos de ejemplo…"
+      description: "Distribució i versió de Linux o de macOS, mòduls actius, si passa amb dades inventades… / Distribución y versión de Linux o de macOS, módulos activos, si ocurre con datos inventados…"
   - type: checkboxes
     id: dades
     attributes:

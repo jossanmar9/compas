@@ -4,9 +4,43 @@ Ací s'apunten els canvis de cada versió, començant per la més nova, perquè 
 
 Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.2.**1**) arregla errades i porta millores menudes, la **menor** (1.**3**.0) afig funcions i la **major** (**2**.0.0) porta canvis que demanen atenció en actualitzar.
 
-**Per a actualitzar:** tanca Compàs i executa l'instal·lador de la versió nova. Les dades i les còpies de seguretat es conserven.
+**Per a actualitzar:** tanca Compàs i instal·la la versió nova damunt. Les dades i les còpies de seguretat es conserven. Des de la versió 2, vegeu l'apartat de la 3.0.0.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
+
+## [3.0.0] - 2026-12-18
+
+Compàs 3 és el mateix programa fet de nou en **Rust**, amb una finestra pròpia per a **Windows, Linux i macOS**. Ja no cal PHP ni cap servidor, i no obri cap port. La base de dades és la mateixa que la de la versió 2.
+
+### Si ja feies servir Compàs 2
+- Instal·la Compàs 3 i obri'l. La primera vegada diu **«Ja feies servir Compàs en este ordinador»**: prem **Continua amb les meues dades**. Les dades i el logotip es copien a la carpeta nova; la versió 2 no es toca.
+- Si les dades són en un altre ordinador, fes-ne allí una còpia i obri-la amb **Obri una còpia…** en la primera pantalla.
+- Les dades són ara a la carpeta de l'usuari (`%APPDATA%\io.github.jossanmar9.compas` a Windows, `~/.local/share/io.github.jossanmar9.compas` a Linux i `~/Library/Application Support/io.github.jossanmar9.compas` a macOS).
+
+### Més fàcil d'usar
+- **Menú més curt**, organitzat pel que es fa cada dia. El que es prepara una vegada (tipus de soci, tarifes, cursos, aules, usuaris, còpies…) és a **Llistes i opcions**, amb una frase que explica cada cosa.
+- **Cerca general** des de qualsevol pantalla (<kbd>Ctrl</kbd>+<kbd>K</kbd> o <kbd>/</kbd>): persones, socis pel número, alumnes pel NIA, rebuts, obres, instruments, activitats, subvencions, documents i loteries.
+- **Inici** amb el buscador, els botons de les tasques de cada dia i els **primers passos** per a deixar Compàs a punt.
+- **Fitxa de la persona com a centre:** «Què vols fer?» porta a cada acció (afegir-la a una agrupació, cedir-li un instrument, fer-li un rebut, entregar-li loteria…) ja amb la persona triada, i en acabar torna a la seua fitxa.
+- **Ajuda de cada pantalla** (<kbd>F1</kbd>), botó **Arrere** i el camí fins a la fitxa de la qual penja cada registre.
+- Tots els avisos, també els dels formularis («Cal omplir este camp»), en valencià o castellà, i les preguntes de confirmació amb «Sí» i «No».
+
+### Economia
+- **Fitxers del banc:** Compàs llig l'extracte del compte (Norma 43 o XML camt.053) i els avisos de devolucions (camt.054 i pain.002). Diu quins moviments ja són al llibre de caixa, quins falten (i els afig triant la categoria), quins són a Compàs però no al banc i si el saldo quadra. Els **rebuts retornats** es reconeixen sols per la referència de la remesa i es marquen d'una vegada amb el motiu.
+- **Pressupost** de l'any per categories del llibre de caixa, al costat del que ja s'ha ingressat i gastat, amb la proposta a partir de l'any anterior.
+- **Gràfiques:** l'evolució de socis, alumnes i músics (a l'inici) i els ingressos i despeses de cada any (al resum econòmic), amb la taula de xifres.
+- **Loteria:** l'última entrega de paperets es pot **desfer** si encara no té diners ni paperets tornats. En obrir un sorteig de la llista es va directament a la seua pantalla.
+
+### Protecció de dades
+- **Exportar les dades d'una persona** (dret d'accés i de portabilitat): un Excel amb les seues dades i un full per cada cosa que en penja.
+- **Anonimitzar** les persones que no tenen res actiu i fa anys (6 per defecte) que no tenen relació amb l'entitat: es lleven les dades personals i es conserven els rebuts i els moviments, sense nom. Abans es fa una còpia de seguretat.
+
+### Instal·lació i publicació
+- Paquets per a **Windows** (instal·lador sense permisos d'administrador), **Linux** (.deb, .rpm i AppImage) i **macOS** (.dmg per a Intel i Apple Silicon).
+- Manuals, guies, README i web nous, amb captures de la versió 3.
+- La versió 2 (PHP) es conserva al repositori per a les proves de compatibilitat, però ja no es publica.
+
+*Compàs 3: el mismo programa hecho de nuevo en Rust para Windows, Linux y macOS, sin PHP. Los datos de la versión 2 se pasan solos. Menú más corto, búsqueda general, ficha de la persona como centro, ayuda de cada pantalla y primeros pasos. Archivos del banco (extractos y recibos devueltos), presupuesto, gráficas, deshacer entregas de lotería y protección de datos (exportar los datos de una persona y anonimizar).*
 
 ## [2.7.3] - 2026-11-26
 

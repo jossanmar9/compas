@@ -1,149 +1,123 @@
 # Guía de instalación de Compàs
 
-> ⚠ **Aviso de responsabilidad.** Compàs es software libre y se distribuye tal cual, sin ninguna garantía (licencia AGPL-3.0). El autor no se hace responsable de la pérdida de datos ni de ningún otro daño, directo o indirecto, que pueda derivarse del uso del programa, de un error, de una actualización o de una configuración incorrecta. Cada entidad es responsable de sus datos y de hacer copias de seguridad periódicas en un lugar externo (USB o nube).
+Versión 3
+
+Compàs es un programa de escritorio: se instala en un ordenador y los datos se quedan en ese ordenador. No hace falta Internet, ni servidor, ni instalar nada más.
 
 ## Requisitos
 
-- **Windows** 10 u 11 de 64 bits, o **Linux** con PHP 8.1 o posterior.
-- Unos 100 MB de disco.
-- No hace falta Internet ni servidor. En Windows tampoco hace falta instalar PHP ni bases de datos: todo va dentro.
+- **Windows 10 u 11.**
+- **Linux de 64 bits** con un escritorio: Ubuntu 22.04 o posterior, Debian 12, Linux Mint 21, Fedora 38 o similares.
+- **macOS 11 (Big Sur) o posterior**, en Mac con Intel o Apple Silicon.
+- Unos 30 MB de disco para el programa, más lo que ocupen los datos y las copias.
 
-Todas las versiones se descargan de la página de [descargas](https://github.com/jossanmar9/compas/releases/latest).
+## Descargar Compàs
+
+Descarga la [última versión](https://github.com/jossanmar9/compas/releases/latest). Elige el archivo de tu sistema:
+
+| Sistema | Archivo |
+|---|---|
+| Windows | `Compas-X.Y.Z-windows.exe` |
+| Debian, Ubuntu, Linux Mint… | `compas_X.Y.Z_amd64.deb` |
+| Fedora, openSUSE… | `compas-X.Y.Z.x86_64.rpm` |
+| Cualquier Linux, sin instalar | `Compas-X.Y.Z-linux-x86_64.AppImage` |
+| macOS | `Compas-X.Y.Z-macos.dmg` |
 
 ## Windows
 
-### Opción A: instalador (recomendada)
+1. Abre `Compas-X.Y.Z-windows.exe`.
+2. Sigue los pasos. No pide permisos de administrador: se instala para el usuario y crea el acceso en el menú Inicio y en el escritorio.
+3. Abre **Compàs**.
 
-1. Descarga `Compas-X.Y.Z-installador.exe`.
-2. Ejecútalo. No pide permisos de administrador: se instala para el usuario actual en `%LOCALAPPDATA%\Programs\Compas`.
-3. Al terminar, abre **Compàs** desde el menú Inicio o el escritorio.
+### Si Windows avisa
 
-Para **actualizar**, ejecuta el instalador de la versión nueva con Compàs cerrado. Los datos y el archivo `compas.ini` se conservan. Si lo **desinstalas**, la carpeta `data` no se borra.
+Compàs todavía no está firmado digitalmente, así que la primera vez **Windows SmartScreen** puede decir «Windows protegió su PC». Pulsa **Más información** y después **Ejecutar de todas formas**. Solo lo pide la primera vez.
 
-### Opción B: portable (sin instalar)
+En algunos ordenadores con Windows 11 el **Control inteligente de aplicaciones** puede bloquear programas no firmados sin dejar abrirlos. Si te pasa, en **Configuración → Privacidad y seguridad → Seguridad de Windows → Control de aplicaciones y navegador → Configuración de Control inteligente de aplicaciones** puedes ponerlo en **Desactivado**. Hazlo solo si confías en el programa: el código de Compàs es público y los paquetes se hacen automáticamente en GitHub a partir de ese código.
 
-1. Descarga `Compas-X.Y.Z-portable.zip` y descomprímelo donde quieras (por ejemplo, `Documentos\Compas` o un pendrive).
-2. Abre `Compas.exe`.
-
-Para actualizar, descomprime la versión nueva y copia en ella la carpeta `data` de la antigua (con Compàs cerrado).
-
-### Si Windows no te deja abrirlo
-
-Compàs es software libre y todavía **no está firmado digitalmente** (un certificado de firma cuesta dinero cada año). Por eso Windows puede mostrar uno de estos avisos:
-
-**«Windows protegió su PC» (SmartScreen).** Es solo un aviso. Pulsa **Más información** y después **Ejecutar de todas formas**. Solo hay que hacerlo la primera vez.
-
-**«Una directiva de Control de aplicaciones bloqueó este archivo» (código 4551).** Es el **Control inteligente de aplicaciones** (Smart App Control), que llevan activado algunos ordenadores nuevos con Windows 11. Bloquea cualquier programa sin firmar, también la versión portable, y Windows no permite hacer una excepción para un solo programa. Las opciones son:
-
-- **Desactivarlo:** *Seguridad de Windows → Control de aplicaciones y navegador → Configuración del Control inteligente de aplicaciones → Desactivado*. Con Windows actualizado (desde abril de 2026) se puede volver a activar después desde el mismo sitio. Decídelo tú o la persona que lleva los ordenadores de la entidad.
-- **Usar otro ordenador** que no lo tenga activado, o la **versión para Linux**.
-
-> Comprueba que has descargado Compàs de la página oficial de descargas ([github.com/jossanmar9/compas/releases](https://github.com/jossanmar9/compas/releases)). No lo abras si te lo han enviado por correo o desde otra web.
+La ventana de Compàs usa el componente **WebView2**, que ya traen Windows 10 y 11. Si en un ordenador antiguo no está, el instalador lo descarga (hace falta Internet solo esa vez).
 
 ## Linux
 
-### Debian, Ubuntu, Linux Mint y similares: paquete .deb (recomendado)
+### Debian, Ubuntu, Linux Mint y similares (.deb)
 
-1. Descarga `compas_X.Y.Z_all.deb`.
-2. Abre un terminal en la carpeta donde lo has descargado y escribe:
-   ```
-   sudo apt install ./compas_X.Y.Z_all.deb
-   ```
-   Instala Compàs y, si faltan, PHP y las extensiones que necesita. También se puede abrir con doble clic desde el gestor de archivos (Centro de software o GDebi).
-3. Abre **Compàs** desde el menú de aplicaciones o escribiendo `compas` en un terminal.
-
-Para **actualizar**, instala el `.deb` de la versión nueva de la misma manera. Para **desinstalar**: `sudo apt remove compas`. Los datos no se tocan nunca. El puerto y las demás opciones se cambian en `~/.config/compas/compas.ini` (créalo si no existe), con el mismo formato que el `compas.ini` de Windows.
-
-### Otras distribuciones: paquete .tar.gz
-
-Hace falta PHP 8.1 o posterior con las extensiones `pdo_sqlite` y `mbstring` (y `xml` para importar archivos de Excel). En Debian, Ubuntu, Linux Mint y similares:
+Haz doble clic en el archivo `.deb` e instálalo con el instalador de programas, o en un terminal:
 
 ```
-sudo apt install php-cli php-sqlite3 php-mbstring php-xml
+sudo apt install ./compas_X.Y.Z_amd64.deb
 ```
 
-En Fedora: `sudo dnf install php-cli php-pdo php-mbstring php-xml php-sodium`. En Arch: `sudo pacman -S php php-sqlite` (y activa `pdo_sqlite` en `/etc/php/php.ini`).
+Compàs sale en el menú de aplicaciones.
 
-#### Instalar
-
-1. Descarga `Compas-X.Y.Z-linux.tar.gz` y descomprímelo.
-2. Dentro de la carpeta `Compas`, ejecuta:
-   ```
-   ./installa.sh
-   ```
-   Se instala para el usuario actual, sin `sudo`, y crea el acceso en el menú de aplicaciones y la orden `compas`.
-3. Abre **Compàs** desde el menú de aplicaciones o escribiendo `compas` en un terminal.
-
-También se puede usar sin instalar: ejecuta `./compas.sh` desde la carpeta descomprimida.
-
-Para **actualizar**, descomprime la versión nueva y vuelve a ejecutar `./installa.sh`. Para **desinstalar**, `~/.local/share/compas/programa/desinstalla.sh`. En ninguno de los dos casos se tocan los datos.
-
-### Cómo funciona en Linux
-
-Compàs se abre en su ventana, hecha con WebKitGTK (el motor web de GNOME). El paquete .deb lo instala si hace falta; con el .tar.gz, instálalo con `sudo apt install python3-gi gir1.2-webkit2-4.1`. Al cerrar la ventana, hace una copia de seguridad si ha habido cambios y se para.
-
-Si WebKitGTK no está, Compàs prueba Chromium, Google Chrome, Microsoft Edge o Brave en modo aplicación.
-
-Si tampoco hay ninguno, se abre el navegador habitual y una ventana de terminal. **Mientras la ventana del terminal esté abierta, Compàs funciona.** Para cerrarlo, pulsa **Ctrl+C** o cierra la ventana.
-
-Los datos se guardan en `~/.local/share/compas/dades` (o en la carpeta que indique la variable `COMPAS_DADES`).
-
-## Cómo funciona
-
-Al abrir Compàs, se abre **su ventana**, sin ningún navegador. En Windows se hace con el componente **WebView2**, que traen Windows 10 y 11 (es el que usan muchos programas para mostrar pantallas); en Linux, con WebKitGTK. Al cerrar la ventana, Compàs hace una copia de seguridad (si ha habido cambios) y se para. Las páginas de fuera de Compàs (por ejemplo, la web o GitHub) se abren en el navegador habitual.
-
-En Windows, si falta WebView2, Compàs se abre con Microsoft Edge o Google Chrome en modo aplicación, con un perfil separado; mientras tanto, el icono de Compàs está en la bandeja del sistema, junto al reloj.
-
-Si no hay nada de esto (o si se pone `finestra = 0` en `compas.ini`), se abre el navegador habitual en `http://localhost:8740` y una ventana pequeña de Compàs. **Mientras la ventana pequeña esté abierta, Compàs funciona.**
-
-Compàs solo se puede usar desde este ordenador: no es accesible desde la red ni desde Internet, y no envía ningún dato fuera (véase la [declaración de privacidad](https://github.com/jossanmar9/compas/blob/main/PRIVACITAT.md#privacidad-de-compàs)).
-
-La primera vez pide el nombre de la entidad y crea la cuenta de administrador y, opcionalmente, la de usuario/a. Después muestra un **código de recuperación**: imprímelo o apúntalo, porque es lo que permite poner una contraseña nueva si el administrador/a la olvida.
-
-## Carpeta del programa (Windows)
+### Fedora, openSUSE y similares (.rpm)
 
 ```
-Compas\
-├── Compas.exe        lanzador
-├── compas.ini        configuración del lanzador
-├── app\  src\        el programa (PHP, HTML, CSS, JavaScript)
-├── php\              PHP portable
-├── docs\             manuales y guías
-└── data\             LOS DATOS: compas.db, copias automáticas y registros
+sudo dnf install ./compas-X.Y.Z.x86_64.rpm
 ```
 
-## Configuración (`compas.ini`)
+### Cualquier Linux, sin instalar (AppImage)
 
-Ábrelo con el Bloc de notas (o cualquier editor de texto). Después de cambiarlo, cierra y vuelve a abrir Compàs.
+1. Haz el archivo ejecutable: botón derecho → **Propiedades → Permisos → Permitir ejecutar el archivo como un programa**, o en un terminal `chmod +x Compas-X.Y.Z-linux-x86_64.AppImage`.
+2. Ábrelo con doble clic.
 
-- `port = 8740`: cámbialo si otro programa ya lo usa.
-- `navegador = 1`: abre Compàs al arrancar.
-- `finestra = 1`: abre Compàs en su ventana. Con `finestra = 0`, se abre en el navegador habitual y se muestra la ventana pequeña.
+La AppImage necesita las bibliotecas WebKitGTK 4.1 y GTK 3, que traen la mayoría de escritorios modernos.
 
-## Copias de seguridad
+## macOS
 
-Compàs hace copias automáticas cada día y al cerrar el programa (si ha habido cambios), en la carpeta `copies` de los datos. **Configura una carpeta externa** (disco USB o carpeta en la nube) en **Copias de seguridad** para que cada copia se guarde también fuera del ordenador y, si quieres, cifrada con contraseña. Véase el manual de usuario.
+1. Abre `Compas-X.Y.Z-macos.dmg`.
+2. Arrastra **Compàs** a la carpeta **Aplicaciones**.
+3. La primera vez, como no está firmado, macOS puede decir que no lo puede abrir. Haz **clic derecho** (o Control + clic) sobre Compàs en Aplicaciones y elige **Abrir**; después, **Abrir** otra vez. Si aún no te deja, ve a **Ajustes del Sistema → Privacidad y seguridad** y, abajo, pulsa **Abrir igualmente** al lado de Compàs.
+
+## La primera vez
+
+Al abrir Compàs por primera vez puedes:
+
+- **Continuar con los datos de Compàs 2**, si estaba en este ordenador: Compàs los encuentra y lo dice arriba del todo. Pulsa **Continúa con mis datos**.
+- **Abrir una copia** de otro ordenador (un archivo `.db`): **Ya uso Compàs en otro equipo → Abrir una copia…**.
+- **Empezar de cero**: el nombre de la entidad, el tipo, el idioma y el usuario administrador.
+
+Lo explica con detalle el **Manual de administración**.
+
+## Dónde se guardan los datos
+
+Todos los datos están en un solo archivo, `compas.db`, en la carpeta de datos del usuario:
+
+| Sistema | Carpeta |
+|---|---|
+| Windows | `%APPDATA%\io.github.jossanmar9.compas` |
+| Linux | `~/.local/share/io.github.jossanmar9.compas` |
+| macOS | `~/Library/Application Support/io.github.jossanmar9.compas` |
+
+Al lado están el logotipo y la carpeta `copies` con las copias de seguridad automáticas. La ruta exacta sale en **Listas y opciones → Configuración → Sistema**.
+
+Para usar otra carpeta (por ejemplo, en un disco distinto), se puede poner la variable de entorno `COMPAS_DADES` con la carpeta antes de abrir Compàs.
+
+## Actualizar
+
+Descarga la versión nueva e instálala encima, sin desinstalar la anterior. Los datos se conservan.
+
+## Desinstalar
+
+- **Windows:** Configuración → Aplicaciones → Compàs → Desinstalar.
+- **Linux:** `sudo apt remove compas` o `sudo dnf remove compas`; la AppImage, borra el archivo.
+- **macOS:** arrastra Compàs de Aplicaciones a la papelera.
+
+Al desinstalar, **la carpeta de datos no se borra**. Si quieres borrar también los datos, haz antes una copia de seguridad y borra la carpeta a mano.
+
+## Desde Compàs 2
+
+Compàs 3 no necesita PHP ni el lanzador de la versión 2, y guarda los datos en otra carpeta. Instálalo, ábrelo y pulsa **Continúa con mis datos**: los datos y el logotipo se copian y la versión 2 no se toca. Cuando hayas comprobado que todo está bien, puedes desinstalar la versión 2 (su carpeta de datos, `data` dentro de la carpeta del programa, no se borra).
+
+Las dos versiones usan la misma base de datos, pero cada una su copia: lo que hagas en una no se ve en la otra.
 
 ## Solución de problemas
 
-| Problema | Qué hacer |
-|---|---|
-| Windows dice que ha protegido el PC o que una directiva ha bloqueado el archivo | Véase el apartado «Si Windows no te deja abrirlo». |
-| «El puerto 8740 ya está en uso» | Cambia el `port` en `compas.ini`. |
-| La ventana de Compàs no se abre | Haz clic en el icono de Compàs de la bandeja del sistema, o escribe `http://localhost:8740` en el navegador. |
-| «El servidor se ha parado» | Mira `servidor.log` y `php-errors.log` en la carpeta de datos. |
-| No arranca y dice que faltan archivos (Windows) | Vuelve a instalar o a descomprimir. El antivirus puede haber puesto en cuarentena `php.exe`. |
-| Falta `VCRUNTIME140.dll` (Windows) | Instala el *Microsoft Visual C++ Redistributable* (x64) desde la web de Microsoft. |
-| «No se ha encontrado PHP» o «faltan extensiones» (Linux) | Instala los paquetes que indica el mensaje. |
+**La ventana se queda en blanco (Linux).** Prueba a abrir Compàs desde un terminal con `WEBKIT_DISABLE_COMPOSITING_MODE=1 compas`. Pasa en algunas tarjetas gráficas y máquinas virtuales.
+
+**No se puede abrir porque dice que la base de datos está ocupada.** Compàs ya está abierto (quizá en otra sesión del ordenador). Ciérralo y vuelve a probar.
+
+**He perdido el ordenador.** Instala Compàs en otro y abre la última copia de la carpeta externa (el USB o la nube). Si estaba cifrada, te pedirá la contraseña.
 
 ## Para desarrollar
 
-Con PHP 8.1 o posterior (con `pdo_sqlite` y `mbstring`) instalado:
-
-```
-php -S 127.0.0.1:8740 -t app app/index.php
-```
-
-Los datos se guardan en `data/` (o en la carpeta que indique la variable de entorno `COMPAS_DADES`).
-
-Para publicar una versión, sube una etiqueta en minúscula (`v1.0.0`) y GitHub Actions construye el instalador y el zip para Windows y el paquete para Linux.
+Para compilar Compàs a partir del código, ver la [guía de contribución](../CONTRIBUTING.md) y la [arquitectura](arquitectura.es.md).

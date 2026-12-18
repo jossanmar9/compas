@@ -6,7 +6,7 @@ Compàs és programari lliure per a associacions. Pots ajudar provant-lo, explic
 
 ## Provar el programa
 
-Baixa l'[última versió publicada](https://github.com/jossanmar9/compas/releases/latest) per a Windows o Linux. Per a fer proves, utilitza una instal·lació separada i les dades d'exemple del teu tipus d'entitat. Consulta la [guia d'instal·lació](docs/guia-installacio.md) i el [manual d'usuari](docs/manual-usuari.md).
+Baixa l'[última versió publicada](https://github.com/jossanmar9/compas/releases/latest) per a Windows, Linux o macOS. Per a fer proves, utilitza una carpeta de dades a banda (`COMPAS_DADES`) i dades inventades. Consulta la [guia d'instal·lació](docs/guia-installacio.md) i el [manual d'usuari](docs/manual-usuari.md).
 
 No utilitzes dades reals de socis, menors o comptes bancaris per a reproduir una errada o preparar captures. No adjuntes bases de dades, còpies de seguretat, documents de l'entitat, contrasenyes ni codis de recuperació.
 
@@ -22,31 +22,34 @@ Per a una vulnerabilitat, **no òbrigues una incidència pública**: segueix [SE
 
 ## Preparar l'entorn de desenvolupament
 
-Cal Git, PHP 8.1 o posterior amb `pdo_sqlite`, `sqlite3`, `mbstring`, `dom` i `sodium`, i Python 3.10 o posterior per a les proves d'integració. No cal Composer, PHPUnit ni cap servei de base de dades extern. GitHub Actions comprova el projecte amb PHP 8.3.
+Compàs 3 està fet en Rust (el nucli) i Svelte (la interfície) dins de Tauri. Cal:
 
-Fes un *fork* del repositori al teu compte i clona'l. Des de la seua carpeta, crea una branca per al canvi i arranca el programa:
+- Git, [Rust](https://rustup.rs) estable i Node 22.
+- A Linux, les biblioteques de Tauri: `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev`.
+- Per a les proves de compatibilitat amb la versió 2: PHP 8.3 amb `pdo_sqlite`, `mbstring` i `sodium`, i Python 3.10 o posterior.
+
+Fes un *fork* del repositori, clona'l i crea una branca:
 
 ```sh
 git switch -c millora/descripcio-del-canvi
-php -S 127.0.0.1:8740 -t app app/index.php
+cd rust/ui && npm ci && npm run build
+cd .. && cargo run -p compas-app
 ```
 
-Obri `http://127.0.0.1:8740` i configura una entitat amb dades d'exemple. Les dades d'esta còpia es guarden a `data/`, que no es puja a Git. La variable `COMPAS_DADES` permet triar una altra carpeta. Mantín el servidor en `127.0.0.1`.
+Per a provar-lo amb una carpeta de dades a banda, posa `COMPAS_DADES=/una/carpeta` abans de `cargo run`. Per a treballar en la interfície amb recàrrega automàtica, `npm run dev` a `rust/ui` i, en un altre terminal, `cargo run -p compas-app` a `rust/`.
 
-L'[arquitectura](docs/arquitectura.md) explica l'organització del codi. Les entitats estan a `src/entitats.php`, l'esquema a `src/schema.sql`, els tipus d'associació a `src/tipus.php` i els textos a `src/lang/`.
+L'[arquitectura](docs/arquitectura.md) explica l'organització del codi: el nucli és a `rust/core/src`, la interfície a `rust/ui/src`, l'esquema a `src/schema.sql` i els textos propis de la versió 3 a `rust/core/lang/app-ca.json` i `app-es.json`.
 
 ## Executar les comprovacions
 
 ```sh
-php tests/run.php
-python3 tests/integracio.py
+cd rust/ui && npm run check                                  # tipus de la interfície
+cd .. && cargo clippy --all-targets -- -D warnings           # avisos del nucli i l'app
+cargo test -p compas-core                                    # proves del nucli
+cd .. && python3 rust/proves/compatibilitat.py               # les dades són les mateixes que les de la versió 2
 ```
 
-A Windows, pots gastar `python` en lloc de `python3`. Si Python no troba `Europe/Madrid`, instal·la les dades de fus horari amb `python -m pip install tzdata`.
-
-Les proves d'integració creen instal·lacions temporals amb dades inventades i recorren el programa en valencià i castellà. També pots executar només la bateria afectada, per exemple `python3 tests/integracio.py tipus`. En [tests/README.md](tests/README.md) s'expliquen les bateries i la prova de rendiment opcional.
-
-Revisa la sintaxi dels PHP que hages modificat amb `php -l ruta/al/fitxer.php`. Si canvies la web, genera-la amb `php eines/web.php _site` i comprova les dues llengües i les pantalles menudes. La web i els PDF generats no es guarden a Git.
+Si canvies pantalles, torna a fer les captures dels manuals amb `python3 eines/captures.py` (només a Linux, amb Xvfb; vegeu les instruccions del fitxer). Si canvies la web, genera-la amb `php eines/web.php _site` i comprova les dues llengües i les pantalles menudes. La web i els PDF generats no es guarden a Git.
 
 ## Enviar una pull request
 
@@ -68,7 +71,7 @@ Compàs es software libre para asociaciones. Puedes ayudar probándolo, explican
 
 ### Probar el programa
 
-Descarga la [última versión publicada](https://github.com/jossanmar9/compas/releases/latest) para Windows o Linux. Para hacer pruebas, usa una instalación separada y los datos de ejemplo de tu tipo de entidad. Consulta la [guía de instalación](docs/guia-instalacion.md) y el [manual de usuario](docs/manual-usuario.md).
+Descarga la [última versión publicada](https://github.com/jossanmar9/compas/releases/latest) para Windows, Linux o macOS. Para hacer pruebas, usa una carpeta de datos aparte (`COMPAS_DADES`) y datos inventados. Consulta la [guía de instalación](docs/guia-instalacion.md) y el [manual de usuario](docs/manual-usuario.md).
 
 No uses datos reales de socios, menores o cuentas bancarias para reproducir un error o preparar capturas. No adjuntes bases de datos, copias de seguridad, documentos de la entidad, contraseñas ni códigos de recuperación.
 
@@ -84,31 +87,34 @@ Para una vulnerabilidad, **no abras una incidencia pública**: sigue [SECURITY.m
 
 ### Preparar el entorno de desarrollo
 
-Hace falta Git, PHP 8.1 o posterior con `pdo_sqlite`, `sqlite3`, `mbstring`, `dom` y `sodium`, y Python 3.10 o posterior para las pruebas de integración. No hace falta Composer, PHPUnit ni ningún servicio de base de datos externo. GitHub Actions comprueba el proyecto con PHP 8.3.
+Compàs 3 está hecho en Rust (el núcleo) y Svelte (la interfaz) dentro de Tauri. Hace falta:
 
-Haz un *fork* del repositorio en tu cuenta y clónalo. Desde su carpeta, crea una rama para el cambio y arranca el programa:
+- Git, [Rust](https://rustup.rs) estable y Node 22.
+- En Linux, las bibliotecas de Tauri: `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev`.
+- Para las pruebas de compatibilidad con la versión 2: PHP 8.3 con `pdo_sqlite`, `mbstring` y `sodium`, y Python 3.10 o posterior.
+
+Haz un *fork* del repositorio, clónalo y crea una rama:
 
 ```sh
 git switch -c millora/descripcion-del-cambio
-php -S 127.0.0.1:8740 -t app app/index.php
+cd rust/ui && npm ci && npm run build
+cd .. && cargo run -p compas-app
 ```
 
-Abre `http://127.0.0.1:8740` y configura una entidad con datos de ejemplo. Los datos de esta copia se guardan en `data/`, que no se sube a Git. La variable `COMPAS_DADES` permite elegir otra carpeta. Mantén el servidor en `127.0.0.1`.
+Para probarlo con una carpeta de datos aparte, pon `COMPAS_DADES=/una/carpeta` antes de `cargo run`. Para trabajar en la interfaz con recarga automática, `npm run dev` en `rust/ui` y, en otro terminal, `cargo run -p compas-app` en `rust/`.
 
-La [arquitectura](docs/arquitectura.es.md) explica la organización del código. Las entidades están en `src/entitats.php`, el esquema en `src/schema.sql`, los tipos de asociación en `src/tipus.php` y los textos en `src/lang/`. El código, los nombres de ficheros y los comentarios están en valenciano.
+La [arquitectura](docs/arquitectura.es.md) explica la organización del código: el núcleo está en `rust/core/src`, la interfaz en `rust/ui/src`, el esquema en `src/schema.sql` y los textos propios de la versión 3 en `rust/core/lang/app-ca.json` y `app-es.json`.
 
 ### Ejecutar las comprobaciones
 
 ```sh
-php tests/run.php
-python3 tests/integracio.py
+cd rust/ui && npm run check                                  # tipos de la interfaz
+cd .. && cargo clippy --all-targets -- -D warnings           # avisos del núcleo y la app
+cargo test -p compas-core                                    # pruebas del núcleo
+cd .. && python3 rust/proves/compatibilitat.py               # los datos son los mismos que los de la versión 2
 ```
 
-En Windows, puedes usar `python` en lugar de `python3`. Si Python no encuentra `Europe/Madrid`, instala los datos de zona horaria con `python -m pip install tzdata`.
-
-Las pruebas de integración crean instalaciones temporales con datos inventados y recorren el programa en valenciano y castellano. También puedes ejecutar solo la batería afectada, por ejemplo `python3 tests/integracio.py tipus`. En [tests/README.es.md](tests/README.es.md) se explican las baterías y la prueba de rendimiento opcional.
-
-Revisa la sintaxis de los PHP que hayas modificado con `php -l ruta/al/fichero.php`. Si cambias la web, genérala con `php eines/web.php _site` y comprueba las dos lenguas y las pantallas pequeñas. La web y los PDF generados no se guardan en Git.
+Si cambias pantallas, vuelve a hacer las capturas de los manuales con `python3 eines/captures.py` (solo en Linux, con Xvfb; ver las instrucciones del archivo). Si cambias la web, genérala con `php eines/web.php _site` y comprueba las dos lenguas y las pantallas pequeñas. La web y los PDF generados no se guardan en Git.
 
 ### Enviar una pull request
 

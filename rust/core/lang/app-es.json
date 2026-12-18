@@ -424,5 +424,6 @@
   "graf.nota_caixa": "Los mismos importes que el libro de caja (año natural).",
   "ajuda_pant.pressupost": "Escribe lo que prevés ingresar y gastar en cada categoría y guarda. La barra muestra cuánto se ha hecho hasta ahora; en rojo, los gastos que ya pasan de lo previsto. Con «Rellena a partir de…» partes del presupuesto o de las cuentas del año anterior.",
   "ajuda_pant.banc": "Descarga de la web del banco el extracto en Norma 43 o XML y ábrelo aquí. Los movimientos que no están en Compàs se pueden añadir eligiendo la categoría; los recibos devueltos se pueden marcar de una vez.",
-  "ajuda_pant.proteccio-dades": "Elige las personas que quieres anonimizar y pulsa el botón. Solo aparecen las que no tienen nada activo ni ninguna relación reciente con la entidad."
+  "ajuda_pant.proteccio-dades": "Elige las personas que quieres anonimizar y pulsa el botón. Solo aparecen las que no tienen nada activo ni ninguna relación reciente con la entidad.",
+  "copia.tipus.abans-anonimitzar": "Antes de anonimizar"
 }

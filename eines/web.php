@@ -13,12 +13,12 @@ $eixida = rtrim($argv[1] ?? $arrel . '/_site', '/');
 $repo = 'https://github.com/jossanmar9/compas';
 $correu = 'compas.lliure@gmail.com';
 $formulari = 'https://forms.gle/qFcmkXbef3sCvywT8'; // enllaç al formulari de contacte (Google Forms), si n'hi ha
-$versio = getenv('COMPAS_VERSIO') ?: (preg_match("/COMPAS_VERSIO = '([^']+)'/", file_get_contents($arrel . '/src/bootstrap.php'), $m) ? $m[1] : '');
+$versio = getenv('COMPAS_VERSIO') ?: (preg_match('/^version = "([^"]+)"/m', file_get_contents($arrel . '/rust/Cargo.toml'), $m) ? $m[1] : '');
 
 $web = 'https://jossanmar9.github.io/compas/'; // adreça pública de la web (per a la imatge que es veu en compartir l'enllaç)
 // Captures de la galeria (eines/captures.py web, amb entitats grans inventades amb eines/entitat-gran.php: una societat musical, un club i una falla)
-$captures = ['web-inici', 'web-socis', 'web-alumne', 'web-horari', 'web-notes', 'web-butlleti', 'web-agrupacio', 'web-repertori', 'web-economia',
-    'web-rebuts', 'web-remesa', 'web-loteria', 'web-junta', 'web-llistat', 'web-copies',
+$captures = ['web-inici', 'web-persona', 'web-socis', 'web-alumne', 'web-horari', 'web-notes', 'web-agrupacio', 'web-repertori', 'web-economia',
+    'web-rebuts', 'web-remesa', 'web-banc', 'web-pressupost', 'web-loteria', 'web-junta', 'web-llistat', 'web-copies',
     'web-club-inici', 'web-club', 'web-club-equip', 'web-activitat', 'web-club-socis', 'web-club-horari',
     'web-falla', 'web-falla-carrecs', 'web-falla-socis', 'web-falla-loteria', 'web-falla-activitat', 'web-falla-economia'];
 
@@ -26,7 +26,7 @@ $T = [
     'ca' => [
         'lang' => 'ca-valencia', 'og_locale' => 'ca_ES', 'altre' => 'es', 'altre_nom' => 'Castellano', 'altre_url' => 'es/',
         'titol' => 'Compàs: gestió lliure per a associacions',
-        'descripcio' => "Programa lliure i gratuït per a gestionar una associació des d'un ordinador amb Windows o Linux: societats musicals, clubs esportius, colles, associacions culturals, AMPA, falles, gaiates, fogueres, comparses, penyes i federacions. Socis, quotes, rebuts, activitats, escola, loteria, caixa i junta.",
+        'descripcio' => "Programa lliure i gratuït per a gestionar una associació des d'un ordinador amb Windows, Linux o macOS: societats musicals, clubs esportius, colles, associacions culturals, AMPA, falles, gaiates, fogueres, comparses, penyes i federacions. Socis, quotes, rebuts, activitats, escola, loteria, caixa i junta.",
         'lema' => 'Gestió lliure per a associacions',
         'hero' => 'Tota l\'associació, en un sol programa.',
         'hero_text' => "Socis, quotes, activitats, escola, equips, junta i documents, en un ordinador de l'entitat. Per a societats musicals, clubs, colles, AMPA, falles, comparses i molt més. Sense núvol, sense Internet i sense recollir cap dada. Gratuït i en valencià i castellà.",
@@ -67,7 +67,7 @@ $T = [
             ['Si el servei tanca o canvia de preu', 'El programa i les dades continuen sent vostres', 'Depeneu de l\'empresa'],
             ['Aplicació per als socis', 'No: ho porta la secretaria, que comparteix PDF i llistes', 'Sí, cada soci amb el seu compte'],
         ],
-        'descarrega' => 'Descarrega (Windows i Linux)',
+        'descarrega' => 'Descarrega (Windows, Linux i macOS)',
         'versio' => 'Versió %s. Gratuït i lliure.',
         'manual' => 'Llig el manual',
         'nav_que' => 'Què fa', 'nav_veure' => 'Captures', 'nav_com' => 'Com començar', 'nav_qui' => 'Per què', 'nav_codi' => 'Codi',
@@ -112,13 +112,13 @@ $T = [
             ['És gratis de veres?', 'Sí. És programari lliure: sense quotes, sense límit de membres i sense versió «de pagament». No hi ha res a contractar.'],
             ['Cal Internet?', 'No. Compàs funciona sense connexió. Els fitxers de remeses per al banc i els correus es preparen al programa i els envieu vosaltres des de la banca electrònica o el vostre correu.'],
             ['Compàs envia les nostres dades a algun lloc?', 'No. Les dades es queden a l\'ordinador de l\'entitat i, si la configureu, a la carpeta externa de còpies (un USB o una carpeta al núvol que trieu vosaltres). Ni el programa ni esta web recullen res.'],
-            ['Funciona en Windows i en Linux?', 'Sí. Per a Windows 10 o 11 de 64 bits hi ha un instal·lador i una versió portable; per a Linux, un paquet .deb i un .tar.gz. No hi ha versió per a Mac ni per al mòbil.'],
+            ['Funciona en Windows, Linux i Mac?', 'Sí. Hi ha un instal·lador per a Windows 10 i 11, paquets per a Linux (.deb, .rpm i AppImage) i una versió per a macOS 11 o posterior. No hi ha versió per al mòbil.'],
             ['Es pot gastar des de diversos ordinadors alhora?', 'No: Compàs s\'instal·la en un ordinador de l\'entitat i s\'usa en eixe ordinador. Per a canviar d\'ordinador, n\'hi ha prou de restaurar l\'última còpia al nou.'],
-            ['Puc provar-lo sense posar les dades de l\'entitat?', 'Sí. En instal·lar-lo podeu carregar dades d\'exemple del vostre tipus d\'entitat: unes poques persones o una entitat gran, amb centenars de socis, rebuts i activitats inventats, per a vore com va amb molt de volum. Quan el conegueu, comenceu de zero amb les dades de veres.'],
+            ['Ja fèiem servir Compàs 2. Què hem de fer?', 'Instal·leu la versió 3 en el mateix ordinador i, la primera vegada, premeu «Continua amb les meues dades». Les dades i el logotip es copien; la versió anterior no es toca.'],
             ['Tenim els socis en un Excel. Cal escriure\'ls tots?', 'No. Importa dades llig fitxers .xlsx i .csv: trieu quina columna és cada dada, reviseu la vista prèvia i s\'importen. Les persones que ja hi ha no es dupliquen.'],
             ['Compàs fa factures?', 'No, fa rebuts. Les factures s\'han de fer amb un programa de facturació que complisca la normativa (Verifactu).'],
             ['I si s\'espatlla l\'ordinador?', 'Per això hi ha les còpies de seguretat. Compàs en fa una cada vegada que es tanca, i convé configurar una carpeta externa perquè també es guarden fora de l\'ordinador. Amb l\'última còpia, ho recupereu tot en un altre ordinador.'],
-            ['Com s\'actualitza?', 'A Ajuda, el botó «Hi ha versió nova?» obri la pàgina de l\'última versió. Si n\'hi ha una de nova, s\'instal·la damunt de l\'anterior i les dades es conserven; abans d\'actualitzar, Compàs en fa una còpia.'],
+            ['Com s\'actualitza?', 'Baixeu la versió nova d\'esta web i instal·leu-la damunt de l\'anterior: les dades es conserven. Compàs no es connecta a Internet per a comprovar-ho.'],
         ],
         'anterior' => 'Captura anterior', 'seguent' => 'Captura següent',
         'contacte' => 'Contacte',
@@ -154,6 +154,9 @@ $T = [
             ['Documents', 'Estatuts, reglament, assegurances i contractes guardats a Compàs, amb avís abans que caduquen.'],
             ['Comunicats', 'Llistes de correu de socis, membres o famílies per a enviar en còpia oculta, i registre del que s\'ha enviat.'],
             ['Llibre de caixa', 'Ingressos i despeses amb saldo. Els rebuts, les remeses i la loteria hi entren sols.'],
+            ['Fitxers del banc', 'Obri l\'extracte del banc (Norma 43 o XML): què ja està apuntat, què falta i els rebuts retornats, que es marquen sols amb el motiu.'],
+            ['Pressupost', 'El previst de cada categoria al costat del que ja s\'ha ingressat i gastat, i gràfiques de cada any.'],
+            ['Protecció de dades', 'Les dades d\'una persona en un Excel quan les demana, i anonimitzar qui fa anys que no té relació amb l\'entitat.'],
             ['Drets d\'imatge', 'Qui autoritza fotos i vídeos, amb els fulls de consentiment preparats per a signar.'],
             ['Llistats i certificats', 'Alumnes d\'un grup amb els telèfons de les famílies, dades per a la memòria anual i certificats amb el logotip.'],
             ['Importació des d\'Excel o LibreOffice', 'Porta els socis, l\'alumnat i el repertori que ja tens en un full de càlcul, sense duplicar res.'],
@@ -170,7 +173,10 @@ $T = [
         'veure_titol' => 'Així es veu',
         'veure_intro' => 'Captures reals del programa: una societat musical inventada de 341 socis, 278 alumnes, cinc agrupacions i 653 obres a l\'arxiu, un club esportiu i una falla.',
         'captures' => [
-            'web-inici' => 'La pantalla d\'inici: el resum de l\'entitat, les classes de hui i els avisos.',
+            'web-inici' => 'La pantalla d\'inici: el buscador, les tasques de cada dia i els avisos.',
+            'web-persona' => 'La fitxa d\'una persona: les seues dades, si és sòcia i «Què vols fer?» per a fer-ho tot des d\'ací.',
+            'web-banc' => 'L\'extracte del banc: què ja és a Compàs, què falta i els rebuts que el banc ha retornat.',
+            'web-pressupost' => 'El pressupost de l\'any per categories, al costat del que ja s\'ha ingressat i gastat.',
             'web-club' => 'Un club esportiu: les llicències de la temporada per equip, amb l\'avís de les revisions mèdiques que caduquen.',
             'web-activitat' => 'Una activitat amb les inscripcions, les places lliures i els rebuts.',
             'web-falla' => 'Una falla: fallers i falleres, càrrecs de festa, loteria i les pròximes activitats.',
@@ -182,11 +188,11 @@ $T = [
             'web-notes' => 'Les notes d\'un grup i una avaluació, amb les observacions del professor.',
             'web-butlleti' => 'Un butlletí de notes preparat per a imprimir, amb el logotip de l\'entitat.',
             'web-horari' => 'L\'horari de tota l\'escola, que es pot filtrar per professor o per aula.',
-            'web-rebuts' => 'Els rebuts de l\'escola: un per família, amb el detall de cada alumne, abans de crear-los.',
-            'web-economia' => 'El resum econòmic: el que hi ha per cobrar, el cobrat i qui deu diners.',
+            'web-rebuts' => 'Generar els rebuts: quotes de soci, escola o activitats, amb la previsualització abans de crear-los.',
+            'web-economia' => 'El resum econòmic amb la gràfica dels ingressos i despeses de cada any.',
             'web-loteria' => 'La loteria de Nadal: talonaris repartits, venudes, tornades i diners lliurats.',
             'web-agrupacio' => 'Els membres d\'una agrupació, amb l\'instrument i la funció de cadascú.',
-            'web-llistat' => 'Els alumnes d\'un grup amb els telèfons de les famílies, per al professorat.',
+            'web-llistat' => 'Els llistats i informes: alumnes per grup, socis, músics, drets d\'imatge, etiquetes i memòria.',
             'web-copies' => 'Les còpies de seguretat: automàtiques, manuals i en una carpeta externa.',
             'web-club-inici' => 'L\'inici d\'un club esportiu: llicències, inscrits, els entrenaments de hui i els avisos de revisions mèdiques.',
             'web-club-equip' => 'Un equip amb els jugadors, la posició de cadascú, l\'entrenador i les llicències.',
@@ -194,15 +200,15 @@ $T = [
             'web-club-horari' => 'L\'horari d\'entrenaments, que es pot filtrar per entrenador o per instal·lació.',
             'web-falla-carrecs' => 'Els càrrecs de festa de cada exercici (fallera major, president…) amb la data de proclamació.',
             'web-falla-socis' => 'Fallers i falleres, amb el número, el tipus i la data d\'alta.',
-            'web-falla-loteria' => 'La loteria de Nadal de la falla: talonaris repartits, participacions venudes i diners per lliurar.',
+            'web-falla-loteria' => 'Els sorteigs de loteria de la falla, amb els números i el preu de cada participació.',
             'web-falla-activitat' => 'La presentació de la Fallera Major, amb les inscripcions, les places lliures i els rebuts.',
             'web-falla-economia' => 'El resum econòmic de la falla: el que hi ha per cobrar, el cobrat i qui deu les quotes.',
         ],
         'com_titol' => 'Com començar',
         'passos' => [
-            ['Descarrega l\'instal·lador', 'Des de la pàgina de descàrregues, baixa <code>Compas-…-installador.exe</code>. També hi ha una versió portable que no cal instal·lar i paquets per a Linux (<code>.deb</code> per a Debian i Ubuntu, i <code>.tar.gz</code>).'],
-            ['Instal·la\'l', 'No demana permisos d\'administrador. Com que encara no està signat, Windows pot avisar: llig el quadre de baix.'],
-            ['Comença', 'Escriu el nom de l\'entitat, tria el tipus (societat musical, club, falla…) i crea els comptes d\'administrador/a i d\'usuari/ària. Si vols, carrega dades d\'exemple per a provar-lo.'],
+            ['Descarrega\'l', 'Des de la pàgina de descàrregues, baixa <code>Compas-…-windows.exe</code> per a Windows. També hi ha paquets per a Linux (<code>.deb</code>, <code>.rpm</code> i <code>.AppImage</code>) i per a macOS (<code>.dmg</code>).'],
+            ['Instal·la\'l', 'No demana permisos d\'administrador. Com que encara no està signat, Windows o macOS poden avisar: llig el quadre de baix.'],
+            ['Comença', 'Escriu el nom de l\'entitat, tria el tipus (societat musical, club, falla…) i crea el compte d\'administrador/a. Si ja feies servir Compàs 2, continua amb les teues dades.'],
         ],
         'dades_titol' => 'Les dades es queden a l\'entitat',
         'dades' => [
@@ -211,19 +217,20 @@ $T = [
             'Té comptes individuals amb tres rols i un registre de qui ha fet cada canvi.',
             'Esta web tampoc no té galetes ni analítica, i les tipografies (lliures) se serveixen des d\'ací mateix.',
         ],
-        'avis_titol' => 'Si Windows no et deixa obrir-lo',
+        'avis_titol' => 'Si Windows o macOS no et deixen obrir-lo',
         'avis' => [
             ['«Windows ha protegit l\'ordinador»', 'És només un avís perquè el programa encara no està signat digitalment. Prem «Més informació» i «Executa igualment».'],
-            ['«Una directiva de Control d\'aplicacions ha bloquejat aquest fitxer»', 'És el Control intel·ligent d\'aplicacions d\'alguns ordinadors nous amb Windows 11, que bloqueja tots els programes no signats, també la versió portable. Cal desactivar-lo a Seguretat de Windows o utilitzar un altre ordinador o la versió per a Linux.'],
+            ['«Una directiva de Control d\'aplicacions ha bloquejat aquest fitxer»', 'És el Control intel·ligent d\'aplicacions d\'alguns ordinadors nous amb Windows 11, que bloqueja tots els programes no signats. Cal desactivar-lo a Seguretat de Windows o utilitzar un altre ordinador.'],
+            ['macOS: «no es pot obrir perquè és d\'un desenvolupador no identificat»', 'Fes clic dret sobre Compàs a Aplicacions i tria «Obri». Només cal la primera vegada.'],
         ],
         'avis_mes' => 'Explicació pas a pas a la guia d\'instal·lació',
         'req_titol' => 'Què cal',
-        'req' => ['Un ordinador amb Windows 10 o 11 de 64 bits, o amb Linux i PHP 8.1 o posterior', 'Uns 100 MB de disc', 'Un llapis USB o una carpeta al núvol per a les còpies (recomanat)'],
+        'req' => ['Un ordinador amb Windows 10 o 11, Linux de 64 bits o macOS 11 o posterior', 'Uns 30 MB de disc', 'Un llapis USB o una carpeta al núvol per a les còpies (recomanat)'],
         'docs_titol' => 'Manuals i guies en PDF',
         'docs' => [
             ['manual-usuari.pdf', 'Manual d\'usuari', 'Ús diari de Compàs: persones, socis, quotes, activitats i la resta de funcions, amb captures.'],
             ['manual-administracio.pdf', 'Manual d\'administració', 'Configuració de l\'entitat, comptes, permisos, còpies de seguretat i actualitzacions.'],
-            ['guia-installacio.pdf', 'Guia d\'instal·lació', 'Instal·lar i obrir Compàs en Windows o Linux per primera vegada.'],
+            ['guia-installacio.pdf', 'Guia d\'instal·lació', 'Instal·lar i obrir Compàs en Windows, Linux o macOS per primera vegada.'],
         ],
         'lliure_titol' => 'Programari lliure',
         'lliure' => 'Compàs es distribueix sota la llicència GNU AGPL v3 o posterior: el pots utilitzar, estudiar, modificar i compartir. Les versions modificades que s\'oferisquen a través d\'una xarxa també han de posar el seu codi font a disposició dels usuaris. El codi és públic a GitHub.',
@@ -242,7 +249,7 @@ $T = [
     'es' => [
         'lang' => 'es', 'og_locale' => 'es_ES', 'altre' => 'ca', 'altre_nom' => 'Valencià', 'altre_url' => '../',
         'titol' => 'Compàs: gestión libre para asociaciones',
-        'descripcio' => 'Programa libre y gratuito para gestionar una asociación desde un ordenador con Windows o Linux: sociedades musicales, clubes deportivos, collas, asociaciones culturales, AMPA, fallas, gaiatas, fogueres, comparsas, peñas y federaciones. Socios, cuotas, recibos, actividades, escuela, lotería, caja y junta.',
+        'descripcio' => 'Programa libre y gratuito para gestionar una asociación desde un ordenador con Windows, Linux o macOS: sociedades musicales, clubes deportivos, collas, asociaciones culturales, AMPA, fallas, gaiatas, fogueres, comparsas, peñas y federaciones. Socios, cuotas, recibos, actividades, escuela, lotería, caja y junta.',
         'lema' => 'Gestión libre para asociaciones',
         'hero' => 'Toda la asociación, en un solo programa.',
         'hero_text' => 'Socios, cuotas, actividades, escuela, equipos, junta y documentos, en un ordenador de la entidad. Para sociedades musicales, clubes, collas, AMPA, fallas, comparsas y mucho más. Sin nube, sin Internet y sin recopilar ningún dato. Gratuito y en valenciano y castellano.',
@@ -283,7 +290,7 @@ $T = [
             ['Si el servicio cierra o cambia de precio', 'El programa y los datos siguen siendo vuestros', 'Dependéis de la empresa'],
             ['Aplicación para los socios', 'No: lo lleva la secretaría, que comparte PDF y listas', 'Sí, cada socio con su cuenta'],
         ],
-        'descarrega' => 'Descargar (Windows y Linux)',
+        'descarrega' => 'Descargar (Windows, Linux y macOS)',
         'versio' => 'Versión %s. Gratuito y libre.',
         'manual' => 'Leer el manual',
         'nav_que' => 'Qué hace', 'nav_veure' => 'Capturas', 'nav_com' => 'Cómo empezar', 'nav_qui' => 'Por qué', 'nav_codi' => 'Código',
@@ -328,9 +335,9 @@ $T = [
             ['¿Es gratis de verdad?', 'Sí. Es software libre: sin cuotas, sin límite de miembros y sin versión «de pago». No hay nada que contratar.'],
             ['¿Hace falta Internet?', 'No. Compàs funciona sin conexión. Los ficheros de remesas para el banco y los correos se preparan en el programa y los enviáis vosotros desde la banca electrónica o vuestro correo.'],
             ['¿Compàs envía nuestros datos a algún sitio?', 'No. Los datos se quedan en el ordenador de la entidad y, si la configuráis, en la carpeta externa de copias (un USB o una carpeta en la nube que elegís vosotros). Ni el programa ni esta web recogen nada.'],
-            ['¿Funciona en Windows y en Linux?', 'Sí. Para Windows 10 u 11 de 64 bits hay un instalador y una versión portable; para Linux, un paquete .deb y un .tar.gz. No hay versión para Mac ni para el móvil.'],
+            ['¿Funciona en Windows, Linux y Mac?', 'Sí. Hay un instalador para Windows 10 y 11, paquetes para Linux (.deb, .rpm y AppImage) y una versión para macOS 11 o posterior. No hay versión para el móvil.'],
             ['¿Se puede usar desde varios ordenadores a la vez?', 'No: Compàs se instala en un ordenador de la entidad y se usa en ese ordenador. Para cambiar de ordenador, basta con restaurar la última copia en el nuevo.'],
-            ['¿Puedo probarlo sin poner los datos de la entidad?', 'Sí. Al instalarlo podéis cargar datos de ejemplo de vuestro tipo de entidad: unas pocas personas o una entidad grande, con cientos de socios, recibos y actividades inventados, para ver cómo va con mucho volumen. Cuando lo conozcáis, empezad de cero con los datos reales.'],
+            ['Ya usábamos Compàs 2. ¿Qué tenemos que hacer?', 'Instalad la versión 3 en el mismo ordenador y, la primera vez, pulsad «Continúa con mis datos». Los datos y el logotipo se copian; la versión anterior no se toca.'],
             ['Tenemos los socios en un Excel. ¿Hay que escribirlos todos?', 'No. Importar datos lee ficheros .xlsx y .csv: elegís qué columna es cada dato, revisáis la vista previa y se importan. Las personas que ya están no se duplican.'],
             ['¿Compàs hace facturas?', 'No, hace recibos. Las facturas se tienen que hacer con un programa de facturación que cumpla la normativa (Verifactu).'],
             ['¿Y si se estropea el ordenador?', 'Para eso están las copias de seguridad. Compàs hace una cada vez que se cierra, y conviene configurar una carpeta externa para que también se guarden fuera del ordenador. Con la última copia, lo recuperáis todo en otro ordenador.'],
@@ -370,6 +377,9 @@ $T = [
             ['Documentos', 'Estatutos, reglamento, seguros y contratos guardados en Compàs, con aviso antes de que caduquen.'],
             ['Comunicados', 'Listas de correo de socios, miembros o familias para enviar en copia oculta, y registro de lo que se ha enviado.'],
             ['Libro de caja', 'Ingresos y gastos con saldo. Los recibos, las remesas y la lotería entran solos.'],
+            ['Archivos del banco', 'Abre el extracto del banco (Norma 43 o XML): qué ya está apuntado, qué falta y los recibos devueltos, que se marcan solos con el motivo.'],
+            ['Presupuesto', 'Lo previsto de cada categoría al lado de lo que ya se ha ingresado y gastado, y gráficas de cada año.'],
+            ['Protección de datos', 'Los datos de una persona en un Excel cuando los pide, y anonimizar a quien hace años que no tiene relación con la entidad.'],
             ['Derechos de imagen', 'Quién autoriza fotos y vídeos, con las hojas de consentimiento preparadas para firmar.'],
             ['Listados y certificados', 'Alumnos de un grupo con los teléfonos de las familias, datos para la memoria anual y certificados con el logotipo.'],
             ['Importación desde Excel o LibreOffice', 'Trae los socios, el alumnado y el repertorio que ya tienes en una hoja de cálculo, sin duplicar nada.'],
@@ -386,7 +396,10 @@ $T = [
         'veure_titol' => 'Así se ve',
         'veure_intro' => 'Capturas reales del programa: una sociedad musical inventada de 341 socios, 278 alumnos, cinco agrupaciones y 653 obras en el archivo, un club deportivo y una falla.',
         'captures' => [
-            'web-inici' => 'La pantalla de inicio: el resumen de la entidad, las clases de hoy y los avisos.',
+            'web-inici' => 'La pantalla de inicio: el buscador, las tareas de cada día y los avisos.',
+            'web-persona' => 'La ficha de una persona: sus datos, si es socia y «¿Qué quieres hacer?» para hacerlo todo desde aquí.',
+            'web-banc' => 'El extracto del banco: qué ya está en Compàs, qué falta y los recibos que el banco ha devuelto.',
+            'web-pressupost' => 'El presupuesto del año por categorías, al lado de lo que ya se ha ingresado y gastado.',
             'web-club' => 'Un club deportivo: las licencias de la temporada por equipo, con el aviso de las revisiones médicas que caducan.',
             'web-activitat' => 'Una actividad con las inscripciones, las plazas libres y los recibos.',
             'web-falla' => 'Una falla: falleros y falleras, cargos de fiesta, lotería y las próximas actividades.',
@@ -398,11 +411,11 @@ $T = [
             'web-notes' => 'Las notas de un grupo y una evaluación, con las observaciones del profesor.',
             'web-butlleti' => 'Un boletín de notas preparado para imprimir, con el logotipo de la entidad.',
             'web-horari' => 'El horario de toda la escuela, que se puede filtrar por profesor o por aula.',
-            'web-rebuts' => 'Los recibos de la escuela: uno por familia, con el detalle de cada alumno, antes de crearlos.',
-            'web-economia' => 'El resumen económico: lo que hay por cobrar, lo cobrado y quién debe dinero.',
+            'web-rebuts' => 'Generar los recibos: cuotas de socio, escuela o actividades, con la previsualización antes de crearlos.',
+            'web-economia' => 'El resumen económico con la gráfica de los ingresos y gastos de cada año.',
             'web-loteria' => 'La lotería de Navidad: talonarios repartidos, vendidas, devueltas y dinero entregado.',
             'web-agrupacio' => 'Los miembros de una agrupación, con el instrumento y la función de cada uno.',
-            'web-llistat' => 'Los alumnos de un grupo con los teléfonos de las familias, para el profesorado.',
+            'web-llistat' => 'Los listados e informes: alumnos por grupo, socios, músicos, derechos de imagen, etiquetas y memoria.',
             'web-copies' => 'Las copias de seguridad: automáticas, manuales y en una carpeta externa.',
             'web-club-inici' => 'El inicio de un club deportivo: licencias, inscritos, los entrenamientos de hoy y los avisos de revisiones médicas.',
             'web-club-equip' => 'Un equipo con los jugadores, la posición de cada uno, el entrenador y las licencias.',
@@ -410,15 +423,15 @@ $T = [
             'web-club-horari' => 'El horario de entrenamientos, que se puede filtrar por entrenador o por instalación.',
             'web-falla-carrecs' => 'Los cargos de fiesta de cada ejercicio (fallera mayor, presidente…) con la fecha de proclamación.',
             'web-falla-socis' => 'Falleros y falleras, con el número, el tipo y la fecha de alta.',
-            'web-falla-loteria' => 'La lotería de Navidad de la falla: talonarios repartidos, participaciones vendidas y dinero por entregar.',
+            'web-falla-loteria' => 'Los sorteos de lotería de la falla, con los números y el precio de cada participación.',
             'web-falla-activitat' => 'La presentación de la Fallera Mayor, con las inscripciones, las plazas libres y los recibos.',
             'web-falla-economia' => 'El resumen económico de la falla: lo que hay por cobrar, lo cobrado y quién debe las cuotas.',
         ],
         'com_titol' => 'Cómo empezar',
         'passos' => [
-            ['Descarga el instalador', 'Desde la página de descargas, baja <code>Compas-…-installador.exe</code>. También hay una versión portable que no hace falta instalar y paquetes para Linux (<code>.deb</code> para Debian y Ubuntu, y <code>.tar.gz</code>).'],
-            ['Instálalo', 'No pide permisos de administrador. Como todavía no está firmado, Windows puede avisar: lee el cuadro de abajo.'],
-            ['Empieza', 'Escribe el nombre de la entidad, elige el tipo (sociedad musical, club, falla…) y crea las cuentas de administrador/a y de usuario/a. Si quieres, carga datos de ejemplo para probarlo.'],
+            ['Descárgalo', 'Desde la página de descargas, baja <code>Compas-…-windows.exe</code> para Windows. También hay paquetes para Linux (<code>.deb</code>, <code>.rpm</code> y <code>.AppImage</code>) y para macOS (<code>.dmg</code>).'],
+            ['Instálalo', 'No pide permisos de administrador. Como todavía no está firmado, Windows o macOS pueden avisar: lee el cuadro de abajo.'],
+            ['Empieza', 'Escribe el nombre de la entidad, elige el tipo (sociedad musical, club, falla…) y crea la cuenta de administrador/a. Si ya usabas Compàs 2, continúa con tus datos.'],
         ],
         'dades_titol' => 'Los datos se quedan en la entidad',
         'dades' => [
@@ -427,14 +440,15 @@ $T = [
             'Tiene cuentas individuales con tres roles y un registro de quién ha hecho cada cambio.',
             'Esta web tampoco tiene cookies ni analítica, y las tipografías (libres) se sirven desde aquí mismo.',
         ],
-        'avis_titol' => 'Si Windows no te deja abrirlo',
+        'avis_titol' => 'Si Windows o macOS no te dejan abrirlo',
         'avis' => [
             ['«Windows protegió su PC»', 'Es solo un aviso porque el programa todavía no está firmado digitalmente. Pulsa «Más información» y «Ejecutar de todas formas».'],
-            ['«Una directiva de Control de aplicaciones bloqueó este archivo»', 'Es el Control inteligente de aplicaciones de algunos ordenadores nuevos con Windows 11, que bloquea todos los programas sin firmar, también la versión portable. Hay que desactivarlo en Seguridad de Windows o usar otro ordenador o la versión para Linux.'],
+            ['«Una directiva de Control de aplicaciones bloqueó este archivo»', 'Es el Control inteligente de aplicaciones de algunos ordenadores nuevos con Windows 11, que bloquea todos los programas sin firmar. Hay que desactivarlo en Seguridad de Windows o usar otro ordenador.'],
+            ['macOS: «no se puede abrir porque es de un desarrollador no identificado»', 'Haz clic derecho sobre Compàs en Aplicaciones y elige «Abrir». Solo hace falta la primera vez.'],
         ],
         'avis_mes' => 'Explicación paso a paso en la guía de instalación',
         'req_titol' => 'Qué hace falta',
-        'req' => ['Un ordenador con Windows 10 u 11 de 64 bits, o con Linux y PHP 8.1 o posterior', 'Unos 100 MB de disco', 'Un lápiz USB o una carpeta en la nube para las copias (recomendado)'],
+        'req' => ['Un ordenador con Windows 10 u 11, Linux de 64 bits o macOS 11 o posterior', 'Unos 30 MB de disco', 'Un lápiz USB o una carpeta en la nube para las copias (recomendado)'],
         'docs_titol' => 'Manuales y guías en PDF',
         'docs' => [
             ['manual-usuario.pdf', 'Manual de usuario', 'Uso diario de Compàs: personas, socios, cuotas, actividades y el resto de funciones, con capturas.'],
@@ -462,7 +476,7 @@ $portada = [
     'hero' => 'La gestió de l\'associació, a casa i debades.',
     'hero_text' => 'Socis, quotes i rebuts, activitats, escola, equips, junta i documents, en un programa que s\'instal·la en un ordinador de l\'entitat. Funciona sense Internet, no recull cap dada i no costa res: és programari lliure.',
     'demo' => 'Mira com és',
-    'versio_hero' => 'Versió %s per a Windows i Linux.',
+    'versio_hero' => 'Versió %s per a Windows, Linux i macOS.',
     'nav_filo' => 'Filosofia',
     'tipus_frase' => 'Per a',
     'tipus_peu' => 'En instal·lar-lo tries el tipus d\'entitat i Compàs s\'hi adapta: els noms de cada pantalla, els apartats que necessites i quan comença l\'exercici.',
@@ -479,8 +493,8 @@ $portada = [
     'filo_codi' => 'Mira el codi a GitHub',
     'download' => 'Descarrega Compàs',
 
-    'benefits' => [['🖥️', 'Local', 'Les dades estan al teu ordinador.'], ['🔒', 'Privat', 'Sense telemetria ni comptes externs.'], ['💶', 'Gratuït', 'Sense quotes ni límit de socis.'], ['🐧', 'Lliure', 'Windows i Linux. Codi obert.']],
-    'areas' => [['👥', 'Persones i socis', 'Fitxes, tipus de soci i importació des d\'Excel.'], ['💳', 'Quotes i rebuts', 'Domiciliacions, SEPA i remeses bancàries.'], ['💰', 'Economia', 'Llibre de caixa, loteria i subvencions.'], ['📅', 'Activitats', 'Inscripcions, agrupacions i equips.'], ['📄', 'Gestió', 'Junta, actes, documents i certificats.'], ['🎓', 'Escola', 'Cursos, grups i matrícules. Notes i butlletins per a societats musicals i colles.']],
+    'benefits' => [['🖥️', 'Local', 'Les dades estan al teu ordinador.'], ['🔒', 'Privat', 'Sense telemetria ni comptes externs.'], ['💶', 'Gratuït', 'Sense quotes ni límit de socis.'], ['🐧', 'Lliure', 'Windows, Linux i macOS. Codi obert.']],
+    'areas' => [['👥', 'Persones i socis', 'Fitxes, tipus de soci i importació des d\'Excel.'], ['💳', 'Quotes i rebuts', 'Domiciliacions, SEPA i remeses bancàries.'], ['💰', 'Economia', 'Llibre de caixa, pressupost, extractes del banc, loteria i subvencions.'], ['📅', 'Activitats', 'Inscripcions, agrupacions i equips.'], ['📄', 'Gestió', 'Junta, actes, documents i certificats.'], ['🎓', 'Escola', 'Cursos, grups i matrícules. Notes i butlletins per a societats musicals i colles.']],
     'all' => 'Veure totes les funcions',
     'tipus_titol' => 'Compàs s\'adapta a la teua associació',
     'tipus_intro' => 'En la primera configuració tries el tipus d\'entitat i Compàs adapta els mòduls i la terminologia.',
@@ -494,15 +508,15 @@ $portada = [
     'free' => 'Descarrega\'l, instal·la\'l i comença. Sense registre i sense res a pagar.',
     'latest' => 'Descarrega l\'última versió',
     'installer' => 'Instal·lador',
-    'portable' => 'Portable',
     'deb' => 'Debian, Ubuntu i Linux Mint',
-    'tar' => 'Altres distribucions Linux',
+    'rpm' => 'Fedora i openSUSE',
+    'appimage' => 'Qualsevol Linux, sense instal·lar',
+    'mac' => 'macOS 11 o posterior (Intel i Apple Silicon)',
     'help' => 'Instal·lació i ajuda',
     'accounts' => 'Comptes i permisos',
-    'installer_nota' => 'Recomanat. No demana permisos d\'administrador.',
-    'portable_nota' => 'Sense instal·lar: es descomprimix i s\'obri.',
+    'installer_nota' => 'No demana permisos d\'administrador.',
     'galeries' => [
-        ['🎼', 'Societat musical', [['web-inici', 'Inici'], ['web-socis', 'Socis'], ['web-horari', 'Escola'], ['web-agrupacio', 'Agrupació'], ['web-repertori', 'Repertori'], ['web-rebuts', 'Rebuts']]],
+        ['🎼', 'Societat musical', [['web-inici', 'Inici'], ['web-persona', 'Persona'], ['web-socis', 'Socis'], ['web-horari', 'Escola'], ['web-agrupacio', 'Agrupació'], ['web-repertori', 'Repertori'], ['web-rebuts', 'Rebuts'], ['web-banc', 'Banc'], ['web-pressupost', 'Pressupost']]],
         ['⚽', 'Club esportiu', [['web-club-inici', 'Inici'], ['web-club', 'Llicències'], ['web-club-equip', 'Equip'], ['web-club-horari', 'Entrenaments'], ['web-activitat', 'Activitat'], ['web-club-socis', 'Socis']]],
         ['🔥', 'Falla', [['web-falla', 'Inici'], ['web-falla-carrecs', 'Càrrecs de festa'], ['web-falla-socis', 'Fallers'], ['web-falla-loteria', 'Loteria'], ['web-falla-activitat', 'Activitat'], ['web-falla-economia', 'Economia']]],
     ],
@@ -512,7 +526,7 @@ $portada = [
     'hero' => 'La gestión de la asociación, en casa y gratis.',
     'hero_text' => 'Socios, cuotas y recibos, actividades, escuela, equipos, junta y documentos, en un programa que se instala en un ordenador de la entidad. Funciona sin Internet, no recoge ningún dato y no cuesta nada: es software libre.',
     'demo' => 'Mira cómo es',
-    'versio_hero' => 'Versión %s para Windows y Linux.',
+    'versio_hero' => 'Versión %s para Windows, Linux y macOS.',
     'nav_filo' => 'Filosofía',
     'tipus_frase' => 'Para',
     'tipus_peu' => 'Al instalarlo eliges el tipo de entidad y Compàs se adapta: los nombres de cada pantalla, los apartados que necesitas y cuándo empieza el ejercicio.',
@@ -529,8 +543,8 @@ $portada = [
     'filo_codi' => 'Mira el código en GitHub',
     'download' => 'Descarga Compàs',
 
-    'benefits' => [['🖥️', 'Local', 'Los datos están en tu ordenador.'], ['🔒', 'Privado', 'Sin telemetría ni cuentas externas.'], ['💶', 'Gratuito', 'Sin cuotas ni límite de socios.'], ['🐧', 'Libre', 'Windows y Linux. Código abierto.']],
-    'areas' => [['👥', 'Personas y socios', 'Fichas, tipos de socio e importación desde Excel.'], ['💳', 'Cuotas y recibos', 'Domiciliaciones, SEPA y remesas bancarias.'], ['💰', 'Economía', 'Libro de caja, lotería y subvenciones.'], ['📅', 'Actividades', 'Inscripciones, agrupaciones y equipos.'], ['📄', 'Gestión', 'Junta, actas, documentos y certificados.'], ['🎓', 'Escuela', 'Cursos, grupos y matrículas. Notas y boletines para sociedades musicales y collas.']],
+    'benefits' => [['🖥️', 'Local', 'Los datos están en tu ordenador.'], ['🔒', 'Privado', 'Sin telemetría ni cuentas externas.'], ['💶', 'Gratuito', 'Sin cuotas ni límite de socios.'], ['🐧', 'Libre', 'Windows, Linux y macOS. Código abierto.']],
+    'areas' => [['👥', 'Personas y socios', 'Fichas, tipos de socio e importación desde Excel.'], ['💳', 'Cuotas y recibos', 'Domiciliaciones, SEPA y remesas bancarias.'], ['💰', 'Economía', 'Libro de caja, presupuesto, extractos del banco, lotería y subvenciones.'], ['📅', 'Actividades', 'Inscripciones, agrupaciones y equipos.'], ['📄', 'Gestión', 'Junta, actas, documentos y certificados.'], ['🎓', 'Escuela', 'Cursos, grupos y matrículas. Notas y boletines para sociedades musicales y collas.']],
     'all' => 'Ver todas las funciones',
     'tipus_titol' => 'Compàs se adapta a tu asociación',
     'tipus_intro' => 'En la primera configuración eliges el tipo de entidad y Compàs adapta los módulos y la terminología.',
@@ -544,15 +558,15 @@ $portada = [
     'free' => 'Descárgalo, instálalo y empieza. Sin registro y sin nada que pagar.',
     'latest' => 'Descarga la última versión',
     'installer' => 'Instalador',
-    'portable' => 'Portable',
     'deb' => 'Debian, Ubuntu y Linux Mint',
-    'tar' => 'Otras distribuciones Linux',
+    'rpm' => 'Fedora y openSUSE',
+    'appimage' => 'Cualquier Linux, sin instalar',
+    'mac' => 'macOS 11 o posterior (Intel y Apple Silicon)',
     'help' => 'Instalación y ayuda',
     'accounts' => 'Cuentas y permisos',
-    'installer_nota' => 'Recomendado. No pide permisos de administrador.',
-    'portable_nota' => 'Sin instalar: se descomprime y se abre.',
+    'installer_nota' => 'No pide permisos de administrador.',
     'galeries' => [
-        ['🎼', 'Sociedad musical', [['web-inici', 'Inicio'], ['web-socis', 'Socios'], ['web-horari', 'Escuela'], ['web-agrupacio', 'Agrupación'], ['web-repertori', 'Repertorio'], ['web-rebuts', 'Recibos']]],
+        ['🎼', 'Sociedad musical', [['web-inici', 'Inicio'], ['web-persona', 'Persona'], ['web-socis', 'Socios'], ['web-horari', 'Escuela'], ['web-agrupacio', 'Agrupación'], ['web-repertori', 'Repertorio'], ['web-rebuts', 'Recibos'], ['web-banc', 'Banco'], ['web-pressupost', 'Presupuesto']]],
         ['⚽', 'Club deportivo', [['web-club-inici', 'Inicio'], ['web-club', 'Licencias'], ['web-club-equip', 'Equipo'], ['web-club-horari', 'Entrenamientos'], ['web-activitat', 'Actividad'], ['web-club-socis', 'Socios']]],
         ['🔥', 'Falla', [['web-falla', 'Inicio'], ['web-falla-carrecs', 'Cargos de fiesta'], ['web-falla-socis', 'Falleros'], ['web-falla-loteria', 'Lotería'], ['web-falla-activitat', 'Actividad'], ['web-falla-economia', 'Economía']]],
     ],
@@ -581,8 +595,10 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     $filo = implode('', array_map(fn($x) => '<li><h3>' . e($x[0]) . '</h3><p>' . e($x[1]) . '</p></li>', $t['filo']));
     $arees = implode('', array_map(fn($x) => '<article class="area"><span class="ic" aria-hidden="true">' . e($x[0]) . '</span><h3>' . e($x[1]) . '</h3><p>' . e($x[2]) . '</p></article>', $t['areas']));
     $moduls = implode('', array_map(fn($x) => '<div class="modul"><dt>' . e($x[0]) . '</dt><dd>' . e($x[1]) . '</dd></div>', $t['moduls']));
-    $downloads = '<article><span class="ic" aria-hidden="true">🪟</span><h3>Windows 10 / 11</h3><a href="' . $descarrega . '/download/Compas-' . e($versio) . '-installador.exe">' . e($t['installer']) . ' <small>' . e($t['installer_nota']) . '</small></a><a href="' . $descarrega . '/download/Compas-' . e($versio) . '-portable.zip">' . e($t['portable']) . ' <small>' . e($t['portable_nota']) . '</small></a></article>'
-        . '<article><span class="ic" aria-hidden="true">🐧</span><h3>Linux</h3><a href="' . $descarrega . '/download/compas_' . e($versio) . (version_compare($versio, '2.3.0', '>=') && version_compare($versio, '2.4.0', '<') ? '_amd64.deb' : '_all.deb') . '">.deb <small>' . e($t['deb']) . '</small></a><a href="' . $descarrega . '/download/Compas-' . e($versio) . '-linux.tar.gz">.tar.gz <small>' . e($t['tar']) . '</small></a></article>';
+    $d = fn(string $f) => $descarrega . '/download/' . sprintf($f, e($versio));
+    $downloads = '<article><span class="ic" aria-hidden="true">🪟</span><h3>Windows 10 / 11</h3><a href="' . $d('Compas-%s-windows.exe') . '">' . e($t['installer']) . ' <small>' . e($t['installer_nota']) . '</small></a></article>'
+        . '<article><span class="ic" aria-hidden="true">🐧</span><h3>Linux</h3><a href="' . $d('compas_%s_amd64.deb') . '">.deb <small>' . e($t['deb']) . '</small></a><a href="' . $d('compas-%s.x86_64.rpm') . '">.rpm <small>' . e($t['rpm']) . '</small></a><a href="' . $d('Compas-%s-linux-x86_64.AppImage') . '">AppImage <small>' . e($t['appimage']) . '</small></a></article>'
+        . '<article><span class="ic" aria-hidden="true">🍎</span><h3>macOS</h3><a href="' . $d('Compas-%s-macos.dmg') . '">.dmg <small>' . e($t['mac']) . '</small></a></article>';
     $compartir = $web . ($l === 'es' ? 'img/es/' : 'img/ca/') . 'web-compartir.png';
     $urlPagina = $web . ($l === 'es' ? 'es/' : '');
     $passos = '';
@@ -595,7 +611,7 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     $comptes = implode('', array_map(fn($f, $i) => '<tr><th>' . e($f[0]) . '</th><td class="permis">✔</td><td class="permis' . ($f[1] ? '">✔' : ' no">—') . '</td><td>' . (in_array($i, [0, 1, 2], true) ? 'Consulta parcial' : ($i === 9 ? '✔' : '—')) . '</td></tr>', $t['comptes'], array_keys($t['comptes'])));
     $faq = implode('', array_map(fn($f) => '<details><summary>' . e($f[0]) . '</summary><p>' . e($f[1]) . '</p></details>', $t['faq']));
     $avisos = implode('', array_map(fn($a) => '<dt>' . e($a[0]) . '</dt><dd>' . e($a[1]) . '</dd>', $t['avis']));
-    $guia = $repo . '/blob/main/docs/' . ($l === 'es' ? 'guia-instalacion.md#si-windows-no-te-deja-abrirlo' : 'guia-installacio.md#si-windows-no-et-deixa-obrir-lo');
+    $guia = $repo . '/blob/main/docs/' . ($l === 'es' ? 'guia-instalacion.md#si-windows-avisa' : 'guia-installacio.md#si-windows-avisa');
     // Els PDF es generen en publicar la web (workflow web.yml); si no hi són, s'enllacen els de l'última versió de GitHub
     $pdf = fn(string $f) => is_file(dirname(__DIR__) . '/docs/pdf/' . $f) ? $base . 'pdf/' . $f : $repo . '/releases/latest/download/' . $f;
     $docs = implode('', array_map(fn($d) => '<li><a href="' . e($pdf($d[0])) . '">' . e($d[1]) . '</a> <span class="pes">PDF</span><p>' . e($d[2]) . '</p></li>', $t['docs']));

@@ -31,7 +31,7 @@ const CONSERVA: [&str; 9] = [
 ];
 
 fn patro() -> Regex {
-    Regex::new(r"^compas-\d{8}-\d{6}(?:-\d+)?-(auto|manual|tancament|abans-restaurar|abans-importar|abans-actualitzar)\.db$").unwrap()
+    Regex::new(r"^compas-\d{8}-\d{6}(?:-\d+)?-(auto|manual|tancament|abans-restaurar|abans-importar|abans-actualitzar|abans-anonimitzar)\.db$").unwrap()
 }
 
 #[derive(Debug, Clone, Serialize)]

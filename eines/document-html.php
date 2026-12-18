@@ -36,13 +36,16 @@ $cos = markdown_simple(preg_replace('/^# .*\R/', '', $md, 1), function (string $
     }
     return 'data:image/' . (str_ends_with($f, '.png') ? 'png' : (str_ends_with($f, '.webp') ? 'webp' : 'jpeg')) . ';base64,' . base64_encode(file_get_contents($f));
 });
-$castella = str_contains(basename($argv[1]), 'usuario') || str_contains(basename($argv[1]), 'instalacion');
+$castella = (bool)preg_match('/usuario|instalacion|administracion|\.es\.md$/', basename($argv[1]));
 $lema = $castella ? 'Gestión libre para asociaciones' : 'Gestió lliure per a associacions';
-$versio = ($castella ? 'Versión ' : 'Versió ') . (getenv('COMPAS_VERSIO') ?: COMPAS_VERSIO);
+$versio = ($castella ? 'Versión ' : 'Versió ') . (getenv('COMPAS_VERSIO')
+    ?: (preg_match('/^version = "([^"]+)"/m', (string)file_get_contents(dirname(__DIR__) . '/rust/Cargo.toml'), $mv) ? $mv[1] : COMPAS_VERSIO));
 $logo = 'data:image/png;base64,' . base64_encode(file_get_contents(ARREL_DIR . '/app/assets/logo.png'));
 
 // En imprimir no hi ha desplaçament: les imatges no poden tindre càrrega diferida
 $cos = str_replace(' loading="lazy"', '', $cos);
+// Les tecles (<kbd>) dels manuals
+$cos = str_replace(['&lt;kbd&gt;', '&lt;/kbd&gt;'], ['<kbd>', '</kbd>'], $cos);
 $castellaLang = $castella ? 'es' : 'ca-valencia';
 $titolH = h($titol);
 $lemaH = h($lema);
@@ -74,6 +77,7 @@ h4 { font-size: 11pt; margin: 5mm 0 2mm; }
 p, li { orphans: 3; widows: 3; }
 ul, ol { padding-left: 6mm; }
 li { margin: 1mm 0; }
+kbd { border: 0.3mm solid #9aa5b5; border-bottom-width: 0.6mm; border-radius: 1mm; padding: 0 1mm; font-family: inherit; font-size: 9pt; background: #fff; }
 code { background: #e8f0fa; padding: 0 1.2mm; border-radius: 1mm; font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
 pre { background: #f4f6fa; border: 1px solid #dde3ec; border-radius: 2mm; padding: 3mm 4mm; font-family: Consolas, "Courier New", monospace; font-size: 9pt; line-height: 1.35; white-space: pre-wrap; page-break-inside: avoid; }
 blockquote { margin: 4mm 0; padding: 2.5mm 4mm; background: #fff6e5; border-left: 3px solid #e8a33d; border-radius: 1mm; page-break-inside: avoid; }
