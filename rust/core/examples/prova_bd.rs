@@ -2,6 +2,7 @@
 //   prova_bd llig <bd> <usuari> <contrasenya>   → entra, compta i crea una persona i un soci
 //   prova_bd nova <bd>                          → configura una entitat nova (admin / contrasenya-rust) amb un usuari «secre»
 //   prova_bd escola <bd> <usuari> <contrasenya> → notes, alta d'un alumne i pas de curs
+//   prova_bd economia <bd> <usuari> <contrasenya> <xml> → dades bancàries, remesa (XML a <xml>), resum de loteria i llibre de caixa
 //   prova_bd xifra <origen> <desti> <contrasenya>   → xifra com les còpies externes
 //   prova_bd desxifra <origen> <desti> <contrasenya>
 // Escriu el resultat en JSON.
@@ -183,6 +184,34 @@ fn main() {
             serde_json::json!({
                 "alumnes": alumnes, "grups": grups, "nota": nota, "alumne": alta.alumne_id,
                 "butlletins": b.butlletins.len(), "curs_nou": p.nom, "curs_nou_id": pas.curs_id, "curs": curs
+            })
+        }
+        "economia" => {
+            use compas_core::entitats::FiltreLlista;
+            c.entra(&a[3], &a[4]).expect("entrar");
+            let mut cfg = std::collections::BTreeMap::new();
+            cfg.insert("sepa_nif".to_string(), "G12345678".to_string());
+            cfg.insert("sepa_iban".to_string(), "ES9121000418450200051332".to_string());
+            cfg.insert("sepa_bic".to_string(), "CAIXESBBXXX".to_string());
+            c.desa_config_economia(&cfg).unwrap();
+            let pendents: Vec<i64> = c.remeses().unwrap().pendents.iter().map(|r| r.id).collect();
+            let data = (chrono::Local::now().date_naive() + chrono::Duration::days(5)).to_string();
+            let (remesa, _) = c.crea_remesa(&pendents, &data, Some("Feta amb Rust")).unwrap();
+            let (_, xml) = c.xml_remesa(remesa).unwrap();
+            std::fs::write(&a[5], xml).unwrap();
+            let lo = c.llista("loteries", &FiltreLlista::default()).unwrap().files[0]["id"]
+                .as_i64()
+                .unwrap();
+            let r = c.resum_loteria(lo).unwrap();
+            let any = chrono::Datelike::year(&chrono::Local::now().date_naive());
+            let l = c.llibre_caixa(Some(any), None).unwrap();
+            let e = c.resum_economia().unwrap();
+            use compas_core::economia::euros;
+            serde_json::json!({
+                "remesa": remesa, "rebuts_remesa": pendents.len(), "loteria": lo,
+                "lot": [euros(r.hauriem), euros(r.cobrat), euros(r.a_pagar), euros(r.benefici), euros(r.tindre)],
+                "any": any, "caixa": [euros(l.ingressos), euros(l.despeses), euros(l.saldo_final)], "moviments": l.moviments.len(),
+                "per_cobrar": euros(e.per_cobrar.1)
             })
         }
         _ => panic!("ordre desconeguda"),

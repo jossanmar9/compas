@@ -44,6 +44,13 @@ fn actualitza_esquema(conn: &Connection) -> Result<()> {
         afig_columnes(conn)?;
         conn.execute_batch(ESQUEMA)?;
         sembra_rols(conn)?;
+        // Com bootstrap.php: les dades inicials que no tenen les bases de dades d'abans
+        if conn.query_row("SELECT COUNT(*) FROM usuaris", [], |r| r.get::<_, i64>(0))? > 0 {
+            let idioma = config(conn, "idioma")?.unwrap_or_else(|| "ca".into());
+            sembra_formes_pagament(conn, &idioma)?;
+            sembra_categories_caixa(conn)?;
+            migra_talonaris(conn)?;
+        }
         Ok(())
     })();
     match r {
@@ -341,6 +348,96 @@ pub fn natural(a: &str, b: &str) -> Ordering {
 
 pub fn compara_alfa(a: &str, b: &str) -> Ordering {
     natural(&clau_alfabetica(a), &clau_alfabetica(b)).then_with(|| a.cmp(b))
+}
+
+/// Categories del llibre de caixa per a començar (com CATEGORIES_CAIXA de PHP)
+pub const CATEGORIES_CAIXA: [&str; 16] = [
+    "quotes",
+    "escola",
+    "loteria",
+    "subvencions",
+    "actuacions",
+    "donatius",
+    "instruments",
+    "material",
+    "personal",
+    "lloguers",
+    "subministraments",
+    "assegurances",
+    "federacio",
+    "desplacaments",
+    "comissions",
+    "altres_moviments",
+];
+/// Les que posen soles els rebuts, les remeses, la loteria i les subvencions: es poden canviar de nom, però no eliminar
+pub const CATEGORIES_CAIXA_AUTOMATIQUES: [&str; 5] = ["quotes", "escola", "loteria", "subvencions", "altres_moviments"];
+
+pub fn sembra_categories_caixa(conn: &Connection) -> Result<()> {
+    if config(conn, "categories_caixa_inicials")?.is_some() {
+        return Ok(());
+    }
+    if conn.query_row("SELECT COUNT(*) FROM categories_caixa", [], |r| r.get::<_, i64>(0))? == 0 {
+        for (i, codi) in CATEGORIES_CAIXA.iter().enumerate() {
+            conn.execute(
+                "INSERT INTO categories_caixa(codi, ordre, automatica) VALUES(?, ?, ?)",
+                params![codi, (i as i64 + 1) * 10, CATEGORIES_CAIXA_AUTOMATIQUES.contains(codi) as i64],
+            )?;
+        }
+        conn.execute(
+            "INSERT OR IGNORE INTO categories_caixa(codi, nom, ordre) SELECT DISTINCT categoria, categoria, 9999 FROM moviments WHERE categoria IS NOT NULL",
+            [],
+        )?;
+    }
+    desa_config(conn, "categories_caixa_inicials", Some("1"))
+}
+
+/// Formes de pagament inicials: efectiu a la caixa; Bizum i transferència al banc
+pub fn sembra_formes_pagament(conn: &Connection, idioma: &str) -> Result<()> {
+    if config(conn, "formes_pagament_inicials")?.is_some() {
+        return Ok(());
+    }
+    if conn.query_row("SELECT COUNT(*) FROM formes_pagament", [], |r| r.get::<_, i64>(0))? == 0 {
+        let es = idioma == "es";
+        let formes = [
+            ("efectiu", if es { "Efectivo" } else { "Efectiu" }, "caixa"),
+            ("bizum", "Bizum", "banc"),
+            ("transferencia", if es { "Transferencia" } else { "Transferència" }, "banc"),
+        ];
+        for (i, (codi, nom, compte)) in formes.iter().enumerate() {
+            conn.execute(
+                "INSERT INTO formes_pagament(nom, compte, ordre, codi) VALUES(?, ?, ?, ?)",
+                params![nom, compte, (i as i64 + 1) * 10, codi],
+            )?;
+        }
+    }
+    desa_config(conn, "formes_pagament_inicials", Some("1"))
+}
+
+/// Fins a la 2.7.2 cada talonari anava sencer a una persona: cada talonari repartit passa a ser una entrega (com migra_talonaris de PHP)
+pub fn migra_talonaris(conn: &Connection) -> Result<()> {
+    if config(conn, "talonaris_migrats")?.is_some() {
+        return Ok(());
+    }
+    if conn.query_row("SELECT COUNT(*) FROM loteria_entregues", [], |r| r.get::<_, i64>(0))? == 0 {
+        let efectiu: Option<i64> = conn
+            .query_row("SELECT id FROM formes_pagament WHERE codi = 'efectiu'", [], |r| r.get(0))
+            .optional()?;
+        conn.execute(
+            "INSERT INTO loteria_entregues(loteria_id, persona_id, data_entrega, participacions, des_de, fins_a, tornades, import_pagat, \
+             forma_pagament_id, data_pagament, observacions) \
+             SELECT t.loteria_id, t.persona_id, t.data_entrega, lo.participacions_talonari, (t.numero - 1) * lo.participacions_talonari + 1, \
+             t.numero * lo.participacions_talonari, t.tornades, t.import_liquidat, CASE WHEN t.import_liquidat IS NOT NULL THEN ?1 END, \
+             t.data_liquidacio, t.observacions FROM talonaris t JOIN loteries lo ON lo.id = t.loteria_id \
+             WHERE t.persona_id IS NOT NULL ORDER BY t.loteria_id, t.numero",
+            [efectiu],
+        )?;
+        conn.execute(
+            "UPDATE loteries SET talonaris = (SELECT MAX(numero) FROM talonaris t WHERE t.loteria_id = loteries.id) \
+             WHERE talonaris IS NULL AND EXISTS (SELECT 1 FROM talonaris t WHERE t.loteria_id = loteries.id)",
+            [],
+        )?;
+    }
+    desa_config(conn, "talonaris_migrats", Some("1"))
 }
 
 #[cfg(test)]

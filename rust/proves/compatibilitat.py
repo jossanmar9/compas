@@ -112,6 +112,28 @@ ok('Excel·lent (Rust)' in h and 'Fatal error' not in h, 'PHP imprimeix el butll
 p.tanca()
 shutil.rmtree(c.dades, ignore_errors=True)
 
+print('Economia: Rust fa una remesa sobre les dades de PHP i els dos calculen el mateix')
+c = Compas('ca', True)
+c.srv.terminate()
+c.srv.wait()
+bd = Path(c.dades) / 'compas.db'
+xml = Path(c.dades) / 'rust.xml'
+r = rust('economia', str(bd), 'admin', 'contrasenya-llarga1', str(xml))
+ok(r['rebuts_remesa'] > 0, f"Rust prepara una remesa amb els rebuts domiciliats de PHP ({r['rebuts_remesa']})")
+p = PHP(c.dades)
+p.entra('admin', 'contrasenya-llarga1')
+xml_php = p.obri(f"r=remesa_xml&id={r['remesa']}")
+sense_hora = lambda x: re.sub(r'<CreDtTm>[^<]*</CreDtTm>', '', x).strip()
+ok(sense_hora(xml_php) == sense_hora(xml.read_text()), 'El fitxer XML de la remesa és idèntic al de PHP')
+h = p.obri(f"r=loteria&id={r['loteria']}")
+ok(all(x in h for x in r['lot']), f"PHP i Rust donen els mateixos diners de la loteria ({', '.join(r['lot'])})")
+h = p.obri(f"r=caixa&any={r['any']}")
+ok(all(x in h for x in r['caixa']), f"PHP i Rust donen el mateix llibre de caixa ({', '.join(r['caixa'])})")
+h = p.obri('r=economia')
+ok(r['per_cobrar'] in h, f"PHP i Rust donen el mateix pendent de cobrar ({r['per_cobrar']})")
+p.tanca()
+shutil.rmtree(c.dades, ignore_errors=True)
+
 print('Entitat nova feta amb Rust → PHP')
 d = Path(tempfile.mkdtemp(prefix='compas-rust-'))
 r = rust('nova', str(d / 'compas.db'))

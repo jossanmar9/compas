@@ -5,12 +5,15 @@
 // El nucli fa tota la feina (base de dades, entrada, permisos, validacions) i l'app (Tauri) només el crida.
 // La base de dades és la mateixa que la de la versió PHP: les dues poden obrir les mateixes dades.
 
+pub mod caixa;
 pub mod configuracio;
 pub mod copies;
 pub mod db;
+pub mod economia;
 pub mod entitats;
 pub mod error;
 pub mod escola;
+pub mod loteria;
 pub mod persones;
 pub mod socis;
 pub mod textos;
@@ -271,6 +274,8 @@ impl Compas {
             }
         }
         db::sembra_tipus_socis(&tx, idioma)?;
+        db::sembra_formes_pagament(&tx, idioma)?;
+        db::sembra_categories_caixa(&tx)?;
         let ara = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
         db::desa_config(&tx, "avis_responsabilitat", Some(&format!("{ara}|{}", c.usuari)))?;
         tx.execute(
@@ -468,4 +473,7 @@ pub struct Pagina<T> {
     pub total: i64,
     pub pagina: i64,
     pub per_pagina: i64,
+    /// Suma de la columna d'imports (si la llista en té)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub suma: Option<f64>,
 }

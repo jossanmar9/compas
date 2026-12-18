@@ -1,8 +1,8 @@
 <script lang="ts">
   // La llista d'una entitat genèrica (alumnes, cursos, grups…): cerca, filtres i pàgines
   import { api, comError, type Esquema, type Fila, type Pagina } from '../lib/api';
-  import { deNom, t, valorLlegible } from '../lib/i18n.svelte';
-  import { enllac, vesA } from '../lib/rutes.svelte';
+  import { deNom, euros, t, valorLlegible } from '../lib/i18n.svelte';
+  import { enllac, ruta, vesA } from '../lib/rutes.svelte';
   import { pot } from '../lib/sessio.svelte';
 
   let { entitat, filtreInicial = '' }: { entitat: string; filtreInicial?: string } = $props();
@@ -20,7 +20,7 @@
     esquema = null;
     dades = null;
     cerca = '';
-    filtre = filtreInicial;
+    filtre = ruta.params.filtre ?? filtreInicial;
     pagina = 1;
     api.esquema(e).then((r) => (esquema = r)).catch((x) => (error = comError(x).missatge));
   });
@@ -46,11 +46,17 @@
 {#if esquema}
   <div class="cap-pagina">
     <h1>{esquema.titol}</h1>
-    {#if esquema.pot_editar}
+    {#if esquema.pot_editar && !esquema.nomes_lectura}
       <div class="accions">
         {#if entitat === 'alumnes'}
           <a class="boto" href={enllac('alta-alumne')}>{t('altaal.titol', deNom(esquema.titol1.toLowerCase()))}</a>
           <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>{t('app.de_persona_existent')}</a>
+        {:else if entitat === 'loteries'}
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto secundari" href={enllac('llista', { e: 'formes_pagament' })}>{t('ent.formes_pagament')}</a>
+        {:else if entitat === 'rebuts'}
+          <a class="boto" href={enllac('genera-rebuts')}>{t('genera.titol')}</a>
+          <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
         {:else}
           <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
         {/if}
@@ -74,7 +80,7 @@
         <thead>
           <tr>
             {#if esquema.persona}<th>{t('camp.nom')}</th>{/if}
-            {#each columnes as c, i}<th class:amaga-mobil={i > (esquema.persona ? 0 : 1)}>{c.etiqueta}</th>{/each}
+            {#each columnes as c, i}<th class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:num={c.euros}>{c.etiqueta}</th>{/each}
             {#each esquema.extres as [, et]}<th class="amaga-mobil">{et}</th>{/each}
           </tr>
         </thead>
@@ -83,7 +89,7 @@
             <tr onclick={() => vesA('fila', { e: entitat, id: Number(f.id) })}>
               {#if esquema.persona}<td><a href={enllac('fila', { e: entitat, id: Number(f.id) })}>{f._persona}</a></td>{/if}
               {#each columnes as c, i}
-                <td class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:secundaria={i === (esquema.persona ? 0 : 1)}>
+                <td class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:secundaria={i === (esquema.persona ? 0 : 1)} class:num={c.euros}>
                   {#if i === 0 && !esquema.persona}
                     <a href={enllac('fila', { e: entitat, id: Number(f.id) })}>{valorLlegible(f, c) || '—'}</a>
                   {:else}{valorLlegible(f, c)}{/if}
@@ -94,6 +100,9 @@
           {/each}
         </tbody>
       </table>
+      {#if dades.suma !== undefined && dades.suma !== null}
+        <p class="suma">{t('rebut.total')}: <strong>{euros(dades.suma)}</strong> <span class="suau">({dades.total})</span></p>
+      {/if}
       {#if darrera > 1}
         <nav class="paginacio" aria-label={t('app.n_de_n', dades.pagina, darrera)}>
           <button class="secundari" disabled={pagina <= 1} onclick={() => pagina--}>{t('app.anterior')}</button>
@@ -106,3 +115,8 @@
     {/if}
   {/if}
 {/if}
+
+<style>
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .suma { margin: 12px 0 0; text-align: right; }
+</style>

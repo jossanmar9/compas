@@ -1,18 +1,24 @@
 // Compàs: Gestió lliure per a associacions — l'app (Tauri): la interfície crida estes ordres i el nucli fa la feina
 // Copyright (C) 2026 José Vicente Sanjuan
 // SPDX-License-Identifier: AGPL-3.0-or-later
+use compas_core::caixa::LlibreCaixa;
 use compas_core::configuracio::{Configuracio, InfoSistema, Modul};
 use compas_core::copies::{ConfigCopies, EstatCopies};
+use compas_core::economia::{
+    ConfigEconomia, DemandaRebuts, DetallRemesa, EstatRemeses, MandatDoc, OpcionsGeneracio, Previsualitzacio, RebutsDoc, ResumEconomia,
+};
 use compas_core::entitats::{Esquema, FiltreLlista, Valors};
 use compas_core::escola::{
     Butlletins, DadesAlta, DadesPas, DemandaButlleti, FullNotes, Horari, Nota, OpcionsButlleti, PreparaAlta, PreparaPas, ResultatAlta,
     ResultatPas,
 };
+use compas_core::loteria::{Participacions, ResumLoteria};
 use compas_core::persones::{FiltrePersones, Persona, PersonaFitxa};
 use compas_core::socis::{FiltreSocis, Soci, SociFitxa, TipusSoci};
 use compas_core::usuaris::{DadesUsuari, EstatCodi, Recuperacio, UsuariFila};
 use compas_core::{textos, Compas, ConfiguracioInicial, Error, Estat, Pagina, Resum, Usuari};
 use serde::Serialize;
+use std::collections::BTreeMap;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -411,6 +417,121 @@ fn passa_curs(app: State<App>, curs: i64, dades: DadesPas) -> R<ResultatPas> {
     bloqueja(&app).passa_curs(curs, &dades)
 }
 
+/* ---------- Economia, loteria i caixa ---------- */
+
+#[tauri::command]
+fn resum_economia(app: State<App>) -> R<ResumEconomia> {
+    bloqueja(&app).resum_economia()
+}
+
+#[tauri::command]
+fn opcions_generacio(app: State<App>, any: Option<i32>, curs: Option<i64>) -> R<OpcionsGeneracio> {
+    bloqueja(&app).opcions_generacio(any, curs)
+}
+
+#[tauri::command]
+fn previsualitza_rebuts(app: State<App>, demanda: DemandaRebuts) -> R<Previsualitzacio> {
+    bloqueja(&app).previsualitza_rebuts(&demanda)
+}
+
+#[tauri::command]
+fn genera_rebuts(app: State<App>, demanda: DemandaRebuts, data: String) -> R<(usize, f64, String)> {
+    bloqueja(&app).genera_rebuts(&demanda, &data)
+}
+
+#[tauri::command]
+fn accio_rebut(app: State<App>, id: i64, accio: String, forma: Option<String>, data: Option<String>) -> R<String> {
+    bloqueja(&app).accio_rebut(id, &accio, forma.as_deref(), data.as_deref())
+}
+
+#[tauri::command]
+fn remeses(app: State<App>) -> R<EstatRemeses> {
+    bloqueja(&app).remeses()
+}
+
+#[tauri::command]
+fn crea_remesa(app: State<App>, rebuts: Vec<i64>, data: String, observacions: Option<String>) -> R<(i64, String)> {
+    bloqueja(&app).crea_remesa(&rebuts, &data, observacions.as_deref())
+}
+
+#[tauri::command]
+fn remesa(app: State<App>, id: i64) -> R<DetallRemesa> {
+    bloqueja(&app).remesa(id)
+}
+
+#[tauri::command]
+fn accio_remesa(app: State<App>, id: i64, accio: String, rebut: Option<i64>) -> R<String> {
+    bloqueja(&app).accio_remesa(id, &accio, rebut)
+}
+
+/// Torna el nom que ha de tindre el fitxer; si es dona un destí, l'escriu
+#[tauri::command]
+fn xml_remesa(app: State<App>, id: i64, desti: Option<String>) -> R<String> {
+    let (nom, xml) = bloqueja(&app).xml_remesa(id)?;
+    if let Some(d) = desti {
+        escriu(&d, xml.as_bytes())?;
+    }
+    Ok(nom)
+}
+
+#[tauri::command]
+fn csv_caixa(app: State<App>, any: Option<i32>, compte: Option<String>, desti: Option<String>) -> R<String> {
+    let (nom, csv) = bloqueja(&app).csv_caixa(any, compte.as_deref())?;
+    if let Some(d) = desti {
+        escriu(&d, csv.as_bytes())?;
+    }
+    Ok(nom)
+}
+
+fn escriu(desti: &str, dades: &[u8]) -> R<()> {
+    std::fs::write(desti, dades).map_err(|e| Error::validacio(None, e.to_string()))
+}
+
+#[tauri::command]
+fn rebuts_doc(app: State<App>, id: Option<i64>, periode: Option<String>) -> R<RebutsDoc> {
+    bloqueja(&app).rebuts_doc(id, periode.as_deref())
+}
+
+#[tauri::command]
+fn mandat_doc(app: State<App>, id: i64) -> R<MandatDoc> {
+    bloqueja(&app).mandat_doc(id)
+}
+
+#[tauri::command]
+fn config_economia(app: State<App>) -> R<ConfigEconomia> {
+    bloqueja(&app).config_economia()
+}
+
+#[tauri::command]
+fn desa_config_economia(app: State<App>, valors: BTreeMap<String, String>) -> R<()> {
+    bloqueja(&app).desa_config_economia(&valors)
+}
+
+#[tauri::command]
+fn resum_loteria(app: State<App>, id: i64) -> R<ResumLoteria> {
+    bloqueja(&app).resum_loteria(id)
+}
+
+#[tauri::command]
+fn entrega_loteria(app: State<App>, id: i64, persona: Option<i64>, quants: i64, des_de: Option<i64>) -> R<String> {
+    bloqueja(&app).entrega_loteria(id, persona, quants, des_de)
+}
+
+#[tauri::command]
+fn participacions(app: State<App>, loteria: Option<i64>, entrega: Option<i64>, talonari: Option<i64>) -> R<Participacions> {
+    bloqueja(&app).participacions(loteria, entrega, talonari)
+}
+
+#[tauri::command]
+fn llibre_caixa(app: State<App>, any: Option<i32>, compte: Option<String>) -> R<LlibreCaixa> {
+    bloqueja(&app).llibre_caixa(any, compte.as_deref())
+}
+
+#[tauri::command]
+fn desa_saldos_caixa(app: State<App>, any: i32, banc: Option<String>, caixa: Option<String>) -> R<()> {
+    bloqueja(&app).desa_saldos_caixa(any, banc.as_deref(), caixa.as_deref())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -491,7 +612,27 @@ pub fn run() {
             prepara_alta,
             alta_alumne,
             prepara_pas_curs,
-            passa_curs
+            passa_curs,
+            resum_economia,
+            opcions_generacio,
+            previsualitza_rebuts,
+            genera_rebuts,
+            accio_rebut,
+            remeses,
+            crea_remesa,
+            remesa,
+            accio_remesa,
+            xml_remesa,
+            csv_caixa,
+            rebuts_doc,
+            mandat_doc,
+            config_economia,
+            desa_config_economia,
+            resum_loteria,
+            entrega_loteria,
+            participacions,
+            llibre_caixa,
+            desa_saldos_caixa
         ])
         // En tancar la finestra, una còpia si hi ha hagut canvis (com la versió d'ordinador)
         .on_window_event(|finestra, event| {

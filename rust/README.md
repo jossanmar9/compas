@@ -16,6 +16,9 @@ Versió nova de Compàs feta en **Rust** amb **Tauri**: un sol programa per a Wi
 - **Còpies de seguretat**: automàtica cada dia i en tancar (si hi ha canvis), manual, desar-ne una on es vulga, carpeta externa amb **xifrat compatible amb PHP** (els mateixos fitxers `.xifrat`), rotació, restaurar de la llista o d'un fitxer i eliminar.
 - **Configuració**: dades de l'entitat, tipus i exercici, idioma, logotip, textos dels documents i mòduls.
 - **Escola**: alumnat (amb NIA de 6 xifres sense repetir), professorat, tutors legals, cursos (un sol curs actual), períodes d'avaluació, assignatures, aules, grups, horaris i matrícules. **Alta d'alumne** en una sola pantalla (dades, família si és menor i grups), **qualificacions** per grup i període, **horari** de la setmana, **butlletins** per a imprimir o guardar en PDF i **passar de curs**.
+- **Economia**: tarifes, domiciliacions (mandats SEPA, amb l'ordre de domiciliació per a imprimir), rebuts amb línies, **generació de rebuts** de quotes de soci i de l'escola (amb descomptes de soci, de germans i propis), cobrar, anul·lar i retornats, **remeses** amb el fitxer XML per al banc (idèntic al de PHP), rebuts per a imprimir i resum econòmic.
+- **Loteria**: sorteigs, entregues de paperets (talonaris sencers o solts, sense números repetits), diners per forma de pagament, el que s'ha de pagar a l'administració i participacions per a imprimir.
+- **Llibre de caixa**: moviments apuntats i, sense apuntar-los, rebuts cobrats, remeses, loteria i subvencions; saldo inicial, categories pròpies i exportació a CSV.
 - Textos en valencià i castellà, amb el vocabulari de cada tipus d'entitat (fallers, esportistes…).
 
 ## Com està fet
@@ -50,8 +53,7 @@ Per a desenvolupar la interfície amb recàrrega automàtica: `npm run dev` a `r
 
 ## Què falta (per ordre)
 
-1. Economia (tarifes, rebuts, remeses SEPA), loteria i llibre de caixa.
-2. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD.
-3. Importacions (CSV, ODS, XLSX) i llistats.
-4. Android.
-5. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.
+1. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD, subvencions i activitats.
+2. Importacions (CSV, ODS, XLSX) i llistats.
+3. Android.
+4. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.

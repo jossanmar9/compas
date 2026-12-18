@@ -57,10 +57,10 @@
         <option value="">—</option>
         {#each opcions as [k, v]}<option value={String(k)}>{v}</option>{/each}
       </select>
-    {:else if tipus === 'select' || tipus === 'dia'}
+    {:else if tipus === 'select' || tipus === 'dia' || tipus === 'opcions'}
       <select {id} value={valor === null || valor === undefined ? '' : String(valor)} onchange={(e) => (valor = e.currentTarget.value || null)} aria-invalid={!!error}>
         {#if !camp.req && tipus !== 'select'}<option value="">—</option>{/if}
-        {#if tipus === 'select' && camp.defecte === null}<option value="">—</option>{/if}
+        {#if (tipus === 'select' || tipus === 'opcions') && camp.defecte === null}<option value="">—</option>{/if}
         {#each camp.opcions as [k, v]}<option value={String(k)}>{v}</option>{/each}
       </select>
     {:else if tipus === 'textarea'}
@@ -70,6 +70,8 @@
         {id}
         type={tipus === 'date' ? 'date' : tipus === 'time' ? 'time' : 'text'}
         inputmode={tipus === 'number' ? 'numeric' : tipus === 'decimal' ? 'decimal' : undefined}
+        class:iban={tipus === 'iban'}
+        autocomplete="off"
         value={valor === null || valor === undefined ? '' : String(valor)}
         oninput={(e) => (valor = e.currentTarget.value)}
         aria-invalid={!!error}
@@ -79,6 +81,7 @@
 {/if}
 
 <style>
+  .iban { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
   .triada { margin: 0; min-height: 44px; display: flex; align-items: center; gap: 12px; }
   .trobades { list-style: none; padding: 0; margin: -8px 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }
 </style>

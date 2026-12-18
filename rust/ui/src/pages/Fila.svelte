@@ -5,6 +5,7 @@
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
   import { avisa, pot } from '../lib/sessio.svelte';
+  import AccionsFila from '../components/AccionsFila.svelte';
 
   let { entitat, id }: { entitat: string; id: number } = $props();
 
@@ -80,7 +81,8 @@
       {#if entitat === 'cursos' && pot('escola.edit')}<a class="boto" href={enllac('passa-curs', { curs: id })}>{t('passa.boto')}</a>{/if}
       {#if entitat === 'cursos'}<a class="boto secundari" href={enllac('butlletins', { curs: id })}>{t('menu.butlletins')}</a>{/if}
       {#if entitat === 'grups' && pot('escola.notes')}<a class="boto secundari" href={enllac('notes', { grup: id })}>{t('menu.notes')}</a>{/if}
-      {#if esquema.pot_editar}
+      <AccionsFila {entitat} {fila} recarrega={carrega} />
+      {#if esquema.pot_editar && !esquema.nomes_lectura}
         <a class="boto" href={enllac('fila-form', { e: entitat, id })}>{t('edita')}</a>
         <button class="perill" onclick={elimina}>{t('elimina')}</button>
       {/if}
@@ -101,7 +103,11 @@
           {@const v = valorLlegible(fila, c)}
           {#if v || c.req}
             <dt>{c.etiqueta}</dt>
-            <dd class:llarg={c.tipus.tipus === 'textarea'}>{v || '—'}</dd>
+            <dd class:llarg={c.tipus.tipus === 'textarea'}>
+              {#if c.tipus.tipus === 'ref' && fila[c.nom] !== null && fila[c.nom] !== undefined}
+                <a href={c.tipus.valor === 'persones' ? enllac('persona', { id: Number(fila[c.nom]) }) : enllac('fila', { e: c.tipus.valor, id: Number(fila[c.nom]) })}>{v}</a>
+              {:else}{v || '—'}{/if}
+            </dd>
           {/if}
         {/each}
       </dl>
@@ -111,22 +117,22 @@
       <section class="superficie fill" aria-labelledby="fill-{f.entitat}">
         <div class="cap-fill">
           <h2 id="fill-{f.entitat}">{f.titol} <span class="compte">{f.files.length}</span></h2>
-          {#if f.esquema.pot_editar}
+          {#if f.esquema.pot_editar && !f.esquema.nomes_lectura && !(entitat === 'remeses')}
             <a class="boto secundari" href={enllac('fila-form', { e: f.entitat, ['f_' + f.camp]: id, torna_e: entitat, torna_id: id })}>{t('afegeix')}</a>
           {/if}
         </div>
         {#if f.files.length}
           <table class="taula">
-            <thead><tr>{#if f.esquema.persona}<th>{t('camp.nom')}</th>{/if}{#each columnesFill(f) as c}<th>{c.etiqueta}</th>{/each}{#each f.esquema.extres as [, et]}<th>{et}</th>{/each}{#if f.esquema.pot_editar}<th><span class="amagat">{t('app.accions')}</span></th>{/if}</tr></thead>
+            <thead><tr>{#if f.esquema.persona}<th>{t('camp.nom')}</th>{/if}{#each columnesFill(f) as c}<th class:num={c.euros}>{c.etiqueta}</th>{/each}{#each f.esquema.extres as [, et]}<th>{et}</th>{/each}{#if f.esquema.pot_editar && entitat !== 'remeses'}<th><span class="amagat">{t('app.accions')}</span></th>{/if}</tr></thead>
             <tbody>
               {#each f.files as r}
                 <tr onclick={() => vesA('fila', { e: f.entitat, id: Number(r.id) })}>
                   {#if f.esquema.persona}<td><a href={enllac('fila', { e: f.entitat, id: Number(r.id) })}>{r._persona}</a></td>{/if}
                   {#each columnesFill(f) as c, i}
-                    <td>{#if i === 0 && !f.esquema.persona}<a href={enllac('fila', { e: f.entitat, id: Number(r.id) })}>{valorLlegible(r, c) || '—'}</a>{:else}{valorLlegible(r, c)}{/if}</td>
+                    <td class:num={c.euros}>{#if i === 0 && !f.esquema.persona}<a href={enllac('fila', { e: f.entitat, id: Number(r.id) })}>{valorLlegible(r, c) || '—'}</a>{:else}{valorLlegible(r, c)}{/if}</td>
                   {/each}
                   {#each f.esquema.extres as [n]}<td>{r[n] ?? ''}</td>{/each}
-                  {#if f.esquema.pot_editar}
+                  {#if f.esquema.pot_editar && entitat !== 'remeses'}
                     <td class="curt"><button class="enllac" onclick={(e) => { e.stopPropagation(); eliminaFill(f.entitat, Number(r.id)); }}>{t('elimina')}</button></td>
                   {/if}
                 </tr>
@@ -156,6 +162,8 @@
   .compte { font-size: .875rem; color: var(--suau); font-weight: 400; margin-left: 6px; }
   .fill .taula { border-radius: var(--radi-petit); }
   .buit-fill { margin: 0; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .accions { flex-wrap: wrap; }
   .amagat { position: absolute; left: -9999px; }
   @media (max-width: 600px) { dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 10px; } }
 </style>

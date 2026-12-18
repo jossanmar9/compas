@@ -25,6 +25,10 @@ pub enum Tipus {
     Select(Vec<&'static str>),
     /// Referència a una altra entitat (pel seu nom)
     Ref(&'static str),
+    /// Compte bancari: es desa net (ES12…) i s'accepta el compte antic de 20 xifres
+    Iban,
+    /// Desplegable amb opcions que tria l'entitat (per exemple, les categories del llibre de caixa)
+    Opcions(&'static str),
 }
 
 #[derive(Debug, Clone)]
@@ -45,6 +49,10 @@ pub struct Camp {
     pub ajuda: Option<&'static str>,
     /// Clau de l'etiqueta, si no és camp.<nom>
     pub etiqueta: Option<&'static str>,
+    /// Imports en euros (la interfície els mostra amb «€»)
+    pub euros: bool,
+    /// Clau del text que es mostra quan la referència és buida (per exemple, «La caixa»)
+    pub buit: Option<&'static str>,
 }
 
 pub fn camp(nom: &'static str, tipus: Tipus) -> Camp {
@@ -56,6 +64,8 @@ pub fn camp(nom: &'static str, tipus: Tipus) -> Camp {
         defecte: None,
         ajuda: None,
         etiqueta: None,
+        euros: false,
+        buit: None,
     }
 }
 
@@ -76,11 +86,26 @@ impl Camp {
         self.ajuda = Some(a);
         self
     }
+    pub fn etiqueta(mut self, e: &'static str) -> Self {
+        self.etiqueta = Some(e);
+        self
+    }
+    pub fn euros(mut self) -> Self {
+        self.euros = true;
+        self
+    }
+    pub fn buit(mut self, b: &'static str) -> Self {
+        self.buit = Some(b);
+        self
+    }
 }
 
 pub type Valors = Map<String, Value>;
 type Valida = fn(&Compas, &Valors, Option<i64>) -> Result<Option<String>>;
 type Despres = fn(&Compas, i64, &Valors) -> Result<()>;
+type PermesElimina = fn(&Compas, i64) -> Result<Option<String>>;
+type DespresElimina = fn(&Compas, &Valors) -> Result<()>;
+type Carrega = fn(&Compas, &mut Valors) -> Result<()>;
 
 pub struct Entitat {
     pub nom: &'static str,
@@ -103,10 +128,20 @@ pub struct Entitat {
     pub persona: bool,
     /// Columnes calculades que només es mostren: (nom, clau del text, SQL)
     pub extres: Vec<(&'static str, &'static str, &'static str)>,
+    /// Columna que se suma a la llista (l'import dels rebuts…)
+    pub suma: Option<&'static str>,
+    /// Només es mira: no es crea ni s'edita des del formulari genèric (les remeses)
+    pub nomes_lectura: bool,
+    /// Abans d'eliminar: un motiu per a no deixar-ho fer
+    pub elimina_permes: Option<PermesElimina>,
+    /// Després d'eliminar (amb la fila que hi havia)
+    pub despres_elimina: Option<DespresElimina>,
+    /// Per a cada fila llegida: valors calculats en Rust (noms traduïts, comptes…)
+    pub carrega: Option<Carrega>,
 }
 
 impl Entitat {
-    fn nova(nom: &'static str, cap: &'static str, ordre: &'static str, etiqueta: &str) -> Self {
+    pub(crate) fn nova(nom: &'static str, cap: &'static str, ordre: &'static str, etiqueta: &str) -> Self {
         Entitat {
             nom,
             cap,
@@ -122,6 +157,11 @@ impl Entitat {
             despres: None,
             persona: false,
             extres: vec![],
+            suma: None,
+            nomes_lectura: false,
+            elimina_permes: None,
+            despres_elimina: None,
+            carrega: None,
         }
     }
 
@@ -142,13 +182,13 @@ impl Entitat {
 
 const ESTATS: [&str; 2] = ["actiu", "baixa"];
 
-fn estat() -> Camp {
+pub(crate) fn estat() -> Camp {
     camp("estat", Tipus::Select(ESTATS.to_vec()))
         .llista()
         .defecte(Defecte::Valor("actiu"))
 }
 
-fn obs() -> Camp {
+pub(crate) fn obs() -> Camp {
     camp("observacions", Tipus::Textarea)
 }
 
@@ -373,6 +413,7 @@ pub fn entitats() -> Vec<Entitat> {
     });
     v.push(mg);
 
+    v.extend(crate::economia::entitats());
     v
 }
 
@@ -405,6 +446,9 @@ pub struct CampEsquema {
     pub defecte: Value,
     /// Per als desplegables: valor → nom
     pub opcions: Vec<(Value, String)>,
+    pub euros: bool,
+    /// Text quan la referència és buida
+    pub buit: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -419,6 +463,8 @@ pub struct Esquema {
     pub pot_editar: bool,
     /// Columnes calculades: (nom, etiqueta)
     pub extres: Vec<(String, String)>,
+    pub suma: Option<String>,
+    pub nomes_lectura: bool,
 }
 
 #[derive(Debug, Clone, Deserialize, Default)]
@@ -475,6 +521,7 @@ impl Compas {
                 let opcions = match &c.tipus {
                     Tipus::Select(o) => o.iter().map(|x| (json!(x), self.t(&format!("opt.{x}")))).collect(),
                     Tipus::Dia => (1..=7).map(|d| (json!(d), self.t(&format!("dia.{d}")))).collect(),
+                    Tipus::Opcions(o) => self.opcions_dinamiques(o)?.into_iter().map(|(k, v)| (json!(k), v)).collect(),
                     _ => vec![],
                 };
                 let defecte = match &c.defecte {
@@ -495,6 +542,8 @@ impl Compas {
                     ajuda: c.ajuda.map(|a| self.t(a)),
                     defecte,
                     opcions,
+                    euros: c.euros,
+                    buit: c.buit.map(|b| self.t(b)),
                 })
             })
             .collect::<Result<Vec<_>>>()?;
@@ -516,6 +565,8 @@ impl Compas {
             persona: e.persona,
             pot_editar: self.pot(&format!("{}.edit", e.cap)),
             extres: e.extres.iter().map(|(n, k, _)| (n.to_string(), self.t(k))).collect(),
+            suma: e.suma.map(str::to_string),
+            nomes_lectura: e.nomes_lectura,
         })
     }
 
@@ -566,11 +617,20 @@ impl Compas {
         let extra = columnes_extra(&e);
         let sql = format!("SELECT t.*{extra} FROM {} WHERE {on} ORDER BY {}{limit}", e.from, e.ordre);
         let files = self.files(&e, &sql, &vals)?;
+        let suma = match e.suma {
+            Some(col) => Some(self.conn.query_row(
+                &format!("SELECT ROUND(COALESCE(SUM(t.{col}), 0), 2) FROM {} WHERE {on}", e.from),
+                params_from_iter(vals.iter()),
+                |r| r.get(0),
+            )?),
+            None => None,
+        };
         Ok(Pagina {
             files,
             total,
             pagina,
             per_pagina: if f.totes { total.max(1) } else { PER_PAGINA },
+            suma,
         })
     }
 
@@ -604,7 +664,28 @@ impl Compas {
                         cache.insert(r, self.opcions_ref(r)?.into_iter().collect());
                     }
                     for f in files.iter_mut() {
-                        let n = f.get(c.nom).and_then(Value::as_i64).and_then(|id| cache[r].get(&id).cloned());
+                        // Algunes columnes de referència són TEXT (tarifes.tipus_soci): «3» és el 3
+                        let id = match f.get(c.nom) {
+                            Some(Value::String(s)) => s.parse::<i64>().ok(),
+                            Some(v) => v.as_i64(),
+                            None => None,
+                        };
+                        if let (Some(Value::String(_)), Some(n)) = (f.get(c.nom), id) {
+                            f.insert(c.nom.into(), json!(n));
+                        }
+                        let n = id
+                            .and_then(|id| cache[r].get(&id).cloned())
+                            .or_else(|| c.buit.filter(|_| id.is_none()).map(|b| self.t(b)));
+                        f.insert(format!("{}_nom", c.nom), n.map(Value::String).unwrap_or(Value::Null));
+                    }
+                }
+                Tipus::Opcions(o) => {
+                    let noms: HashMap<String, String> = self.opcions_dinamiques(o)?.into_iter().collect();
+                    for f in files.iter_mut() {
+                        let n = f
+                            .get(c.nom)
+                            .and_then(Value::as_str)
+                            .map(|k| noms.get(k).cloned().unwrap_or_else(|| self.t(&format!("opt.{k}"))));
                         f.insert(format!("{}_nom", c.nom), n.map(Value::String).unwrap_or(Value::Null));
                     }
                 }
@@ -621,23 +702,47 @@ impl Compas {
                 _ => {}
             }
         }
+        if let Some(carrega) = e.carrega {
+            for f in files.iter_mut() {
+                carrega(self, f)?;
+            }
+        }
         Ok(files)
+    }
+
+    /// Opcions que tria l'entitat: (codi, nom)
+    pub fn opcions_dinamiques(&self, nom: &str) -> Result<Vec<(String, String)>> {
+        match nom {
+            "categories_caixa" => self.categories_caixa(),
+            _ => Ok(vec![]),
+        }
     }
 
     /// Crea (sense id) o modifica una fila. Torna l'id.
     pub fn desa_fila(&mut self, nom: &str, id: Option<i64>, entrada: &Valors) -> Result<i64> {
         let e = self.entitat_permesa(nom, true)?;
+        if e.nomes_lectura {
+            return Err(Error::NoPermes(self.t("err.permis")));
+        }
         let mut d = Valors::new();
         for c in &e.camps {
-            let v = normalitza(&c.tipus, entrada.get(c.nom).unwrap_or(&Value::Null));
+            let mut v = normalitza(&c.tipus, entrada.get(c.nom).unwrap_or(&Value::Null));
+            if let (Tipus::Opcions(o), Some(k)) = (&c.tipus, v.as_str()) {
+                if !self.opcions_dinamiques(o)?.iter().any(|(x, _)| x == k) {
+                    v = Value::Null;
+                }
+            }
             // Text o data que no s'entén: millor dir-ho que guardar-ho buit
             let cru = entrada.get(c.nom).and_then(Value::as_str).map(str::trim).unwrap_or("");
-            if v.is_null() && !cru.is_empty() && matches!(c.tipus, Tipus::Date | Tipus::Time | Tipus::Number | Tipus::Decimal) {
+            if v.is_null() && !cru.is_empty() && matches!(c.tipus, Tipus::Date | Tipus::Time | Tipus::Number | Tipus::Decimal | Tipus::Iban)
+            {
                 return Err(Error::validacio(Some(c.nom), self.tf("err.format", &[&self.etiqueta(c)])));
             }
-            let v = if v.is_null() && id.is_none() {
+            let v = if v.is_null() && (id.is_none() || matches!(c.tipus, Tipus::Number)) {
                 match &c.defecte {
-                    Some(Defecte::Valor(x)) if matches!(c.tipus, Tipus::Select(_) | Tipus::Bool) => normalitza(&c.tipus, &json!(x)),
+                    Some(Defecte::Valor(x)) if matches!(c.tipus, Tipus::Select(_) | Tipus::Bool | Tipus::Number | Tipus::Decimal) => {
+                        normalitza(&c.tipus, &json!(x))
+                    }
                     _ => v,
                 }
             } else {
@@ -719,9 +824,26 @@ impl Compas {
 
     pub fn elimina_fila(&mut self, nom: &str, id: i64) -> Result<()> {
         let e = self.entitat_permesa(nom, true)?;
+        if e.nomes_lectura {
+            return Err(Error::NoPermes(self.t("err.permis")));
+        }
+        if let Some(permes) = e.elimina_permes {
+            if let Some(m) = permes(self, id)? {
+                return Err(Error::validacio(None, m));
+            }
+        }
+        let abans = match e.despres_elimina {
+            Some(_) => Some(self.fila(nom, id)?),
+            None => None,
+        };
         match self.conn.execute(&format!("DELETE FROM {} WHERE id = ?", e.taula), [id]) {
             Ok(0) => Err(Error::NoTrobat(self.t("err.no_trobat"))),
-            Ok(_) => self.audita("elimina", Some(e.nom), Some(id), None),
+            Ok(_) => {
+                if let (Some(f), Some(abans)) = (e.despres_elimina, &abans) {
+                    f(self, abans)?;
+                }
+                self.audita("elimina", Some(e.nom), Some(id), None)
+            }
             Err(err) if err.to_string().contains("FOREIGN KEY") => Err(Error::validacio(None, self.t("err.no_eliminable"))),
             Err(err) => Err(err.into()),
         }
@@ -787,6 +909,20 @@ pub fn normalitza(tipus: &Tipus, v: &Value) -> Value {
                 json!(s)
             } else {
                 Value::Null
+            }
+        }
+        Tipus::Iban => {
+            if s.is_empty() {
+                Value::Null
+            } else {
+                json!(crate::economia::iban_entrada(&s))
+            }
+        }
+        Tipus::Opcions(_) => {
+            if s.is_empty() {
+                Value::Null
+            } else {
+                json!(s)
             }
         }
         Tipus::Text | Tipus::Textarea => {

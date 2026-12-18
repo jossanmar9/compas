@@ -39,13 +39,30 @@ export function deNom(nom: string): string {
 }
 
 /** Com es mostra un valor d'una fila (dates llegibles, sí/no, el nom de les referències) */
-export function valorLlegible(fila: Record<string, unknown>, camp: { nom: string; tipus: { tipus: string } }): string {
+/** «1.234,50 €» */
+export function euros(x: number | null | undefined): string {
+  if (x === null || x === undefined || Number.isNaN(x)) return '';
+  const neg = x < 0;
+  const [e, c] = Math.abs(x).toFixed(2).split('.');
+  return (neg ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + c + ' €';
+}
+
+export function valorLlegible(fila: Record<string, unknown>, camp: { nom: string; tipus: { tipus: string }; euros?: boolean }): string {
   const nom = fila[camp.nom + '_nom'];
   if (nom !== undefined && nom !== null) return String(nom);
   const v = fila[camp.nom];
   if (v === null || v === undefined || v === '') return '';
   if (camp.tipus.tipus === 'bool') return v === 1 || v === true ? t('app.si') : '';
   if (camp.tipus.tipus === 'date') return dataLlegible(String(v));
+  if (camp.euros) return euros(Number(v));
   if (camp.tipus.tipus === 'decimal') return String(v).replace('.', ',');
   return String(v);
+}
+
+/** «7 de març de 2026», «3 d'abril de 2026» */
+export function dataLlarga(ymd: string | null | undefined): string {
+  const d = ymd && /^\d{4}-\d{2}-\d{2}/.test(ymd) ? ymd : new Date().toISOString().slice(0, 10);
+  const [a, m, dia] = d.slice(0, 10).split('-').map(Number);
+  const nom = t('mes.' + m);
+  return `${dia} ${deNom(nom)} de ${a}`;
 }

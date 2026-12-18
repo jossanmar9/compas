@@ -168,6 +168,7 @@ impl Compas {
             total,
             pagina,
             per_pagina: PER_PAGINA,
+            suma: None,
         })
     }
 

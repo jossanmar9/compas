@@ -90,6 +90,7 @@ export interface Pagina<T> {
   total: number;
   pagina: number;
   per_pagina: number;
+  suma?: number | null;
 }
 
 export interface Resum {
@@ -196,7 +197,9 @@ export type Fila = Record<string, Valor>;
 export type TipusCamp =
   | { tipus: 'text' | 'textarea' | 'number' | 'decimal' | 'date' | 'time' | 'bool' | 'dia' }
   | { tipus: 'select'; valor: string[] }
-  | { tipus: 'ref'; valor: string };
+  | { tipus: 'ref'; valor: string }
+  | { tipus: 'iban' }
+  | { tipus: 'opcions'; valor: string };
 
 export interface CampEsquema {
   nom: string;
@@ -207,6 +210,8 @@ export interface CampEsquema {
   ajuda: string | null;
   defecte: Valor;
   opcions: [Valor, string][];
+  euros: boolean;
+  buit: string | null;
 }
 
 export interface Esquema {
@@ -221,6 +226,8 @@ export interface Esquema {
   pot_editar: boolean;
   /** Columnes calculades: [nom, etiqueta] */
   extres: [string, string][];
+  suma: string | null;
+  nomes_lectura: boolean;
 }
 
 export interface FiltreLlista {
@@ -258,6 +265,38 @@ export interface DadesAlta {
 }
 export interface PreparaPas { curs: string; nom: string; data_inici: string | null; data_fi: string | null; periodes: number; grups: number; horaris: number; matricules: number }
 export interface DadesPas { nom: string; data_inici: string | null; data_fi: string | null; periodes: boolean; grups: boolean; professors: boolean; horaris: boolean; matricules: boolean; actual: boolean; tanca: boolean }
+
+/* ---------- Economia ---------- */
+
+export interface Linia { concepte: string; import: number; alumne_id: number | null }
+export interface RebutPrevist { persona_id: number; nom: string; concepte: string; tipus: string; periode: string; clau: string; linies: Linia[]; total: number; mandat_id: number | null; forma: string; existeix: string | null }
+export interface DemandaRebuts { tipus: string; any: number | null; curs: number | null; periode: string }
+export interface Previsualitzacio { titol: string; rebuts: RebutPrevist[]; sense_tarifa: string[]; sense_pagador: string[]; nous: number; total_nous: number; sense_mandat: number }
+export interface OpcionsGeneracio { any: number; anys: [number, string][]; periodes_quotes: [string, string][]; escola: boolean; cursos: Opcio[]; curs: number | null; periodes_escola: [string, string][] }
+export interface RebutRemesa { id: number; numero: string; persona_id: number; pagador: string; concepte: string; import: number; estat: string; remesa_id: number | null; mandat_id: number | null; iban: string; referencia_mandat: string; primer: boolean }
+export interface RemesaFila { id: number; referencia: string; data_cobrament: string; estat: string; rebuts: number; total: number }
+export interface EstatRemeses { creditor: boolean; fetes: RemesaFila[]; pendents: RebutRemesa[]; sense_mandat: RebutRemesa[] }
+export interface DetallRemesa { remesa: RemesaFila; observacions: string | null; rebuts: RebutRemesa[] }
+export interface Capcalera { entitat: string; dades: string[] }
+export interface RebutDoc { id: number; numero: string; data_emissio: string; pagador: string; document: string | null; concepte: string; linies: Linia[]; import: number; estat: string; forma_pagament: string; data_pagament: string | null }
+export interface RebutsDoc { capcalera: Capcalera; peu: string | null; rebuts: RebutDoc[] }
+export interface MandatDoc { capcalera: Capcalera; referencia: string; creditor_nom: string; creditor_id: string | null; creditor_adreca: string; titular: string; document: string | null; adreca: string | null; iban: string; bic: string | null; data_signatura: string; poblacio: string }
+export interface ConfigEconomia { valors: Record<string, string>; id_creditor: string | null; creditor: boolean; societat_nom: string; societat_cif: string }
+export interface ResumEconomia {
+  per_cobrar: [number, number]; cobrat: number; any: number; per_remesa: number; retornats: number; creditor: boolean; te_tarifes: boolean;
+  periodes: { periode: string; rebuts: number; emes: number; cobrat: number; pendent: number }[];
+  deutes: { persona_id: number; nom: string; rebuts: number; import: number; retornats: number }[];
+}
+export interface FilaEntrega { id: number; persona: string | null; des_de: number | null; fins_a: number | null; talonaris: string | null; participacions: number; tornades: number | null; oberta: boolean; venuts: number; deute: number; pagat: number | null; forma: string | null; falta: number }
+export interface ResumLoteria {
+  id: number; nom: string; descripcio: string; talonaris: number | null; mida: number; fets: number | null; repartits: number; persones: number; tornats: number; venuts: number;
+  oberts: number; fora: number; a_caixa: number | null; sense_repartir: number | null; hauriem: number; cobrat: number; per_forma: [string, number][]; caixa: number; banc: number;
+  falta_cobrar: number; si_venen: number; a_pagar: number; amb_decims: boolean; decims: number; preu: number; juga: number; preu_decim: number; pagat: number; data_pagament: string | null;
+  falta_pagar: number; tindre: number; benefici: number; juguen_fets: number | null; seguent: number | null; entregues: FilaEntrega[];
+}
+export interface Participacions { entitat: string; sorteig: string; numeros: string; juga: number; donatiu: number; preu: number; peu: string; paperets: { numero: string; talonari: number }[] }
+export interface MovimentCaixa { data: string; concepte: string; categoria: string; compte: string; import: number; saldo: number; justificant: string | null; enllac: [string, number] }
+export interface LlibreCaixa { any: number; anys: number[]; compte: string; saldo_banc: number | null; saldo_caixa: number | null; saldo_inicial: number; moviments: MovimentCaixa[]; ingressos: number; despeses: number; saldo_final: number; per_categoria: [string, number, number][] }
 
 export const api = {
   estat: () => invoke<Estat>('estat'),
@@ -329,6 +368,27 @@ export const api = {
   altaAlumne: (dades: DadesAlta) => invoke<{ alumne_id: number; missatge: string }>('alta_alumne', { dades }),
   preparaPasCurs: (curs: number) => invoke<PreparaPas>('prepara_pas_curs', { curs }),
   passaCurs: (curs: number, dades: DadesPas) => invoke<{ curs_id: number; missatge: string }>('passa_curs', { curs, dades }),
+  // Economia, loteria i caixa
+  resumEconomia: () => invoke<ResumEconomia>('resum_economia'),
+  opcionsGeneracio: (any: number | null, curs: number | null) => invoke<OpcionsGeneracio>('opcions_generacio', { any, curs }),
+  previsualitzaRebuts: (demanda: DemandaRebuts) => invoke<Previsualitzacio>('previsualitza_rebuts', { demanda }),
+  generaRebuts: (demanda: DemandaRebuts, data: string) => invoke<[number, number, string]>('genera_rebuts', { demanda, data }),
+  accioRebut: (id: number, accio: string, forma: string | null = null, data: string | null = null) => invoke<string>('accio_rebut', { id, accio, forma, data }),
+  remeses: () => invoke<EstatRemeses>('remeses'),
+  creaRemesa: (rebuts: number[], data: string, observacions: string | null) => invoke<[number, string]>('crea_remesa', { rebuts, data, observacions }),
+  remesa: (id: number) => invoke<DetallRemesa>('remesa', { id }),
+  accioRemesa: (id: number, accio: string, rebut: number | null = null) => invoke<string>('accio_remesa', { id, accio, rebut }),
+  xmlRemesa: (id: number, desti: string | null) => invoke<string>('xml_remesa', { id, desti }),
+  csvCaixa: (any: number | null, compte: string | null, desti: string | null) => invoke<string>('csv_caixa', { any, compte, desti }),
+  rebutsDoc: (id: number | null, periode: string | null) => invoke<RebutsDoc>('rebuts_doc', { id, periode }),
+  mandatDoc: (id: number) => invoke<MandatDoc>('mandat_doc', { id }),
+  configEconomia: () => invoke<ConfigEconomia>('config_economia'),
+  desaConfigEconomia: (valors: Record<string, string>) => invoke<void>('desa_config_economia', { valors }),
+  resumLoteria: (id: number) => invoke<ResumLoteria>('resum_loteria', { id }),
+  entregaLoteria: (id: number, persona: number | null, quants: number, desDe: number | null) => invoke<string>('entrega_loteria', { id, persona, quants, desDe }),
+  participacions: (loteria: number | null, entrega: number | null, talonari: number | null) => invoke<Participacions>('participacions', { loteria, entrega, talonari }),
+  llibreCaixa: (any: number | null, compte: string | null) => invoke<LlibreCaixa>('llibre_caixa', { any, compte }),
+  desaSaldosCaixa: (any: number, banc: string | null, caixa: string | null) => invoke<void>('desa_saldos_caixa', { any, banc, caixa }),
 };
 
 /** Normalitza qualsevol error (també els que no venen del nucli) */

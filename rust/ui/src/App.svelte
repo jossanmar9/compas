@@ -26,6 +26,14 @@
   import Butlletins from './pages/escola/Butlletins.svelte';
   import AltaAlumne from './pages/escola/AltaAlumne.svelte';
   import PassaCurs from './pages/escola/PassaCurs.svelte';
+  import ResumEconomia from './pages/economia/Resum.svelte';
+  import GeneraRebuts from './pages/economia/GeneraRebuts.svelte';
+  import Remeses from './pages/economia/Remeses.svelte';
+  import Remesa from './pages/economia/Remesa.svelte';
+  import ConfigEconomia from './pages/economia/ConfigEconomia.svelte';
+  import Loteria from './pages/economia/Loteria.svelte';
+  import Caixa from './pages/economia/Caixa.svelte';
+  import Imprimeix from './pages/Imprimeix.svelte';
 
   let error = $state('');
   let menuObert = $state(false);
@@ -69,17 +77,34 @@
     { ruta: 'llista:assignatures', clau: 'ent.assignatures', cap: 'escola.view' },
     { ruta: 'llista:aules', clau: 'ent.aules', cap: 'escola.view' },
   ];
+  const menuEconomia = [
+    { ruta: 'economia', clau: 'menu.resum_economic', cap: 'economia.view', modul: 'economia' },
+    { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia' },
+    { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia' },
+    { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia' },
+    { ruta: 'llista:tarifes', clau: 'ent.tarifes', cap: 'economia.view', modul: 'economia' },
+    { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria' },
+    { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
+    { ruta: 'llista:moviments', clau: 'ent.moviments', cap: 'economia.view', modul: 'caixa' },
+  ];
   // Les entitats sense entrada pròpia al menú pengen d'una altra
-  const pare: Record<string, string> = { matricules: 'alumnes', tutories: 'alumnes', periodes: 'cursos', horaris: 'grups', matricula_grups: 'grups' };
+  const pare: Record<string, string> = {
+    matricules: 'alumnes', tutories: 'alumnes', periodes: 'cursos', horaris: 'grups', matricula_grups: 'grups',
+    rebut_linies: 'rebuts', remeses: 'remeses', loteria_entregues: 'loteries', formes_pagament: 'loteries', categories_caixa: 'moviments',
+  };
+  const seccioDe: Record<string, string> = {
+    'alta-alumne': 'llista:alumnes', 'passa-curs': 'llista:cursos', 'genera-rebuts': 'llista:rebuts', remesa: 'remeses',
+    'config-economia': 'economia', loteria: 'llista:loteries',
+  };
   const href = (r: string) => (r.startsWith('llista:') ? enllac('llista', { e: r.slice(7) }) : enllac(r));
   // Pàgina activa al menú (les fitxes pengen de la seua llista)
   const seccio = $derived(
     ['llista', 'fila', 'fila-form'].includes(ruta.nom)
-      ? 'llista:' + (pare[ruta.params.e] ?? ruta.params.e)
-      : ruta.nom === 'alta-alumne' ? 'llista:alumnes'
-      : ruta.nom === 'passa-curs' ? 'llista:cursos'
+      ? (pare[ruta.params.e] === 'remeses' ? 'remeses' : 'llista:' + (pare[ruta.params.e] ?? ruta.params.e))
+      : seccioDe[ruta.nom] ? seccioDe[ruta.nom]
       : ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
   );
+  const economia = $derived(menuEconomia.filter((m) => modul(m.modul) && app.estat?.usuari?.capacitats.includes(m.cap)));
   const escola = $derived(modul('escola') ? menuEscola.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)) : []);
   const admin = $derived(menuAdmin.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)));
   $effect(() => {
@@ -131,6 +156,14 @@
           {/each}
         </ul>
       {/if}
+      {#if economia.length}
+        <p class="grup" id="grup-economia">{t('menu.economia')}</p>
+        <ul aria-labelledby="grup-economia">
+          {#each economia as m}
+            <li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
+          {/each}
+        </ul>
+      {/if}
       {#if admin.length}
         <p class="grup" id="grup-admin">{t('app.administracio')}</p>
         <ul aria-labelledby="grup-admin">
@@ -167,6 +200,14 @@
       {:else if ruta.nom === 'butlletins'}<Butlletins />
       {:else if ruta.nom === 'alta-alumne'}<AltaAlumne />
       {:else if ruta.nom === 'passa-curs'}<PassaCurs curs={Number(ruta.params.curs)} />
+      {:else if ruta.nom === 'economia'}<ResumEconomia />
+      {:else if ruta.nom === 'genera-rebuts'}<GeneraRebuts />
+      {:else if ruta.nom === 'remeses'}<Remeses />
+      {:else if ruta.nom === 'remesa'}<Remesa id={Number(ruta.params.id)} />
+      {:else if ruta.nom === 'config-economia'}<ConfigEconomia />
+      {:else if ruta.nom === 'loteria'}<Loteria id={Number(ruta.params.id)} />
+      {:else if ruta.nom === 'caixa'}<Caixa />
+      {:else if ruta.nom === 'imprimeix'}<Imprimeix />
       {:else}<Inici />{/if}
     </main>
   </div>

@@ -66,7 +66,7 @@
   "app.canvia_contrasenya": "Canvia la contrasenya",
   "app.contrasenya_canviada": "Contrasenya canviada.",
   "app.contrasenya_nova": "Contrasenya nova",
-  "app.versio_prova": "Versió nova en construcció: de moment, persones, socis, escola, usuaris, còpies de seguretat i configuració. La resta continua a la versió d'ordinador.",
+  "app.versio_prova": "Versió nova en construcció: de moment, persones, socis, escola, economia, loteria, llibre de caixa, usuaris, còpies de seguretat i configuració. La resta continua a la versió d'ordinador.",
   "app.dades_a": "Les dades són a %s",
   "app.menu": "Menú",
   "app.obligatori": "obligatori",
@@ -128,5 +128,7 @@
   "app.encara_cap": "Encara no hi ha cap registre (%s).",
   "app.curs_actual": "Curs actual",
   "app.canvis_sense_desar": "Hi ha canvis sense desar",
-  "app.fes_alumne": "Dona d'alta com a alumne"
+  "app.fes_alumne": "Dona d'alta com a alumne",
+  "app.avis": "Avís",
+  "app.imprimeix": "Imprimeix"
 }
