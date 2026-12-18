@@ -12,7 +12,11 @@ use compas_core::escola::{
     Butlletins, DadesAlta, DadesPas, DemandaButlleti, FullNotes, Horari, Nota, OpcionsButlleti, PreparaAlta, PreparaPas, ResultatAlta,
     ResultatPas,
 };
+use compas_core::documents::{DemandaDocument, Document};
+use compas_core::importacio::{Importacio, ResultatImportacio, Revisio, TipusImportacio};
+use compas_core::informes::{EntradaInforme, PaginaInforme, Params, ResumEtiquetes};
 use compas_core::loteria::{Participacions, ResumLoteria};
+use compas_core::pagines::{Destinataris, FiltreRepertori, Inici, Junta, Repertori, ResumActivitat, ResumSubvencio};
 use compas_core::persones::{FiltrePersones, Persona, PersonaFitxa};
 use compas_core::socis::{FiltreSocis, Soci, SociFitxa, TipusSoci};
 use compas_core::usuaris::{DadesUsuari, EstatCodi, Recuperacio, UsuariFila};
@@ -483,6 +487,144 @@ fn csv_caixa(app: State<App>, any: Option<i32>, compte: Option<String>, desti: O
     Ok(nom)
 }
 
+/* ---------- Documents, informes i pantalles de l'associació ---------- */
+
+#[tauri::command]
+fn document(app: State<App>, demanda: DemandaDocument) -> R<Document> {
+    bloqueja(&app).document(&demanda)
+}
+
+#[tauri::command]
+fn informes(app: State<App>) -> Vec<EntradaInforme> {
+    bloqueja(&app).informes()
+}
+
+#[tauri::command]
+fn informe(app: State<App>, clau: String, params: Params) -> R<PaginaInforme> {
+    bloqueja(&app).informe(&clau, &params)
+}
+
+#[tauri::command]
+fn doc_informe(app: State<App>, clau: String, params: Params) -> R<Document> {
+    bloqueja(&app).doc_informe(&clau, &params)
+}
+
+#[tauri::command]
+fn csv_informe(app: State<App>, clau: String, params: Params, desti: Option<String>) -> R<String> {
+    let (nom, csv) = bloqueja(&app).csv_informe(&clau, &params)?;
+    if let Some(d) = desti {
+        escriu(&d, csv.as_bytes())?;
+    }
+    Ok(nom)
+}
+
+#[tauri::command]
+fn resum_etiquetes(app: State<App>) -> R<Vec<ResumEtiquetes>> {
+    bloqueja(&app).resum_etiquetes()
+}
+
+#[tauri::command]
+fn doc_etiquetes(app: State<App>, qui: String, format: String, salta: usize, nomes_adreca: bool, vores: bool) -> R<Document> {
+    bloqueja(&app).doc_etiquetes(&qui, &format, salta, nomes_adreca, vores)
+}
+
+#[tauri::command]
+fn assistencia(app: State<App>, agrupacio: Option<i64>, desti: Option<String>) -> R<String> {
+    let (nom, x) = bloqueja(&app).assistencia(agrupacio, None)?;
+    if let Some(d) = desti {
+        escriu(&d, &x)?;
+    }
+    Ok(nom)
+}
+
+#[tauri::command]
+fn csv_subvencio(app: State<App>, id: i64, desti: Option<String>) -> R<String> {
+    let (nom, csv) = bloqueja(&app).csv_subvencio(id)?;
+    if let Some(d) = desti {
+        escriu(&d, csv.as_bytes())?;
+    }
+    Ok(nom)
+}
+
+#[tauri::command]
+fn duplica_subvencio(app: State<App>, id: i64) -> R<i64> {
+    bloqueja(&app).duplica_subvencio(id)
+}
+
+#[tauri::command]
+fn resum_subvencio(app: State<App>, id: i64) -> R<ResumSubvencio> {
+    bloqueja(&app).resum_subvencio(id)
+}
+
+#[tauri::command]
+fn marca_requisits(app: State<App>, id: i64, fets: Vec<i64>) -> R<()> {
+    bloqueja(&app).marca_requisits(id, &fets)
+}
+
+#[tauri::command]
+fn resum_activitat(app: State<App>, id: i64) -> R<ResumActivitat> {
+    bloqueja(&app).resum_activitat(id)
+}
+
+#[tauri::command]
+fn junta(app: State<App>) -> R<Junta> {
+    bloqueja(&app).junta()
+}
+
+#[tauri::command]
+fn desa_mandat_junta(app: State<App>, anys: Option<i64>) -> R<()> {
+    bloqueja(&app).desa_mandat_junta(anys)
+}
+
+#[tauri::command]
+fn tanca_junta(app: State<App>, data: String) -> R<String> {
+    bloqueja(&app).tanca_junta(&data)
+}
+
+#[tauri::command]
+fn destinataris(app: State<App>, grup: Option<String>) -> R<Destinataris> {
+    bloqueja(&app).destinataris(grup.as_deref())
+}
+
+#[tauri::command]
+fn registra_comunicat(app: State<App>, grup: String, data: String, assumpte: String, cos: Option<String>) -> R<i64> {
+    bloqueja(&app).registra_comunicat(&grup, &data, &assumpte, cos.as_deref())
+}
+
+#[tauri::command]
+fn repertori(app: State<App>, filtre: FiltreRepertori) -> R<Repertori> {
+    bloqueja(&app).repertori(&filtre)
+}
+
+#[tauri::command]
+fn doc_repertori(app: State<App>, filtre: FiltreRepertori) -> R<Document> {
+    bloqueja(&app).doc_repertori(&filtre)
+}
+
+#[tauri::command]
+fn csv_repertori(app: State<App>, filtre: FiltreRepertori, desti: Option<String>) -> R<String> {
+    let (nom, csv) = bloqueja(&app).csv_repertori(&filtre)?;
+    if let Some(d) = desti {
+        escriu(&d, csv.as_bytes())?;
+    }
+    Ok(nom)
+}
+
+#[tauri::command]
+fn obres_agrupacio(app: State<App>, id: i64) -> R<i64> {
+    bloqueja(&app).obres_agrupacio(id)
+}
+
+#[tauri::command]
+fn cessions_actives(app: State<App>, persona: i64) -> R<Vec<(i64, String)>> {
+    bloqueja(&app).cessions_actives(persona)
+}
+
+#[tauri::command]
+fn inici(app: State<App>) -> R<Inici> {
+    bloqueja(&app).inici()
+}
+
 fn escriu(desti: &str, dades: &[u8]) -> R<()> {
     std::fs::write(desti, dades).map_err(|e| Error::validacio(None, e.to_string()))
 }
@@ -560,6 +702,53 @@ fn obri_document(app: State<App>, id: i64) -> R<()> {
     open::that_detached(&cami).map_err(|e| Error::validacio(None, e.to_string()))
 }
 
+/* ---------- Importació ---------- */
+
+#[tauri::command]
+fn tipus_importacio(app: State<App>) -> Vec<TipusImportacio> {
+    bloqueja(&app).tipus_importacio()
+}
+
+#[tauri::command]
+fn camps_importacio(app: State<App>, tipus: String) -> Vec<(String, String)> {
+    bloqueja(&app).camps_importacio(&tipus)
+}
+
+#[tauri::command]
+fn llegeix_importacio(app: State<App>, cami: String, tipus: String, capcalera: bool) -> R<Importacio> {
+    bloqueja(&app).llegeix_importacio(std::path::Path::new(&cami), &tipus, capcalera)
+}
+
+#[tauri::command]
+fn revisa_importacio(app: State<App>, imp: Importacio) -> R<Revisio> {
+    bloqueja(&app).revisa_importacio(&imp)
+}
+
+#[tauri::command]
+fn executa_importacio(app: State<App>, imp: Importacio, mateixa: Vec<usize>) -> R<ResultatImportacio> {
+    bloqueja(&app).executa_importacio(&imp, &mateixa)
+}
+
+#[tauri::command]
+fn plantilla_importacio(app: State<App>, tipus: String, desti: Option<String>) -> R<String> {
+    let (nom, csv) = bloqueja(&app).plantilla_importacio(&tipus)?;
+    if let Some(d) = desti {
+        escriu(&d, csv.as_bytes())?;
+    }
+    Ok(nom)
+}
+
+/// Obri el programa de correu amb les adreces en còpia oculta (Compàs no envia res)
+#[tauri::command]
+fn obri_correu(adreces: Vec<String>) -> R<()> {
+    let bcc: Vec<String> = adreces
+        .iter()
+        .filter(|a| a.contains('@') && !a.contains([',', '?', '&', '\n', '\r']))
+        .map(|a| a.trim().replace(' ', "%20"))
+        .collect();
+    open::that_detached(format!("mailto:?bcc={}", bcc.join(","))).map_err(|e| Error::validacio(None, e.to_string()))
+}
+
 #[tauri::command]
 fn extensions_documents() -> Vec<&'static str> {
     compas_core::Compas::extensions_documents()
@@ -588,6 +777,37 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            document,
+            informes,
+            informe,
+            doc_informe,
+            csv_informe,
+            resum_etiquetes,
+            doc_etiquetes,
+            assistencia,
+            csv_subvencio,
+            duplica_subvencio,
+            resum_subvencio,
+            marca_requisits,
+            resum_activitat,
+            junta,
+            desa_mandat_junta,
+            tanca_junta,
+            destinataris,
+            registra_comunicat,
+            repertori,
+            doc_repertori,
+            csv_repertori,
+            obres_agrupacio,
+            cessions_actives,
+            inici,
+            obri_correu,
+            tipus_importacio,
+            camps_importacio,
+            llegeix_importacio,
+            revisa_importacio,
+            executa_importacio,
+            plantilla_importacio,
             estat,
             textos,
             tria_idioma,

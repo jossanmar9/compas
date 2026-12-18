@@ -66,7 +66,7 @@
   "app.canvia_contrasenya": "Canvia la contrasenya",
   "app.contrasenya_canviada": "Contrasenya canviada.",
   "app.contrasenya_nova": "Contrasenya nova",
-  "app.versio_prova": "Versió nova en construcció: de moment, gairebé tot. Encara falten pantalles com el repertori, l'assistència, els documents per a imprimir de la junta, els llistats i la importació, que continuen a la versió d'ordinador.",
+  "app.versio_prova": "Versió nova en proves: ja fa tot el que fa la versió oficial. Si alguna cosa no va com hauria, la versió oficial continua sent la d'ordinador.",
   "app.dades_a": "Les dades són a %s",
   "app.menu": "Menú",
   "app.obligatori": "obligatori",
@@ -130,5 +130,8 @@
   "app.canvis_sense_desar": "Hi ha canvis sense desar",
   "app.fes_alumne": "Dona d'alta com a alumne",
   "app.avis": "Avís",
-  "app.imprimeix": "Imprimeix"
+  "app.imprimeix": "Imprimeix",
+  "app.documents": "Documents",
+  "app.pagines": "Pàgines",
+  "app.tria_fitxer": "Tria un fitxer"
 }

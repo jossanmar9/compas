@@ -34,6 +34,11 @@
   import Loteria from './pages/economia/Loteria.svelte';
   import Caixa from './pages/economia/Caixa.svelte';
   import Imprimeix from './pages/Imprimeix.svelte';
+  import Llistats from './pages/Llistats.svelte';
+  import Junta from './pages/Junta.svelte';
+  import Comunicats from './pages/Comunicats.svelte';
+  import Repertori from './pages/Repertori.svelte';
+  import Importa from './pages/Importa.svelte';
 
   let error = $state('');
   let menuObert = $state(false);
@@ -83,7 +88,7 @@
       entrades: [
         { ruta: 'llista:agrupacions', clau: 'ent.agrupacions', cap: 'agrupacions.view', modul: 'agrupacions' },
         { ruta: 'llista:membres', clau: 'ent.membres', cap: 'agrupacions.view', modul: 'agrupacions' },
-        { ruta: 'llista:obres', clau: 'menu.repertori', cap: 'agrupacions.view', modul: 'repertori' },
+        { ruta: 'repertori', clau: 'menu.repertori', cap: 'agrupacions.view', modul: 'repertori' },
       ],
     },
     {
@@ -112,12 +117,19 @@
       grup: 'menu.societat',
       entrades: [
         { ruta: 'llista:activitats', clau: 'ent.activitats', cap: 'societat.view', modul: 'activitats' },
-        { ruta: 'llista:carrecs', clau: 'menu.junta', cap: 'societat.view', modul: 'junta' },
+        { ruta: 'junta', clau: 'menu.junta', cap: 'societat.view', modul: 'junta' },
         { ruta: 'llista:carrecs_festa', clau: 'ent.carrecs_festa', cap: 'societat.view', modul: 'carrecs_festa' },
         { ruta: 'llista:reunions', clau: 'ent.reunions', cap: 'societat.view', modul: 'junta' },
         { ruta: 'llista:documents', clau: 'ent.documents', cap: 'societat.view', modul: 'documents' },
-        { ruta: 'llista:comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats' },
+        { ruta: 'comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats' },
         { ruta: 'llista:categories', clau: 'ent.categories', cap: 'socis.view' },
+      ],
+    },
+    {
+      grup: 'menu.documents',
+      entrades: [
+        { ruta: 'llistats', clau: 'menu.llistats', cap: '' },
+        { ruta: 'importa', clau: 'menu.importa', cap: 'persones.edit' },
       ],
     },
     {
@@ -158,11 +170,13 @@
     'alta-alumne': 'llista:alumnes', 'passa-curs': 'llista:cursos', 'genera-rebuts': 'llista:rebuts', remesa: 'remeses',
     'config-economia': 'economia', loteria: 'llista:loteries',
   };
+  // Les entitats que tenen una pantalla pròpia al menú
+  const seccioEntitat: Record<string, string> = { obres: 'repertori', tipus_obres: 'repertori', carrecs: 'junta', comunicats: 'comunicats', remeses: 'remeses' };
   const href = (r: string) => (r.startsWith('llista:') ? enllac('llista', { e: r.slice(7) }) : enllac(r));
   // Pàgina activa al menú (les fitxes pengen de la seua llista)
   const seccio = $derived(
     ['llista', 'fila', 'fila-form'].includes(ruta.nom)
-      ? (pare[ruta.params.e] === 'remeses' ? 'remeses' : 'llista:' + (pare[ruta.params.e] ?? ruta.params.e))
+      ? (seccioEntitat[pare[ruta.params.e] ?? ruta.params.e] ?? 'llista:' + (pare[ruta.params.e] ?? ruta.params.e))
       : seccioDe[ruta.nom] ? seccioDe[ruta.nom]
       : ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
   );
@@ -256,6 +270,11 @@
       {:else if ruta.nom === 'loteria'}<Loteria id={Number(ruta.params.id)} />
       {:else if ruta.nom === 'caixa'}<Caixa />
       {:else if ruta.nom === 'imprimeix'}<Imprimeix />
+      {:else if ruta.nom === 'llistats'}<Llistats />
+      {:else if ruta.nom === 'junta'}<Junta />
+      {:else if ruta.nom === 'comunicats'}<Comunicats />
+      {:else if ruta.nom === 'repertori'}<Repertori />
+      {:else if ruta.nom === 'importa'}<Importa />
       {:else}<Inici />{/if}
     </main>
   </div>

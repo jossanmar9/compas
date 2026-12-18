@@ -41,6 +41,7 @@ export interface Persona {
   consentiment_imatge?: string | null;
   consentiment_data?: string | null;
   actiu?: boolean | null;
+  iban?: string | null;
 }
 
 export interface Perfil {
@@ -57,6 +58,7 @@ export interface PersonaFitxa extends Persona {
   categoria: string | null;
   falten: string[];
   perfils: Perfil[];
+  pot_iban: boolean;
   creat: string | null;
   modificat: string | null;
 }
@@ -272,9 +274,9 @@ export interface DadesPas { nom: string; data_inici: string | null; data_fi: str
 
 export interface Linia { concepte: string; import: number; alumne_id: number | null }
 export interface RebutPrevist { persona_id: number; nom: string; concepte: string; tipus: string; periode: string; clau: string; linies: Linia[]; total: number; mandat_id: number | null; forma: string; existeix: string | null }
-export interface DemandaRebuts { tipus: string; any: number | null; curs: number | null; periode: string }
+export interface DemandaRebuts { tipus: string; any: number | null; curs: number | null; periode: string; activitat?: number | null }
 export interface Previsualitzacio { titol: string; rebuts: RebutPrevist[]; sense_tarifa: string[]; sense_pagador: string[]; nous: number; total_nous: number; sense_mandat: number }
-export interface OpcionsGeneracio { any: number; anys: [number, string][]; periodes_quotes: [string, string][]; escola: boolean; cursos: Opcio[]; curs: number | null; periodes_escola: [string, string][] }
+export interface OpcionsGeneracio { any: number; anys: [number, string][]; periodes_quotes: [string, string][]; escola: boolean; cursos: Opcio[]; curs: number | null; periodes_escola: [string, string][]; activitats: Opcio[] | null; federades: boolean }
 export interface RebutRemesa { id: number; numero: string; persona_id: number; pagador: string; concepte: string; import: number; estat: string; remesa_id: number | null; mandat_id: number | null; iban: string; referencia_mandat: string; primer: boolean }
 export interface RemesaFila { id: number; referencia: string; data_cobrament: string; estat: string; rebuts: number; total: number }
 export interface EstatRemeses { creditor: boolean; fetes: RemesaFila[]; pendents: RebutRemesa[]; sense_mandat: RebutRemesa[] }
@@ -299,6 +301,52 @@ export interface ResumLoteria {
 export interface Participacions { entitat: string; sorteig: string; numeros: string; juga: number; donatiu: number; preu: number; peu: string; paperets: { numero: string; talonari: number }[] }
 export interface MovimentCaixa { data: string; concepte: string; categoria: string; compte: string; import: number; saldo: number; justificant: string | null; enllac: [string, number] }
 export interface LlibreCaixa { any: number; anys: number[]; compte: string; saldo_banc: number | null; saldo_caixa: number | null; saldo_inicial: number; moviments: MovimentCaixa[]; ingressos: number; despeses: number; saldo_final: number; per_categoria: [string, number, number][] }
+
+/* Documents per a imprimir: blocs que es pinten tots igual */
+export interface Tros { text: string | null; negreta?: boolean }
+export interface Cela { text: string | null; th?: boolean; colspan?: number; negreta?: boolean }
+export interface Signa { rol: string | null; nom: string; carrec: string | null }
+export interface Casella { text: string; detall: string | null; descripcio: string | null }
+export type Bloc =
+  | { t: 'titol' | 'subtitol' | 'apartat' | 'cita'; text: string }
+  | { t: 'p'; trossos: Tros[]; estil: string }
+  | { t: 'llista'; ordenada: boolean; items: string[] }
+  | { t: 'taula'; forma: 'paper' | 'llistat'; cap: string[]; num: number[]; files: Cela[][]; destacats: number[]; peu: string[]; buit: string | null }
+  | { t: 'caselles'; items: Casella[] }
+  | { t: 'iban'; titol: string; detall: string; titular: string; legal: string }
+  | { t: 'signatures'; signes: Signa[]; lloc: string | null }
+  | { t: 'requadre'; titol: string; linies: string[] }
+  | { t: 'etiquetes'; cols: number; amplada: number; alcada: number; dalt: number; esquerra: number; vores: boolean; caselles: (string[] | null)[] };
+export interface FullDoc { classe: string; capcalera: boolean; blocs: Bloc[] }
+export interface DocImpres { titol: string; resum: string; consell: string; capcalera: Capcalera; fulls: FullDoc[] }
+export interface DemandaDocument { doc: string; id?: number | null; tipus?: string | null; grup?: number | null; persona?: number | null; pendents?: boolean; acord?: number | null }
+
+export interface EntradaInforme { clau: string; icona: string; titol: string; text: string }
+export interface ParamInforme { nom: string; etiqueta: string; tipus: 'select' | 'number' | 'text' | 'check'; opcions: [string, string][]; buit: string | null; valor: string; ajuda: string | null }
+export interface SeccioInforme { titol: string | null; cols: string[]; num: number[]; files: string[][]; destacats: number[]; peu: string[] }
+export interface Informe { titol: string; subtitol: string | null; seccions: SeccioInforme[]; nota: string | null }
+export interface PaginaInforme { clau: string; titol: string; params: ParamInforme[]; informe: Informe | null; falta: string | null }
+export interface ResumEtiquetes { qui: string; etiqueta: string; total: number; sense_adreca: number }
+
+export interface CarrecJunta { id: number; carrec: string; persona: string; persona_id: number; data_inici: string | null; data_fi: string | null }
+export interface Renovacio { eleccio: string; limit: string; dies: number; anys: number; text: string }
+export interface Junta { vigents: CarrecJunta[]; historial: [string, CarrecJunta[]][]; renovacio: Renovacio | null; anys_mandat: number | null; pot_editar: boolean }
+export interface Destinataris { grups: [string, string][]; grup: string; adreces: string[]; sense: [number, string][]; historial: Fila[]; pot_editar: boolean }
+export interface FiltreRepertori { q: string; tipus: string; agrupacio: string; estat: string; dig: string; ordre: string }
+export interface ObraRepertori { id: number; numero_arxiu: string | null; titol: string; tipus: string | null; compositor: string | null; arranjador: string | null; agrupacions: string | null; ubicacio: string | null; material: string | null; estat: string; digitalitzada: boolean; observacions: string | null }
+export interface Repertori { obres: ObraRepertori[]; total: number; per_revisar: number; digitalitzades: number; tipus: [string, string][]; agrupacions: [string, string][]; estats: [string, string][]; pot_editar: boolean }
+export interface Requisit { id: number; nom: string; descripcio: string | null; fet: boolean; data_fet: string | null }
+export interface ResumSubvencio { concedit: number; justificar: number; justificat: number; falta_justificar: number; cobrat: number; falta_cobrar: number; termini: string | null; requisits: Requisit[]; pot_editar: boolean }
+export interface ResumActivitat { inscripcions: number; places: number; lliures: number | null; import: number; amb_rebut: number; economia: boolean; pot_fer_rebuts: boolean }
+export interface ItemAvis { text: string; etiquetes: string[]; perill: boolean; e: string | null; id: number | null }
+export interface AvisInici { tipus: 'error' | 'atencio' | 'info'; titol: string | null; text: string | null; ruta: [string, [string, string][]] | null; enllac: string | null; items: ItemAvis[] }
+export interface IniciDades { avisos: AvisInici[]; activitats: ItemAvis[]; targetes: [string, string, string, [string, string][]][] }
+
+export interface TipusImportacio { clau: string; titol: string; text: string }
+export interface Importacio { tipus: string; nom_fitxer: string; capcalera: boolean; files: string[][]; assignacio: string[] }
+export interface FilaRevisio { n: number; estat: string; columnes: string[]; existent: [number, string] | null; avisos: string[]; tipus_nou: boolean }
+export interface Revisio { capcalera: string[]; files: FilaRevisio[]; compte: [string, string, number][] }
+export interface ResultatImportacio { tipus: string; noves: number; actualitzades: number; rols: number; tutors: number; saltades: number; domiciliacions: number; domiciliacions_diferents: number; tipus_nous: number }
 
 export const api = {
   estat: () => invoke<Estat>('estat'),
@@ -394,6 +442,38 @@ export const api = {
   baixaDocument: (id: number, desti: string | null) => invoke<string>('baixa_document', { id, desti }),
   obriDocument: (id: number) => invoke<void>('obri_document', { id }),
   extensionsDocuments: () => invoke<string[]>('extensions_documents'),
+  document: (demanda: DemandaDocument) => invoke<DocImpres>('document', { demanda }),
+  informes: () => invoke<EntradaInforme[]>('informes'),
+  informe: (clau: string, params: Record<string, string>) => invoke<PaginaInforme>('informe', { clau, params }),
+  docInforme: (clau: string, params: Record<string, string>) => invoke<DocImpres>('doc_informe', { clau, params }),
+  csvInforme: (clau: string, params: Record<string, string>, desti: string | null) => invoke<string>('csv_informe', { clau, params, desti }),
+  resumEtiquetes: () => invoke<ResumEtiquetes[]>('resum_etiquetes'),
+  docEtiquetes: (qui: string, format: string, salta: number, nomesAdreca: boolean, vores: boolean) =>
+    invoke<DocImpres>('doc_etiquetes', { qui, format, salta, nomesAdreca, vores }),
+  assistencia: (agrupacio: number | null, desti: string | null) => invoke<string>('assistencia', { agrupacio, desti }),
+  csvSubvencio: (id: number, desti: string | null) => invoke<string>('csv_subvencio', { id, desti }),
+  duplicaSubvencio: (id: number) => invoke<number>('duplica_subvencio', { id }),
+  resumSubvencio: (id: number) => invoke<ResumSubvencio>('resum_subvencio', { id }),
+  marcaRequisits: (id: number, fets: number[]) => invoke<void>('marca_requisits', { id, fets }),
+  resumActivitat: (id: number) => invoke<ResumActivitat>('resum_activitat', { id }),
+  junta: () => invoke<Junta>('junta'),
+  desaMandatJunta: (anys: number | null) => invoke<void>('desa_mandat_junta', { anys }),
+  tancaJunta: (data: string) => invoke<string>('tanca_junta', { data }),
+  destinataris: (grup: string | null) => invoke<Destinataris>('destinataris', { grup }),
+  registraComunicat: (grup: string, data: string, assumpte: string, cos: string | null) => invoke<number>('registra_comunicat', { grup, data, assumpte, cos }),
+  repertori: (filtre: FiltreRepertori) => invoke<Repertori>('repertori', { filtre }),
+  docRepertori: (filtre: FiltreRepertori) => invoke<DocImpres>('doc_repertori', { filtre }),
+  csvRepertori: (filtre: FiltreRepertori, desti: string | null) => invoke<string>('csv_repertori', { filtre, desti }),
+  obresAgrupacio: (id: number) => invoke<number>('obres_agrupacio', { id }),
+  cessionsActives: (persona: number) => invoke<[number, string][]>('cessions_actives', { persona }),
+  inici: () => invoke<IniciDades>('inici'),
+  obriCorreu: (adreces: string[]) => invoke<void>('obri_correu', { adreces }),
+  tipusImportacio: () => invoke<TipusImportacio[]>('tipus_importacio'),
+  campsImportacio: (tipus: string) => invoke<[string, string][]>('camps_importacio', { tipus }),
+  llegeixImportacio: (cami: string, tipus: string, capcalera: boolean) => invoke<Importacio>('llegeix_importacio', { cami, tipus, capcalera }),
+  revisaImportacio: (imp: Importacio) => invoke<Revisio>('revisa_importacio', { imp }),
+  executaImportacio: (imp: Importacio, mateixa: number[]) => invoke<ResultatImportacio>('executa_importacio', { imp, mateixa }),
+  plantillaImportacio: (tipus: string, desti: string | null) => invoke<string>('plantilla_importacio', { tipus, desti }),
   existencies: (uniforme: number) => invoke<[string, number, number, number][]>('existencies', { uniforme }),
   desaSaldosCaixa: (any: number, banc: string | null, caixa: string | null) => invoke<void>('desa_saldos_caixa', { any, banc, caixa }),
 };

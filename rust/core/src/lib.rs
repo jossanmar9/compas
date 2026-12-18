@@ -7,6 +7,7 @@
 
 pub mod associacio;
 pub mod caixa;
+pub mod documents;
 pub mod configuracio;
 pub mod copies;
 pub mod db;
@@ -14,12 +15,17 @@ pub mod economia;
 pub mod entitats;
 pub mod error;
 pub mod escola;
+pub mod fulls;
+pub mod importacio;
+pub mod informes;
 pub mod loteria;
+pub mod pagines;
 pub mod persones;
 pub mod socis;
 pub mod textos;
 pub mod usuaris;
 pub mod xifrat;
+pub mod xlsx;
 
 pub use error::{Error, Result};
 

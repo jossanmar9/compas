@@ -2,12 +2,12 @@
   // Genera rebuts: quotes de soci d'un període o l'escola d'un mes, amb previsualització abans de fer-los
   import { api, comError, type DemandaRebuts, type OpcionsGeneracio, type Previsualitzacio } from '../../lib/api';
   import { euros, t } from '../../lib/i18n.svelte';
-  import { enllac, vesA } from '../../lib/rutes.svelte';
+  import { enllac, ruta, vesA } from '../../lib/rutes.svelte';
   import { confirma } from '../../lib/dialeg';
   import { avisa } from '../../lib/sessio.svelte';
 
   let op = $state<OpcionsGeneracio | null>(null);
-  let d = $state<DemandaRebuts>({ tipus: 'socis', any: null, curs: null, periode: '' });
+  let d = $state<DemandaRebuts>({ tipus: ruta.params.tipus ?? 'socis', any: null, curs: null, periode: '', activitat: ruta.params.activitat ? Number(ruta.params.activitat) : null });
   let data = $state(new Date().toISOString().slice(0, 10));
   let prev = $state<Previsualitzacio | null>(null);
   let obert = $state<string | null>(null);
@@ -20,6 +20,7 @@
       d.curs = op.curs;
       const llista = d.tipus === 'socis' ? op.periodes_quotes : op.periodes_escola;
       if (!llista.some(([k]) => k === d.periode)) d.periode = llista[0]?.[0] ?? '';
+      if (d.tipus === 'activitat' && !op.activitats?.some((a) => a.id === d.activitat)) d.activitat = op.activitats?.[0]?.id ?? null;
       prev = null;
     } catch (x) {
       error = comError(x).missatge;
@@ -42,7 +43,8 @@
     try {
       const [n, total] = await api.generaRebuts($state.snapshot(d), data);
       avisa(t('genera.fet', n, euros(total)));
-      vesA('llista', { e: 'rebuts', filtre: 'per_cobrar' });
+      if (d.tipus === 'activitat' && d.activitat) vesA('fila', { e: 'activitats', id: d.activitat });
+      else vesA('llista', { e: 'rebuts', filtre: 'per_cobrar' });
     } catch (x) {
       error = comError(x).missatge;
     }
@@ -74,10 +76,31 @@
             <span><strong>{t('genera.escola')}</strong><small>{t('genera.escola_ajuda')}</small></span>
           </label>
         {/if}
+        {#if op.activitats}
+          <label class="opcio" class:triada={d.tipus === 'activitat'}>
+            <input type="radio" bind:group={d.tipus} value="activitat" onchange={carrega} />
+            <span><strong>{t('genera.activitat')}</strong><small>{t('genera.activitat_ajuda')}</small></span>
+          </label>
+        {/if}
+        {#if op.federades}
+          <label class="opcio" class:triada={d.tipus === 'federades'}>
+            <input type="radio" bind:group={d.tipus} value="federades" onchange={carrega} />
+            <span><strong>{t('genera.federades')}</strong><small>{t('genera.federades_ajuda')}</small></span>
+          </label>
+        {/if}
       </div>
     </fieldset>
     <div class="fila-camps">
-      {#if d.tipus === 'socis'}
+      {#if d.tipus === 'activitat'}
+        <div class="camp">
+          <label for="activitat">{t('ent1.activitats')}</label>
+          {#if op.activitats?.length}
+            <select id="activitat" bind:value={d.activitat} onchange={() => (prev = null)}>{#each op.activitats as a}<option value={a.id}>{a.nom}</option>{/each}</select>
+          {:else}
+            <p class="suau">{t('genera.sense_activitats')}</p>
+          {/if}
+        </div>
+      {:else if d.tipus === 'socis' || d.tipus === 'federades'}
         <div class="camp">
           <label for="any">{t('genera.any')}</label>
           <select id="any" bind:value={d.any} onchange={carrega}>{#each op.anys as [a, n]}<option value={a}>{n}</option>{/each}</select>
@@ -88,17 +111,19 @@
           <select id="curs" bind:value={d.curs} onchange={carrega}>{#each op.cursos as c}<option value={c.id}>{c.nom}</option>{/each}</select>
         </div>
       {/if}
-      <div class="camp">
-        <label for="periode">{t('genera.periode')}</label>
-        <select id="periode" bind:value={d.periode} onchange={() => (prev = null)} disabled={!periodes.length}>
-          {#each periodes as [k, n]}<option value={k}>{n}</option>{/each}
-        </select>
-      </div>
+      {#if d.tipus === 'socis' || d.tipus === 'escola'}
+        <div class="camp">
+          <label for="periode">{t('genera.periode')}</label>
+          <select id="periode" bind:value={d.periode} onchange={() => (prev = null)} disabled={!periodes.length}>
+            {#each periodes as [k, n]}<option value={k}>{n}</option>{/each}
+          </select>
+        </div>
+      {/if}
     </div>
     {#if d.tipus === 'socis' && !periodes.length}
       <p class="avis pendent">{t('genera.sense_tarifes_quota')} <a href={enllac('fila-form', { e: 'tarifes' })}>{t('economia.crea_tarifa')}</a></p>
     {/if}
-    <button disabled={!d.periode}>{t('genera.previsualitza')}</button>
+    <button disabled={d.tipus === 'activitat' ? !d.activitat : d.tipus !== 'federades' && !d.periode}>{t('genera.previsualitza')}</button>
   </form>
 
   {#if prev}

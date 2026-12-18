@@ -159,7 +159,7 @@ impl Compas {
         Ok((max.max(recordat) + 1).to_string())
     }
 
-    fn recorda_numero_soci(&self, numero: &str) -> Result<()> {
+    pub(crate) fn recorda_numero_soci(&self, numero: &str) -> Result<()> {
         if let Ok(n) = numero.parse::<i64>() {
             if numero.chars().all(|c| c.is_ascii_digit()) {
                 let recordat: i64 = self.config("ultim_numero_soci")?.and_then(|v| v.parse().ok()).unwrap_or(0);

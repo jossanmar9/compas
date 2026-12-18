@@ -478,7 +478,11 @@ pub struct DemandaRebuts {
     pub tipus: String,
     pub any: Option<i32>,
     pub curs: Option<i64>,
+    #[serde(default)]
     pub periode: String,
+    /// Per als rebuts d'una activitat
+    #[serde(default)]
+    pub activitat: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -502,6 +506,10 @@ pub struct OpcionsGeneracio {
     pub cursos: Vec<Opcio>,
     pub curs: Option<i64>,
     pub periodes_escola: Vec<(String, String)>,
+    /// Activitats amb inscripcions per cobrar (si el mòdul està actiu)
+    pub activitats: Option<Vec<Opcio>>,
+    /// Si es poden fer els rebuts de les entitats federades
+    pub federades: bool,
 }
 
 /// Un període: (codi, etiqueta, periodicitat o què es cobra, inici, fi)
@@ -661,6 +669,20 @@ impl Compas {
             cursos,
             curs,
             periodes_escola,
+            activitats: if self.modul_actiu("activitats") {
+                let mut st = self.conn.prepare(
+                    "SELECT a.id, a.nom || ' (' || strftime('%d/%m/%Y', a.data) || ')' FROM activitats a WHERE a.estat <> 'anullada' \
+                     AND EXISTS (SELECT 1 FROM activitat_inscripcions i WHERE i.activitat_id = a.id AND i.rebut_id IS NULL AND COALESCE(i.import, 0) > 0) \
+                     ORDER BY a.data DESC LIMIT 100",
+                )?;
+                let v = st
+                    .query_map([], |r| Ok(Opcio { id: r.get(0)?, nom: r.get(1)? }))?
+                    .collect::<std::result::Result<_, _>>()?;
+                Some(v)
+            } else {
+                None
+            },
+            federades: self.modul_actiu("entitats"),
         })
     }
 
@@ -721,6 +743,16 @@ impl Compas {
                     .ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
                 let (r, st, sp) = self.calcula_escola(curs, &p)?;
                 (p.1, r, st, sp)
+            }
+            "activitat" if self.modul_actiu("activitats") => {
+                let a = d.activitat.ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
+                let (nom, r) = self.calcula_activitat(a)?;
+                (nom, r, vec![], vec![])
+            }
+            "federades" if self.modul_actiu("entitats") => {
+                let any = d.any.unwrap_or_else(|| self.any_exercici());
+                let (r, sp) = self.calcula_federades(any)?;
+                (self.tf("rebut.concepte_federada", &[&self.nom_exercici(any)]), r, vec![], sp)
             }
             _ => return Err(Error::NoTrobat(self.t("err.no_trobat"))),
         };
@@ -971,6 +1003,95 @@ impl Compas {
     }
 
     /// Total, forma de pagament (domiciliació si hi ha mandat actiu) i si ja s'havia fet
+    /// Un rebut per inscripció amb import; els menors que són alumnes, a nom de qui paga les seues classes
+    fn calcula_activitat(&self, activitat: i64) -> Result<(String, Vec<RebutPrevist>)> {
+        let (nom, data): (String, String) = self
+            .conn
+            .query_row("SELECT nom, data FROM activitats WHERE id = ?", [activitat], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?
+            .ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
+        type Ins = (i64, i64, String, Option<String>, Option<String>, Option<i64>, Option<i64>, i64, f64);
+        let mut st = self.conn.prepare(
+            "SELECT i.id, i.persona_id, p.nom, p.cognoms, p.data_naixement, al.id, al.pagador_id, i.places, i.import \
+             FROM activitat_inscripcions i JOIN persones p ON p.id = i.persona_id LEFT JOIN alumnes al ON al.persona_id = p.id \
+             WHERE i.activitat_id = ? AND COALESCE(i.import, 0) > 0 ORDER BY p.cognoms, p.nom",
+        )?;
+        let files: Vec<Ins> = st
+            .query_map([activitat], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        let mut rebuts = vec![];
+        for (id, persona, pnom, cognoms, naix, alumne, pag, places, import) in files {
+            let mut pagador = persona;
+            if let Some(al) = alumne {
+                if !naix.as_deref().is_some_and(es_major_edat) {
+                    pagador = self.pagador_alumne(al, pag, persona, naix.as_deref())?.unwrap_or(persona);
+                }
+            }
+            let nom_pagador = if pagador == persona {
+                crate::persones::nom_complet(&Some(pnom.clone()), &cognoms)
+            } else {
+                self.conn.query_row(&format!("SELECT {NOM_PERSONA_SQL} FROM persones p WHERE p.id = ?"), [pagador], |r| r.get(0))?
+            };
+            let natural = format!("{pnom} {}", cognoms.as_deref().unwrap_or("")).trim().to_string();
+            let extra = if places > 1 { format!(" ({})", self.tf("act.n_places", &[&places.to_string()])) } else { String::new() };
+            rebuts.push(RebutPrevist {
+                persona_id: pagador,
+                nom: nom_pagador,
+                concepte: self.tf("rebut.concepte_activitat", &[&nom]),
+                tipus: "activitat".into(),
+                periode: data_llegible_zero(&data),
+                clau: format!("activitat:{activitat}:{id}"),
+                linies: vec![Linia { concepte: format!("{nom} — {natural}{extra}"), import: round2(import), alumne_id: None }],
+                total: 0.0,
+                mandat_id: None,
+                forma: String::new(),
+                existeix: None,
+            });
+        }
+        Ok((nom, rebuts))
+    }
+
+    /// La quota anual de cada entitat federada d'alta, a nom de qui la representa
+    fn calcula_federades(&self, any: i32) -> Result<(Vec<RebutPrevist>, Vec<String>)> {
+        let exercici = self.nom_exercici(any);
+        let concepte = self.tf("rebut.concepte_federada", &[&exercici]);
+        type Fed = (i64, String, Option<String>, Option<i64>, f64, Option<String>);
+        let mut st = self.conn.prepare(&format!(
+            "SELECT e.id, e.nom, e.numero, e.persona_id, e.quota, {NOM_PERSONA_SQL} FROM entitats_federades e LEFT JOIN persones p ON p.id = e.persona_id \
+             WHERE e.estat = 'actiu' AND COALESCE(e.quota, 0) > 0 ORDER BY e.nom COLLATE ALFA"
+        ))?;
+        let files: Vec<Fed> = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        let (mut rebuts, mut sense) = (vec![], vec![]);
+        for (id, nom, numero, persona, quota, rep) in files {
+            let Some(persona) = persona else {
+                sense.push(nom);
+                continue;
+            };
+            let num = numero
+                .filter(|n| !n.is_empty())
+                .map(|n| format!(" ({})", self.tf("rebut.num_federada", &[&n])))
+                .unwrap_or_default();
+            rebuts.push(RebutPrevist {
+                persona_id: persona,
+                nom: format!("{nom} · {}", rep.unwrap_or_default()),
+                concepte: concepte.clone(),
+                tipus: "quota_entitat".into(),
+                periode: exercici.clone(),
+                clau: format!("entitat:{id}:{any}"),
+                linies: vec![Linia { concepte: format!("{concepte} — {nom}{num}"), import: round2(quota), alumne_id: None }],
+                total: 0.0,
+                mandat_id: None,
+                forma: String::new(),
+                existeix: None,
+            });
+        }
+        Ok((rebuts, sense))
+    }
+
     fn completa_rebuts(&self, mut rebuts: Vec<RebutPrevist>) -> Result<Vec<RebutPrevist>> {
         for r in rebuts.iter_mut() {
             r.total = round2(r.linies.iter().map(|l| l.import).sum());
@@ -1022,6 +1143,15 @@ impl Compas {
             }
             n += 1;
             total += r.total;
+        }
+        if let (Some(a), "activitat") = (d.activitat, d.tipus.as_str()) {
+            // Cada inscripció apunta al seu rebut
+            tx.execute(
+                "UPDATE activitat_inscripcions SET rebut_id = (SELECT r.id FROM rebuts r \
+                 WHERE r.clau = 'activitat:' || activitat_inscripcions.activitat_id || ':' || activitat_inscripcions.id) \
+                 WHERE activitat_id = ? AND rebut_id IS NULL",
+                [a],
+            )?;
         }
         tx.commit()?;
         self.audita(
@@ -1110,6 +1240,14 @@ impl Compas {
         };
         self.audita(&format!("rebut_{accio}"), Some("rebuts"), Some(id), None)?;
         Ok(missatge)
+    }
+}
+
+/// «07/03/2026», com data_llegible de PHP
+pub fn data_llegible_zero(d: &str) -> String {
+    match NaiveDate::parse_from_str(d.get(..10).unwrap_or(d), "%Y-%m-%d") {
+        Ok(x) => x.format("%d/%m/%Y").to_string(),
+        Err(_) => d.to_string(),
     }
 }
 

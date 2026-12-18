@@ -27,7 +27,12 @@
 <div class="cap-pagina">
   <h1>{t('ent.socis')}</h1>
   {#if pot('socis.edit')}
-    <div class="accions"><a class="boto" href={enllac('soci-form')}>{t('app.nou_soci')}</a></div>
+    <div class="accions">
+      <a class="boto" href={enllac('soci-form')}>{t('app.nou_soci')}</a>
+      <a class="boto secundari" href={enllac('imprimeix', { doc: 'full_alta' })}>{t('alta.boto')}</a>
+    </div>
+  {:else}
+    <div class="accions"><a class="boto secundari" href={enllac('imprimeix', { doc: 'full_alta' })}>{t('alta.boto')}</a></div>
   {/if}
 </div>
 

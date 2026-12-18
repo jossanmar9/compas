@@ -1,6 +1,6 @@
 <script lang="ts">
   // Inici: el que més es fa és buscar una persona, i és el primer que hi ha. Després, el que està pendent.
-  import { api, type PersonaFitxa, type Resum } from '../lib/api';
+  import { api, type IniciDades, type PersonaFitxa, type Resum } from '../lib/api';
   import { t, tn } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { app, pot } from '../lib/sessio.svelte';
@@ -11,7 +11,26 @@
   let resum = $state<Resum | null>(null);
   let temps: ReturnType<typeof setTimeout> | undefined;
 
+  let inici = $state<IniciDades | null>(null);
   api.resum().then((r) => (resum = r));
+  api.inici().then((r) => (inici = r));
+  // Els avisos es poden plegar (es recorda en este equip)
+  let avisosOberts = $state((() => {
+    try {
+      return localStorage.getItem('avisos-inici') !== 'plegat';
+    } catch {
+      return true;
+    }
+  })());
+  function plegaAvisos(e: Event) {
+    avisosOberts = (e.currentTarget as HTMLDetailsElement).open;
+    try {
+      localStorage.setItem('avisos-inici', avisosOberts ? 'obert' : 'plegat');
+    } catch {
+      /* sense memòria */
+    }
+  }
+  const ruta = (r: [string, [string, string][]]) => enllac(r[0], Object.fromEntries(r[1]));
 
   function busca() {
     clearTimeout(temps);
@@ -68,6 +87,43 @@
   {/if}
 </section>
 
+{#if inici?.avisos.length}
+  <details class="avisos" open={avisosOberts} ontoggle={plegaAvisos}>
+    <summary><h2>{t('inici.avisos')} <span class="compte">{inici.avisos.length}</span></h2></summary>
+    {#each inici.avisos as a}
+      <div class="avis {a.tipus === 'atencio' ? 'pendent' : a.tipus}">
+        {#if a.titol}<strong>{a.titol}</strong>{/if}
+        {#if a.text}{a.text}{/if}
+        {#if a.ruta && a.enllac}{' '}<a href={ruta(a.ruta)}>{a.enllac}</a>{/if}
+        {#if a.items.length}
+          <ul>
+            {#each a.items as i}
+              <li>
+                {#if i.e && i.id}<a href={enllac('fila', { e: i.e, id: i.id })}>{i.text}</a>{:else}{i.text}{/if}
+                {#each i.etiquetes as et}{' '}<span class="etiqueta" class:perill={i.perill}>{et}</span>{/each}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    {/each}
+  </details>
+{/if}
+
+{#if inici?.activitats.length}
+  <section class="properes" aria-labelledby="titol-activitats">
+    <div class="cap-fill">
+      <h2 id="titol-activitats">{t('act.inici_titol')}</h2>
+      <a href={enllac('llista', { e: 'activitats', filtre: 'properes' })}>{t('avis_llista.veure')}</a>
+    </div>
+    <ul>
+      {#each inici.activitats as a}
+        <li><a href={enllac('fila', { e: 'activitats', id: a.id ?? 0 })}>{a.text}</a>{#each a.etiquetes as et}{' '}<span class="etiqueta">{et}</span>{/each}</li>
+      {/each}
+    </ul>
+  </section>
+{/if}
+
 {#if resum}
   <div class="columnes">
     <section aria-labelledby="titol-pendent">
@@ -93,6 +149,9 @@
           <div><dt>{t('app.altes_any')}</dt><dd>{resum.altes_any}</dd></div>
           <div><dt>{t('app.baixes_any')}</dt><dd>{resum.baixes_any}</dd></div>
         {/if}
+        {#each inici?.targetes ?? [] as [x, text, r, p]}
+          <div><dt><a href={enllac(r, Object.fromEntries(p))}>{text}</a></dt><dd>{x}</dd></div>
+        {/each}
       </dl>
     </section>
   </div>
@@ -121,4 +180,21 @@
   .xifres dd { margin: 0; order: -1; min-width: 3.5ch; text-align: right; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .xifres dt { color: var(--suau); }
   .nota { margin-top: 48px; font-size: .875rem; }
+  .avisos { max-width: 980px; margin-bottom: 32px; }
+  .avisos summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .avisos summary::-webkit-details-marker { display: none; }
+  .avisos summary::before { content: '▸'; color: var(--suau); }
+  .avisos[open] summary::before { content: '▾'; }
+  .avisos summary h2 { margin: 0; }
+  .avisos .avis { margin-bottom: 10px; }
+  .avisos .avis strong { display: block; margin-bottom: 4px; }
+  .avisos ul { margin: 6px 0 0; padding-left: 1.2em; }
+  .avisos li { margin: 4px 0; }
+  .compte { font-size: .875rem; color: var(--suau); font-weight: 400; }
+  .etiqueta { border: 1px solid currentColor; border-radius: 999px; padding: 0 8px; font-size: .8125rem; white-space: nowrap; }
+  .etiqueta.perill { color: var(--alerta); font-weight: 700; }
+  .properes { max-width: 980px; margin-bottom: 32px; }
+  .properes ul { padding-left: 1.2em; }
+  .properes li { margin: 6px 0; }
+  .cap-fill { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 </style>

@@ -1,12 +1,15 @@
 <script lang="ts">
-  // Documents per a imprimir o guardar en PDF: rebuts (dos per full), l'ordre de domiciliació i les participacions de loteria (huit per full)
-  import { api, comError, type MandatDoc, type Participacions, type RebutsDoc } from '../lib/api';
+  // Documents per a imprimir o guardar en PDF: rebuts (dos per full), l'ordre de domiciliació, les participacions de loteria
+  // (huit per full) i la resta (certificats, actes, contractes, llistats, etiquetes…), que es pinten a partir dels seus blocs
+  import { api, comError, type DocImpres, type MandatDoc, type Participacions, type RebutsDoc } from '../lib/api';
+  import DocumentImpres from '../components/DocumentImpres.svelte';
   import { dataLlarga, dataLlegible, euros, t, tn } from '../lib/i18n.svelte';
   import { ruta } from '../lib/rutes.svelte';
 
   let rebuts = $state<RebutsDoc | null>(null);
   let mandat = $state<MandatDoc | null>(null);
   let paperets = $state<Participacions | null>(null);
+  let generic = $state<DocImpres | null>(null);
   let logo = $state<string | null>(null);
   let error = $state('');
 
@@ -14,21 +17,36 @@
   const n = (k: string) => (ruta.params[k] ? Number(ruta.params[k]) : null);
   $effect(() => {
     const d = doc;
-    rebuts = mandat = paperets = null;
+    rebuts = mandat = paperets = generic = null;
+    error = '';
     api.logo().then((l) => (logo = l)).catch(() => {});
+    const pr = ruta.params;
+    // Paràmetres d'un informe: els que comencen per «p_»
+    const params = Object.fromEntries(Object.entries(pr).filter(([k]) => k.startsWith('p_')).map(([k, v]) => [k.slice(2), v]));
+    const filtre = { q: pr.q ?? '', tipus: pr.tipus ?? '', agrupacio: pr.agrupacio ?? '', estat: pr.estat ?? '', dig: pr.dig ?? '', ordre: pr.ordre ?? '' };
     const p =
       d === 'rebut' ? api.rebutsDoc(n('id'), null).then((r) => (rebuts = r))
-      : d === 'rebuts' ? api.rebutsDoc(null, ruta.params.periode ?? null).then((r) => (rebuts = r))
+      : d === 'rebuts' ? api.rebutsDoc(null, pr.periode ?? null).then((r) => (rebuts = r))
       : d === 'mandat' ? api.mandatDoc(n('id')!).then((r) => (mandat = r))
-      : api.participacions(n('loteria'), n('entrega'), n('talonari')).then((r) => (paperets = r));
+      : d === 'participacions' ? api.participacions(n('loteria'), n('entrega'), n('talonari')).then((r) => (paperets = r))
+      : d === 'informe' ? api.docInforme(pr.clau, params).then((r) => (generic = r))
+      : d === 'etiquetes' ? api.docEtiquetes(pr.qui ?? 'socis', pr.format ?? '3x8', n('salta') ?? 0, pr.adreca === '1', pr.vores === '1').then((r) => (generic = r))
+      : d === 'repertori' ? api.docRepertori(filtre).then((r) => (generic = r))
+      : api.document({ doc: d, id: n('id'), tipus: pr.tipus ?? null, grup: n('grup'), persona: n('persona'), pendents: pr.pendents === '1', acord: n('acord') }).then((r) => (generic = r));
     p.catch((x) => (error = comError(x).missatge));
   });
 
   const blocs = <T,>(v: T[], mida: number) => Array.from({ length: Math.ceil(v.length / mida) }, (_, i) => v.slice(i * mida, i * mida + mida));
-  const titol = $derived(rebuts ? t('rebut.titol_doc') : mandat ? t('mandat.titol') : paperets ? t('loteria.participacions') : '');
-  const resum = $derived(rebuts ? t('rebut.n_rebuts', rebuts.rebuts.length) : paperets ? t('loteria.n_participacions', paperets.paperets.length) : '');
-  const consell = $derived(rebuts ? t('rebut.consell') : mandat ? t('mandat.consell') : paperets ? t('loteria.consell') : '');
-  const quants = $derived(rebuts ? rebuts.rebuts.length : paperets ? paperets.paperets.length : mandat ? 1 : 0);
+  const titol = $derived(rebuts ? t('rebut.titol_doc') : mandat ? t('mandat.titol') : paperets ? t('loteria.participacions') : generic ? generic.titol : '');
+  const resum = $derived(rebuts ? t('rebut.n_rebuts', rebuts.rebuts.length) : paperets ? t('loteria.n_participacions', paperets.paperets.length) : generic ? generic.resum : '');
+  const consell = $derived(rebuts ? t('rebut.consell') : mandat ? t('mandat.consell') : paperets ? t('loteria.consell') : generic ? generic.consell : '');
+  const quants = $derived(rebuts ? rebuts.rebuts.length : paperets ? paperets.paperets.length : mandat ? 1 : generic ? generic.fulls.length : 0);
+  // El títol de la finestra és el nom que proposa el diàleg de guardar en PDF
+  $effect(() => {
+    const abans = document.title;
+    if (titol) document.title = titol;
+    return () => (document.title = abans);
+  });
 </script>
 
 <div class="barra-impressio no-imprimeix">
@@ -37,7 +55,10 @@
   <button class="imprimeix" onclick={() => window.print()} disabled={!quants}>{t('app.imprimeix')}</button>
 </div>
 {#if error}<div class="avis error no-imprimeix" role="alert">{error}</div>{/if}
-{#if (rebuts || paperets) && !quants}<p class="buit no-imprimeix">{t('cap_resultat')}</p>{/if}
+<svelte:head>
+  {#if generic?.fulls.some((f) => f.classe === 'etiquetes')}{@html '<style>@page { size: A4; margin: 0; }</style>'}{/if}
+</svelte:head>
+{#if (rebuts || paperets || generic) && !quants}<p class="buit no-imprimeix">{t('cap_resultat')}</p>{/if}
 
 {#snippet capcalera(c: { entitat: string; dades: string[] })}
   <header class="capcalera">
@@ -104,6 +125,8 @@
       <div class="signatura">{t('mandat.signatura')}</div>
       <p class="legal">{t('mandat.nota_retorn')}</p>
     </section>
+  {:else if generic}
+    <DocumentImpres doc={generic} {logo} />
   {:else if paperets}
     {#each blocs(paperets.paperets, 8) as full}
       <section class="full participacions">

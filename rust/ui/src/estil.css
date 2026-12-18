@@ -141,6 +141,9 @@ fieldset { border: 0; padding: 0; margin: 0 0 18px; }
 .avis.error { background: var(--alerta-fons); border-color: var(--alerta); }
 .avis.ok { background: var(--ok-fons); border-color: var(--ok); }
 .avis.pendent { background: var(--avis-fons); border-color: var(--llauto); color: var(--avis-tinta); }
+.avis.info { background: var(--superficie); border-color: var(--linia-forta); }
+.taula-wrap { overflow-x: auto; margin-bottom: 8px; }
+.taula.compacta th, .taula.compacta td { padding: 7px 10px; }
 .avis p:last-child { margin-bottom: 0; }
 
 /* ---------- El número de soci: la peça pròpia de Compàs ---------- */

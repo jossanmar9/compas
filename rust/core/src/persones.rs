@@ -24,6 +24,9 @@ pub struct Persona {
     pub consentiment_imatge: Option<String>,
     pub consentiment_data: Option<String>,
     pub actiu: Option<bool>,
+    /// IBAN de la domiciliació (només si es pot tocar l'economia): es desa com a domiciliació, no a la persona
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub iban: Option<String>,
 }
 
 /// El que es veu de cada persona en la llista i a la fitxa
@@ -41,6 +44,8 @@ pub struct PersonaFitxa {
     pub perfils: Vec<Perfil>,
     pub creat: Option<String>,
     pub modificat: Option<String>,
+    /// Si es pot posar l'IBAN de la domiciliació a la fitxa (economia activa i permís)
+    pub pot_iban: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -84,6 +89,7 @@ fn llig(r: &Row) -> rusqlite::Result<(Persona, Option<String>, Option<String>)> 
             consentiment_imatge: r.get(12)?,
             consentiment_data: r.get(13)?,
             actiu: Some(r.get::<_, i64>(14)? != 0),
+            iban: None,
         },
         r.get(15)?,
         r.get(16)?,
@@ -209,8 +215,22 @@ impl Compas {
                 .optional()?,
             None => None,
         };
+        let amb_perfils = perfils;
         let perfils = if perfils { self.perfils(p.id.unwrap_or(0))? } else { vec![] };
+        let pot_iban = amb_perfils && self.pot("economia.edit") && self.modul_actiu("economia");
+        let mut p = p;
+        if pot_iban {
+            p.iban = self
+                .conn
+                .query_row(
+                    "SELECT iban FROM mandats WHERE persona_id = ? AND estat = 'actiu' ORDER BY data_signatura DESC LIMIT 1",
+                    [p.id.unwrap_or(0)],
+                    |r| r.get(0),
+                )
+                .optional()?;
+        }
         Ok(PersonaFitxa {
+            pot_iban,
             nom_complet: nom_complet(&p.nom, &p.cognoms),
             edat,
             major_edat,
@@ -265,6 +285,7 @@ impl Compas {
             consentiment_imatge: net(&d.consentiment_imatge),
             consentiment_data: net(&d.consentiment_data),
             actiu: Some(d.actiu.unwrap_or(true)),
+            iban: d.iban.as_deref().map(crate::economia::iban_entrada),
         };
         for (camp, v) in [("nom", &p.nom), ("cognoms", &p.cognoms), ("data_naixement", &p.data_naixement)] {
             if v.is_none() {
@@ -305,7 +326,23 @@ impl Compas {
     pub fn desa_persona(&mut self, d: &Persona) -> Result<i64> {
         self.requereix("persones.edit")?;
         let p = self.neteja_persona(d)?;
-        self.escriu_persona(&p)
+        // L'IBAN, si ve i es pot tocar l'economia: correcte i d'una persona major d'edat
+        let iban = p.iban.clone().filter(|_| self.pot("economia.edit") && self.modul_actiu("economia"));
+        if let Some(i) = iban.as_deref().filter(|i| !i.is_empty()) {
+            if !crate::economia::iban_valid(i) {
+                return Err(Error::validacio(Some("iban"), self.t("err.iban")));
+            }
+            if !p.data_naixement.as_deref().is_some_and(crate::escola::es_major_edat) {
+                return Err(Error::validacio(Some("iban"), self.t("err.iban_menor")));
+            }
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        let id = self.escriu_persona(&p)?;
+        if let Some(i) = iban {
+            self.desa_iban_persona(id, Some(&i), None, true)?;
+        }
+        tx.commit()?;
+        Ok(id)
     }
 
     /// Desa una persona ja neta (sense mirar permisos: qui la crida ja ho ha fet)

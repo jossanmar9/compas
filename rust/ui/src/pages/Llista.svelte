@@ -4,6 +4,7 @@
   import { deNom, euros, t, valorLlegible } from '../lib/i18n.svelte';
   import { enllac, ruta, vesA } from '../lib/rutes.svelte';
   import { pot } from '../lib/sessio.svelte';
+  import { descarrega } from '../lib/descarrega';
 
   let { entitat, filtreInicial = '' }: { entitat: string; filtreInicial?: string } = $props();
 
@@ -46,6 +47,15 @@
 {#if esquema}
   <div class="cap-pagina">
     <h1>{esquema.titol}</h1>
+    {#if entitat === 'documents'}
+      <div class="accions"><a class="boto secundari" href={enllac('imprimeix', { doc: 'rgpd' })}>{t('rgpd.boto')}</a></div>
+    {:else if entitat === 'agrupacions' && pot('dades.exporta')}
+      <div class="accions"><button class="secundari" onclick={() => descarrega((d) => api.assistencia(null, d))}>{t('assist.boto_totes')}</button></div>
+    {:else if entitat === 'comunicats'}
+      <div class="accions"><a class="boto" href={enllac('comunicats')}>{t('inici.accio_comunicat')}</a></div>
+    {:else if entitat === 'carrecs'}
+      <div class="accions"><a class="boto secundari" href={enllac('junta')}>{t('menu.junta')}</a></div>
+    {/if}
     {#if esquema.pot_editar && !esquema.nomes_lectura}
       <div class="accions">
         {#if entitat === 'alumnes'}

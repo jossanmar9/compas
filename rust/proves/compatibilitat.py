@@ -21,6 +21,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import html
 import http.cookiejar
 from pathlib import Path
 
@@ -149,6 +150,88 @@ p.entra('admin', 'contrasenya-llarga1')
 h = p.obri(f"r=fitxa&e=obres&id={r['obra']}")
 ok('Obra feta amb Rust' in h and 'Fatal error' not in h, "PHP veu l'obra feta amb Rust")
 ok(p.obri(f"r=document_fitxer&id={r['doc']}") == fitxer.read_text(), 'PHP serveix el fitxer que ha guardat Rust')
+p.tanca()
+shutil.rmtree(c.dades, ignore_errors=True)
+
+print('Documents, llistats i importació: els mateixos textos i fitxers que PHP')
+c = Compas('ca', True)
+c.srv.terminate()
+c.srv.wait()
+bd = Path(c.dades) / 'compas.db'
+csvs = Path(c.dades) / 'csv-rust'
+csvs.mkdir()
+r = rust('documents', str(bd), 'admin', 'contrasenya-llarga1', str(csvs))
+ok(not r['errors'], f"Rust fa tots els documents sense errors {r['errors'] or ''}")
+p = PHP(c.dades)
+p.entra('admin', 'contrasenya-llarga1')
+
+
+def text_html(h):
+    h = re.sub(r'(?s)<(script|style)[^>]*>.*?</\1>', ' ', h)
+    h = re.sub(r'<br\s*/?>', ' ', h)
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+
+
+def textos_doc(doc):
+    """Els textos d'un document de Rust (sense línies per a omplir ni la data de generació)"""
+    t = []
+    for full in doc['fulls']:
+        for b in full['blocs']:
+            k = b['t']
+            if k in ('titol', 'apartat', 'subtitol', 'cita'):
+                t.append(b['text'])
+            elif k == 'p' and b['estil'] != 'peu':
+                t += [x['text'] for x in b['trossos'] if x.get('text')]
+            elif k == 'llista':
+                t += b['items']
+            elif k == 'taula':
+                t += b['cap'] + [c['text'] for f in b['files'] for c in f if c.get('text')] + [x for x in b['peu'] if x]
+            elif k == 'signatures':
+                t += [x['nom'] for x in b['signes'] if x['nom']]
+    return [re.sub(r'\s+', ' ', x).strip() for x in t if x and len(x.strip()) > 2]
+
+
+pagines = {
+    'consentiment': lambda i: f"r=consentiment&persona={i['persona']}",
+    'cert_soci': lambda i: f"r=certificat&tipus=soci&id={i['id']}",
+    'cert_membre': lambda i: f"r=certificat&tipus=membre&id={i['id']}",
+    'cert_matricula': lambda i: f"r=certificat&tipus=matricula&id={i['id']}",
+    'junta': lambda i: 'r=junta_doc',
+    'acta': lambda i: f"r=reunio_doc&id={i['id']}&doc=acta",
+    'convocatoria': lambda i: f"r=reunio_doc&id={i['id']}&doc=convocatoria",
+    'cert_acord': lambda i: f"r=reunio_doc&id={i['id']}&doc=certificat&acord=1",
+    'cessio': lambda i: f"r=contracte_cessio&id={i['id']}",
+    'full_alta': lambda i: 'r=full_alta',
+    'rgpd': lambda i: 'r=rgpd',
+    'subvencio': lambda i: f"r=subvencio_relacio&id={i['id']}",
+    'activitat': lambda i: f"r=activitat_llista&id={i['id']}",
+}
+for k, url in pagines.items():
+    d = r['docs'].get(k)
+    if not d:
+        ok(False, f"Rust fa el document «{k}»")
+        continue
+    h = text_html(p.obri(url(d['ids'])))
+    falten = [x for x in textos_doc(d['doc']) if x not in h]
+    ok(not falten and 'Fatal error' not in h, f"«{k}»: els textos de Rust són els de PHP" + (f" (no hi són: {falten[:3]})" if falten else ''))
+
+for k, params in r['params'].items():
+    f = csvs / f'informe-{k}.csv'
+    if not f.exists():
+        continue
+    q = '&'.join(f'{a}={b}' for a, b in params.items())
+    ok(p.obri(f'r=llistats&informe={k}&csv=1&{q}') == f.read_text(encoding='utf-8'), f"El CSV de l'informe «{k}» és idèntic al de PHP")
+ok(p.obri('r=repertori&csv=1') == (csvs / 'repertori.csv').read_text(encoding='utf-8'), 'El CSV del repertori és idèntic al de PHP')
+if r['subvencio']:
+    ok(p.obri(f"r=subvencio_relacio&id={r['subvencio']}&csv=1") == (csvs / 'subvencio.csv').read_text(encoding='utf-8'),
+       'La relació de despeses en CSV és idèntica a la de PHP')
+p.tanca()
+ri = rust('importa', str(bd), 'admin', 'contrasenya-llarga1', str(csvs))
+ok(ri['noves'] == 1 and ri['rols'] == 1, 'Rust importa un soci des d\'un CSV')
+p = PHP(c.dades)
+p.entra('admin', 'contrasenya-llarga1')
+h = p.obri('r=llista&e=socis&q=Importada')
+ok('Importada Rust' in h or 'Rust, Laia' in h, 'PHP veu el soci importat amb Rust')
 p.tanca()
 shutil.rmtree(c.dades, ignore_errors=True)
 

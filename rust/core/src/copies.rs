@@ -131,7 +131,7 @@ impl Compas {
         Ok(self.ultim_canvi()? > marca)
     }
 
-    fn xifrat_actiu(&self) -> Result<bool> {
+    pub(crate) fn xifrat_actiu(&self) -> Result<bool> {
         Ok(self.config("copia_xifra_clau")?.is_some() && self.config("copia_xifra_sal")?.is_some())
     }
 

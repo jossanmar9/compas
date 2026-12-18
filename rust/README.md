@@ -19,7 +19,12 @@ Versió nova de Compàs feta en **Rust** amb **Tauri**: un sol programa per a Wi
 - **Economia**: tarifes, domiciliacions (mandats SEPA, amb l'ordre de domiciliació per a imprimir), rebuts amb línies, **generació de rebuts** de quotes de soci i de l'escola (amb descomptes de soci, de germans i propis), cobrar, anul·lar i retornats, **remeses** amb el fitxer XML per al banc (idèntic al de PHP), rebuts per a imprimir i resum econòmic.
 - **Loteria**: sorteigs, entregues de paperets (talonaris sencers o solts, sense números repetits), diners per forma de pagament, el que s'ha de pagar a l'administració i participacions per a imprimir.
 - **Llibre de caixa**: moviments apuntats i, sense apuntar-los, rebuts cobrats, remeses, loteria i subvencions; saldo inicial, categories pròpies i exportació a CSV.
-- **La resta de l'entitat** amb les llistes, fitxes i formularis genèrics: agrupacions i membres, repertori (obres amb les agrupacions que les toquen i número d'arxiu proposat), instruments, cessions i manteniments, uniformes amb existències per talla, junta i reunions, documents amb el fitxer guardat dins de la base de dades, comunicats, subvencions (organismes, requisits, cobraments i despeses imputades), categories d'edat, activitats amb inscripcions i places, llicències, entitats federades i càrrecs de festa.
+- **La resta de l'entitat** amb les llistes, fitxes i formularis genèrics: agrupacions i membres, instruments, cessions i manteniments, uniformes amb existències per talla, reunions, documents amb el fitxer guardat dins de la base de dades, subvencions (organismes, requisits, cobraments i despeses imputades), categories d'edat, activitats amb inscripcions i places, llicències, entitats federades i càrrecs de festa.
+- **Pantalles pròpies**: **repertori** amb filtres, ordre natural, CSV i impressió; **junta directiva** amb l'historial, el mandat i el canvi de junta; **comunicats** (les adreces per a la còpia oculta i el registre del que s'ha enviat); el resum d'una subvenció amb **com es justifica**; el d'una activitat; **avisos** i pròximes activitats a la pantalla d'inici; i a la fitxa de cada persona, tot el que en penja i l'IBAN de la domiciliació.
+- **Documents per a imprimir o guardar en PDF**: certificats (de soci, de membre, de matrícula, de càrrec de festa, de la junta i d'un acord), convocatòries i actes, contracte de cessió (amb les dades del pare, la mare o el tutor/a si és menor), full de consentiment d'imatge, full d'alta de soci, registre RGPD, relació de despeses d'una subvenció (també en CSV) i llista d'inscrits d'una activitat. Els textos són els mateixos que els de PHP.
+- **Llistats i informes** (alumnes d'un grup, socis, músics, drets d'imatge, antiguitat, memòria anual, categories, llicències, federades i càrrecs de festa) per a imprimir i en CSV idèntic al de PHP, **etiquetes** adhesives i **fulls d'assistència** en Excel.
+- **Rebuts** de les inscripcions a una activitat i de les quotes de les entitats federades.
+- **Importació** de persones, socis, alumnes (amb el pare, la mare o el tutor/a i la domiciliació) i obres del repertori des d'Excel (.xlsx), LibreOffice (.ods) o CSV, amb revisió de duplicats abans d'importar i còpia de seguretat.
 - Textos en valencià i castellà, amb el vocabulari de cada tipus d'entitat (fallers, esportistes…).
 
 ## Com està fet
@@ -54,7 +59,6 @@ Per a desenvolupar la interfície amb recàrrega automàtica: `npm run dev` a `r
 
 ## Què falta (per ordre)
 
-1. Les pantalles pròpies que falten: repertori i assistència, documents per a imprimir (contracte de cessió, convocatòries i actes, certificats, RGPD, relació de despeses d'una subvenció, llista d'una activitat), enviament de comunicats i avisos de la pantalla d'inici.
-2. Importacions (CSV, ODS, XLSX) i llistats.
-3. Android.
-4. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.
+1. Provar-la a fons amb dades reals i arreglar el que no vaja com en PHP.
+2. Android.
+3. Quan tot estiga bé: publicar-la i que passe a ser la versió oficial.

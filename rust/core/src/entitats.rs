@@ -1066,6 +1066,28 @@ pub fn normalitza(tipus: &Tipus, v: &Value) -> Value {
     }
 }
 
+impl Compas {
+    /// Files d'una consulta qualsevol, com a mapes columna → valor
+    pub(crate) fn consulta(&self, sql: &str, p: impl rusqlite::Params) -> Result<Vec<Valors>> {
+        let mut st = self.conn.prepare(sql)?;
+        let noms: Vec<String> = st.column_names().iter().map(|s| s.to_string()).collect();
+        let mut files = st.query(p)?;
+        let mut v = vec![];
+        while let Some(r) = files.next()? {
+            let mut m = Valors::new();
+            for (i, n) in noms.iter().enumerate() {
+                m.insert(n.clone(), valor_json(r.get_ref(i)?));
+            }
+            v.push(m);
+        }
+        Ok(v)
+    }
+
+    pub(crate) fn consulta_una(&self, sql: &str, p: impl rusqlite::Params) -> Result<Option<Valors>> {
+        Ok(self.consulta(sql, p)?.into_iter().next())
+    }
+}
+
 fn valor_json(v: ValueRef) -> Value {
     match v {
         ValueRef::Null => Value::Null,

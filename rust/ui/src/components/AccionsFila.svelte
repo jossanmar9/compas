@@ -6,6 +6,8 @@
   import { enllac } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
   import { avisa, pot } from '../lib/sessio.svelte';
+  import { descarrega } from '../lib/descarrega';
+  import { vesA } from '../lib/rutes.svelte';
 
   let { entitat, fila, recarrega }: { entitat: string; fila: Fila; recarrega: () => void } = $props();
 
@@ -29,6 +31,24 @@
       if (!desti) return;
       await api.baixaDocument(id, desti);
       avisa(t('desat'));
+    } catch (x) {
+      avisa(comError(x).missatge, 'error');
+    }
+  }
+
+  // Acords d'una reunió, per al certificat d'un acord
+  const acords = $derived(
+    entitat === 'reunions'
+      ? String(fila.acords ?? '').split(/\r?\n/).map((l) => l.replace(/^\s*(\d+[.)-]|[-•*])\s*/, '').trim()).filter(Boolean)
+      : [],
+  );
+  let acord = $state(1);
+
+  async function duplica() {
+    try {
+      const nou = await api.duplicaSubvencio(id);
+      avisa(t('subv.duplicada'));
+      vesA('fila-form', { e: 'subvencions', id: nou });
     } catch (x) {
       avisa(comError(x).missatge, 'error');
     }
@@ -69,6 +89,32 @@
   <button class="secundari" onclick={baixa}>{t('doc.baixa')}</button>
 {:else if entitat === 'remeses'}
   <a class="boto" href={enllac('remesa', { id })}>{t('remesa.obri')}</a>
+{:else if entitat === 'membres' || entitat === 'matricules' || entitat === 'carrecs_festa'}
+  <a class="boto secundari" href={enllac('imprimeix', { doc: 'certificat', tipus: entitat === 'membres' ? 'membre' : entitat === 'matricules' ? 'matricula' : 'carrec_festa', id })}>{t('cert.boto')}</a>
+{:else if entitat === 'cessions'}
+  <a class="boto secundari" href={enllac('imprimeix', { doc: 'cessio', id })}>{t('cessio.boto')}</a>
+{:else if entitat === 'reunions'}
+  <a class="boto secundari" href={enllac('imprimeix', { doc: 'reunio', tipus: 'convocatoria', id })}>{t('reunio.convocatoria')}</a>
+  <a class="boto secundari" href={enllac('imprimeix', { doc: 'reunio', tipus: 'acta', id })}>{t('reunio.acta')}</a>
+  {#if acords.length}
+    <span class="en-linia">
+      <select bind:value={acord} aria-label={t('camp.acords')}>
+        {#each acords as a, i}<option value={i + 1}>{i + 1}. {a.length > 60 ? a.slice(0, 59) + '…' : a}</option>{/each}
+      </select>
+      <a class="boto secundari" href={enllac('imprimeix', { doc: 'reunio', tipus: 'certificat', id, acord })}>{t('reunio.certificat')}</a>
+    </span>
+  {/if}
+{:else if entitat === 'subvencions'}
+  <a class="boto secundari" href={enllac('imprimeix', { doc: 'subvencio', id })}>{t('subv.relacio')}</a>
+  <button class="secundari" onclick={() => descarrega((d) => api.csvSubvencio(id, d))}>{t('subv.relacio_csv')}</button>
+  {#if edita}
+    <button class="secundari" title={t('subv.duplica_ajuda')} onclick={duplica}>{t('subv.duplica', (Number(fila.exercici) || new Date().getFullYear()) + 1)}</button>
+  {/if}
+{:else if entitat === 'activitats'}
+  <a class="boto secundari" href={enllac('imprimeix', { doc: 'activitat', id })}>{t('act.llista_inscrits')}</a>
+  {#if edita}<a class="boto secundari" href={enllac('genera-rebuts', { tipus: 'activitat', activitat: id })}>{t('act.crea_rebuts')}</a>{/if}
+{:else if entitat === 'agrupacions' && pot('dades.exporta')}
+  <button class="secundari" onclick={() => descarrega((d) => api.assistencia(id, d))}>{t('assist.boto')}</button>
 {/if}
 
 {#if pagant}
@@ -84,6 +130,8 @@
 {/if}
 
 <style>
+  .en-linia { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .en-linia select { max-width: 320px; }
   .pagament { flex-basis: 100%; order: 99; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 14px; }
   .pagament label { display: grid; gap: 4px; font-weight: 700; }
 </style>

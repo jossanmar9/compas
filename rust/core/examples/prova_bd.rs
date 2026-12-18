@@ -258,6 +258,99 @@ fn main() {
             c.desa_fitxer_document(doc, std::path::Path::new(&a[5])).unwrap();
             serde_json::json!({"comptes": comptes, "obra": obra, "doc": doc})
         }
+        "documents" => {
+            // Tots els documents per a imprimir, els informes i les pantalles noves, amb la primera fila de cada taula
+            use compas_core::documents::DemandaDocument;
+            use compas_core::informes::Params;
+            c.entra(&a[3], &a[4]).expect("entrar");
+            let id = |c: &Compas, sql: &str| -> Option<i64> { c.conn().query_row(sql, [], |r| r.get(0)).ok() };
+            let mut docs = serde_json::Map::new();
+            let mut errors = vec![];
+            let demandes: Vec<(&str, DemandaDocument)> = vec![
+                ("consentiment", DemandaDocument { doc: "consentiment".into(), persona: id(&c, "SELECT persona_id FROM alumnes LIMIT 1"), ..Default::default() }),
+                ("cert_soci", DemandaDocument { doc: "certificat".into(), tipus: Some("soci".into()), id: id(&c, "SELECT id FROM socis LIMIT 1"), ..Default::default() }),
+                ("cert_membre", DemandaDocument { doc: "certificat".into(), tipus: Some("membre".into()), id: id(&c, "SELECT id FROM membres LIMIT 1"), ..Default::default() }),
+                ("cert_matricula", DemandaDocument { doc: "certificat".into(), tipus: Some("matricula".into()), id: id(&c, "SELECT id FROM matricules LIMIT 1"), ..Default::default() }),
+                ("junta", DemandaDocument { doc: "junta".into(), ..Default::default() }),
+                ("acta", DemandaDocument { doc: "reunio".into(), tipus: Some("acta".into()), id: id(&c, "SELECT id FROM reunions LIMIT 1"), ..Default::default() }),
+                ("convocatoria", DemandaDocument { doc: "reunio".into(), tipus: Some("convocatoria".into()), id: id(&c, "SELECT id FROM reunions LIMIT 1"), ..Default::default() }),
+                ("cert_acord", DemandaDocument { doc: "reunio".into(), tipus: Some("certificat".into()), acord: Some(1), id: id(&c, "SELECT id FROM reunions LIMIT 1"), ..Default::default() }),
+                ("cessio", DemandaDocument { doc: "cessio".into(), id: id(&c, "SELECT c.id FROM cessions c JOIN persones p ON p.id = c.persona_id ORDER BY p.data_naixement DESC LIMIT 1"), ..Default::default() }),
+                ("full_alta", DemandaDocument { doc: "full_alta".into(), ..Default::default() }),
+                ("rgpd", DemandaDocument { doc: "rgpd".into(), ..Default::default() }),
+                ("subvencio", DemandaDocument { doc: "subvencio".into(), id: id(&c, "SELECT subvencio_id FROM subvencio_despeses LIMIT 1").or(id(&c, "SELECT id FROM subvencions LIMIT 1")), ..Default::default() }),
+                ("activitat", DemandaDocument { doc: "activitat".into(), id: id(&c, "SELECT activitat_id FROM activitat_inscripcions LIMIT 1").or(id(&c, "SELECT id FROM activitats LIMIT 1")), ..Default::default() }),
+            ];
+            for (k, d) in demandes {
+                let ids = serde_json::json!({ "id": d.id, "persona": d.persona });
+                match c.document(&d) {
+                    Ok(x) => {
+                        docs.insert(k.into(), serde_json::json!({ "ids": ids, "doc": x }));
+                    }
+                    Err(e) => errors.push(format!("{k}: {e}")),
+                }
+            }
+            let dir = a.get(5).map(std::path::PathBuf::from);
+            let mut informes = serde_json::Map::new();
+            let mut params_usats = serde_json::Map::new();
+            let claus: Vec<String> = c.informes().iter().map(|i| i.clau.to_string()).collect();
+            for k in &claus {
+                if k == "etiquetes" {
+                    continue;
+                }
+                let mut p = Params::new();
+                if let Some(g) = id(&c, "SELECT grup_id FROM matricula_grups LIMIT 1") {
+                    p.insert("grup".into(), g.to_string());
+                }
+                if let Some(g) = id(&c, "SELECT agrupacio_id FROM membres LIMIT 1") {
+                    p.insert("agrupacio".into(), g.to_string());
+                }
+                match c.informe(k, &p) {
+                    Ok(x) => {
+                        informes.insert(k.clone(), serde_json::to_value(&x).unwrap());
+                        params_usats.insert(k.clone(), serde_json::to_value(&p).unwrap());
+                        if x.informe.is_some() {
+                            let (_, csv) = c.csv_informe(k, &p).unwrap_or_else(|e| panic!("csv {k}: {e}"));
+                            if let Some(d) = &dir {
+                                std::fs::write(d.join(format!("informe-{k}.csv")), csv).unwrap();
+                            }
+                            c.doc_informe(k, &p).unwrap_or_else(|e| panic!("doc {k}: {e}"));
+                        }
+                    }
+                    Err(e) => errors.push(format!("informe {k}: {e}")),
+                }
+            }
+            let etiquetes = c.doc_etiquetes("totes", "3x8", 2, false, true).map(|d| d.fulls.len()).unwrap_or(0);
+            let (nom_xlsx, xlsx) = c.assistencia(None, None).unwrap_or_default();
+            if !xlsx.is_empty() {
+                std::fs::write(std::env::temp_dir().join(&nom_xlsx), &xlsx).ok();
+            }
+            let repertori = c.repertori(&Default::default()).map(|r| serde_json::to_value(r).unwrap()).unwrap_or_default();
+            let mut subvencio = None;
+            if let Some(d) = &dir {
+                if let Ok((_, csv)) = c.csv_repertori(&Default::default()) {
+                    std::fs::write(d.join("repertori.csv"), csv).unwrap();
+                }
+                subvencio = id(&c, "SELECT subvencio_id FROM subvencio_despeses LIMIT 1");
+                if let Some(s) = subvencio {
+                    std::fs::write(d.join("subvencio.csv"), c.csv_subvencio(s).unwrap().1).unwrap();
+                }
+            }
+            let inici = serde_json::to_value(c.inici().unwrap()).unwrap();
+            let junta = serde_json::to_value(c.junta().unwrap()).unwrap();
+            let com = serde_json::to_value(c.destinataris(None).unwrap()).unwrap();
+            serde_json::json!({ "docs": docs, "informes": informes, "errors": errors, "etiquetes": etiquetes,
+                "xlsx": nom_xlsx, "mida_xlsx": xlsx.len(), "repertori": repertori, "params": params_usats, "subvencio": subvencio, "inici": inici, "junta": junta, "comunicats": com })
+        }
+        "importa" => {
+            // Importa uns socis des d'un CSV, com ho faria la persona
+            c.entra(&a[3], &a[4]).expect("entrar");
+            let f = std::path::Path::new(&a[5]).join("importa.csv");
+            std::fs::write(&f, "Nom i cognoms;Naixement;DNI;Telèfon;Nº\nImportada Rust, Laia;03/04/1990;11223344B;611222333;\n").unwrap();
+            let imp = c.llegeix_importacio(&f, "socis", true).unwrap();
+            let r = c.executa_importacio(&imp, &[]).unwrap();
+            serde_json::json!({ "noves": r.noves, "rols": r.rols })
+        }
         _ => panic!("ordre desconeguda"),
     };
     println!("{r}");

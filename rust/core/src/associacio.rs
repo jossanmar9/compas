@@ -49,7 +49,7 @@ pub const FITXERS_PERMESOS: [(&str, &str); 12] = [
     ("csv", "text/csv"),
 ];
 pub const MIDA_DOCUMENT_MB: u64 = 20;
-const ESTATS_OBRA: [&str; 4] = ["complet", "incomplet", "en_revisio", "retirat"];
+pub const ESTATS_OBRA: [&str; 4] = ["complet", "incomplet", "en_revisio", "retirat"];
 const TIPUS_UNIFORMES: [&str; 9] = [
     "samarreta",
     "polo",
@@ -109,7 +109,7 @@ fn i(f: &Valors, k: &str) -> Option<i64> {
 fn n(f: &Valors, k: &str) -> Option<f64> {
     f.get(k).and_then(Value::as_f64)
 }
-fn d_mes(dies: i64) -> String {
+pub(crate) fn d_mes(dies: i64) -> String {
     (Local::now().date_naive() + Duration::days(dies)).to_string()
 }
 

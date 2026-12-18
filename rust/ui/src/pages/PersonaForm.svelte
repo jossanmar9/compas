@@ -3,7 +3,7 @@
   import { api, comError, type Persona, type PersonaFitxa } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
-  import { avisa } from '../lib/sessio.svelte';
+  import { avisa, modul, pot } from '../lib/sessio.svelte';
   import Camp from '../components/Camp.svelte';
 
   let { id }: { id: number | null } = $props();
@@ -118,6 +118,11 @@
       <input id="consentiment_data" type="date" bind:value={p.consentiment_data} />
     </Camp>
   </div>
+  {#if pot('economia.edit') && modul('economia')}
+    <Camp id="iban" etiqueta={t('camp.iban')} ajuda={t('ajuda.iban_persona')} error={err('iban')}>
+      <input id="iban" bind:value={p.iban} autocomplete="off" spellcheck="false" />
+    </Camp>
+  {/if}
   <Camp id="observacions" etiqueta={t('camp.observacions')}>
     <textarea id="observacions" bind:value={p.observacions}></textarea>
   </Camp>

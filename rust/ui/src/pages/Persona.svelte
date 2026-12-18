@@ -6,13 +6,16 @@
   import { confirma } from '../lib/dialeg';
   import { avisa, modul, pot } from '../lib/sessio.svelte';
   import NumeroSoci from '../components/NumeroSoci.svelte';
+  import FillsPersona from '../components/FillsPersona.svelte';
 
   let { id }: { id: number } = $props();
   let p = $state<PersonaFitxa | null>(null);
   let error = $state('');
 
+  let cessions = $state<[number, string][]>([]);
   $effect(() => {
     api.persona(id).then((r) => (p = r)).catch((e) => (error = comError(e).missatge));
+    api.cessionsActives(id).then((r) => (cessions = r)).catch(() => (cessions = []));
   });
 
   async function elimina() {
@@ -106,9 +109,16 @@
       {#if !p.perfils.some((f) => f.tipus === 'alumnes') && pot('escola.edit') && modul('escola')}
         <a class="boto secundari" href={enllac('alta-alumne', { persona: id })}>{t('app.fes_alumne')}</a>
       {/if}
+      <h2 class="docs">{t('app.documents')}</h2>
+      <div class="docs-llista">
+        <a href={enllac('imprimeix', { doc: 'consentiment', persona: id })}>{t('consent.full')}</a>
+        {#if soci && pot('socis.view')}<a href={enllac('imprimeix', { doc: 'certificat', tipus: 'soci', id: soci.id })}>{t('cert.boto')} ({t('ent1.socis').toLowerCase()})</a>{/if}
+        {#each cessions as [cid, text]}<a href={enllac('imprimeix', { doc: 'cessio', id: cid })}>{text}</a>{/each}
+      </div>
       {#if p.creat}<p class="suau metadades">{t('app.creat')}: {dataLlegible(p.creat)}{#if p.modificat}<br />{t('app.modificat')}: {dataLlegible(p.modificat)}{/if}</p>{/if}
     </aside>
   </div>
+  <FillsPersona {id} />
 {/if}
 
 <style>
@@ -127,6 +137,8 @@
   .perfils .boto + .boto { margin-top: 8px; }
   .perfils ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
   .perfils ul:empty { display: none; }
+  .docs { margin: 20px 0 8px; font-size: 1rem; }
+  .docs-llista { display: grid; gap: 6px; }
   .metadades { font-size: .8125rem; margin: 18px 0 0; }
   @media (max-width: 860px) { .fitxa { grid-template-columns: 1fr; } .perfils { order: -1; } }
 </style>
