@@ -655,8 +655,28 @@ fn resum_loteria(app: State<App>, id: i64) -> R<ResumLoteria> {
 }
 
 #[tauri::command]
-fn entrega_loteria(app: State<App>, id: i64, persona: Option<i64>, quants: i64, des_de: Option<i64>) -> R<String> {
+fn entrega_loteria(app: State<App>, id: i64, persona: Option<i64>, quants: i64, des_de: Option<i64>) -> R<(String, i64)> {
     bloqueja(&app).entrega_loteria(id, persona, quants, des_de)
+}
+
+#[tauri::command]
+fn cerca_global(app: State<App>, text: String) -> R<Vec<compas_core::cerca::ResultatCerca>> {
+    bloqueja(&app).cerca_global(&text)
+}
+
+#[tauri::command]
+fn primers_passos(app: State<App>) -> R<compas_core::cerca::PrimersPassos> {
+    bloqueja(&app).primers_passos()
+}
+
+#[tauri::command]
+fn amaga_primers_passos(app: State<App>, amaga: bool) -> R<()> {
+    bloqueja(&app).amaga_primers_passos(amaga)
+}
+
+#[tauri::command]
+fn desfes_entrega(app: State<App>, id: i64) -> R<()> {
+    bloqueja(&app).desfes_entrega(id)
 }
 
 #[tauri::command]
@@ -802,6 +822,10 @@ pub fn run() {
             cessions_actives,
             inici,
             obri_correu,
+            desfes_entrega,
+            cerca_global,
+            primers_passos,
+            amaga_primers_passos,
             tipus_importacio,
             camps_importacio,
             llegeix_importacio,

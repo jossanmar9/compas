@@ -13,6 +13,20 @@
   let error = $state('');
 
   let cessions = $state<[number, string][]>([]);
+  // El que es pot fer amb esta persona sense eixir de la fitxa (segons els permisos i els mòduls)
+  const accions = $derived(
+    [
+      { e: 'membres', clau: 'app.accio_membre', cap: 'agrupacions.edit', m: 'agrupacions' },
+      { e: 'cessions', clau: 'app.accio_cessio', cap: 'instruments.edit', m: 'instruments' },
+      { e: 'uniforme_lliuraments', clau: 'app.accio_uniforme', cap: 'instruments.edit', m: 'uniformes' },
+      { e: 'activitat_inscripcions', clau: 'app.accio_activitat', cap: 'societat.edit', m: 'activitats' },
+      { e: 'rebuts', clau: 'app.accio_rebut', cap: 'economia.edit', m: 'economia' },
+      { e: 'loteria_entregues', clau: 'app.accio_loteria', cap: 'economia.edit', m: 'loteria' },
+      { e: 'carrecs', clau: 'app.accio_carrec', cap: 'societat.edit', m: 'junta' },
+      { e: 'llicencies', clau: 'app.accio_llicencia', cap: 'socis.edit', m: 'llicencies' },
+      { e: 'professors', clau: 'app.accio_professor', cap: 'escola.edit', m: 'escola' },
+    ].filter((a) => pot(a.cap) && modul(a.m) && !(a.e === 'professors' && p?.perfils.some((f) => f.tipus === 'professors'))),
+  );
   $effect(() => {
     api.persona(id).then((r) => (p = r)).catch((e) => (error = comError(e).missatge));
     api.cessionsActives(id).then((r) => (cessions = r)).catch(() => (cessions = []));
@@ -109,6 +123,12 @@
       {#if !p.perfils.some((f) => f.tipus === 'alumnes') && pot('escola.edit') && modul('escola')}
         <a class="boto secundari" href={enllac('alta-alumne', { persona: id })}>{t('app.fes_alumne')}</a>
       {/if}
+      {#if accions.length}
+        <h2 class="docs">{t('app.que_fer')}</h2>
+        <ul class="que-fer">
+          {#each accions as a}<li><a href={enllac('fila-form', { e: a.e, f_persona_id: id, torna_e: 'persones', torna_id: id })}>+ {t(a.clau)}</a></li>{/each}
+        </ul>
+      {/if}
       <h2 class="docs">{t('app.documents')}</h2>
       <div class="docs-llista">
         <a href={enllac('imprimeix', { doc: 'consentiment', persona: id })}>{t('consent.full')}</a>
@@ -138,6 +158,7 @@
   .perfils ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
   .perfils ul:empty { display: none; }
   .docs { margin: 20px 0 8px; font-size: 1rem; }
+  .que-fer { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
   .docs-llista { display: grid; gap: 6px; }
   .metadades { font-size: .8125rem; margin: 18px 0 0; }
   @media (max-width: 860px) { .fitxa { grid-template-columns: 1fr; } .perfils { order: -1; } }

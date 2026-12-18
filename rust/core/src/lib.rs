@@ -7,6 +7,7 @@
 
 pub mod associacio;
 pub mod caixa;
+pub mod cerca;
 pub mod documents;
 pub mod configuracio;
 pub mod copies;

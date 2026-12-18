@@ -489,6 +489,8 @@ pub struct Esquema {
     pub camps: Vec<CampEsquema>,
     pub filtres: Vec<(String, String)>,
     pub fills: Vec<(String, String, String)>,
+    /// Fitxes de les quals penja: (entitat, camp que hi apunta)
+    pub pares: Vec<(String, String)>,
     pub persona: bool,
     pub pot_editar: bool,
     /// Columnes calculades: (nom, etiqueta)
@@ -598,6 +600,10 @@ impl Compas {
                 .fills
                 .iter()
                 .map(|(f, c)| (f.to_string(), c.to_string(), self.t(&format!("ent.{f}"))))
+                .collect(),
+            pares: entitats()
+                .iter()
+                .flat_map(|p| p.fills.iter().filter(|(f, _)| *f == e.nom).map(move |(_, c)| (p.nom.to_string(), c.to_string())))
                 .collect(),
             persona: e.persona,
             pot_editar: self.pot(&format!("{}.edit", e.cap)),

@@ -397,8 +397,11 @@ fn loteria() {
         Err(Error::Validacio { .. })
     ));
     let p = persona(&mut c, "Rosa", "1970-01-01");
-    let m = c.entrega_loteria(lo, Some(p), 50, None).unwrap();
+    let (m, _) = c.entrega_loteria(lo, Some(p), 50, None).unwrap();
     assert!(m.contains("0001"), "{m}");
+    // Una entrega feta per error es pot desfer (i els números tornen a quedar lliures)
+    let (_, per_error) = c.entrega_loteria(lo, None, 5, None).unwrap();
+    c.desfes_entrega(per_error).unwrap();
     // El següent lliure i el solapament
     c.entrega_loteria(lo, None, 10, None).unwrap();
     let err = c.entrega_loteria(lo, None, 10, Some(45)).unwrap_err();

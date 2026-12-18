@@ -16,6 +16,8 @@
   let quants = $state('');
   let desDe = $state('');
   let errEntrega = $state('');
+  // L'última entrega, per si s'ha fet per error i es vol desfer
+  let ultima = $state<{ missatge: string; id: number } | null>(null);
 
   const carrega = () => api.resumLoteria(id).then((x) => {
     r = x;
@@ -42,10 +44,22 @@
       return;
     }
     try {
-      avisa(await api.entregaLoteria(id, caixa ? null : persona!.id, Number(quants), desDe ? Number(desDe) : null));
+      const [missatge, eid] = await api.entregaLoteria(id, caixa ? null : persona!.id, Number(quants), desDe ? Number(desDe) : null);
+      ultima = { missatge, id: eid };
       persona = null;
       caixa = false;
       desDe = '';
+      carrega();
+    } catch (x) {
+      errEntrega = comError(x).missatge;
+    }
+  }
+  async function desfes() {
+    if (!ultima) return;
+    try {
+      await api.desfesEntrega(ultima.id);
+      avisa(t('loteria.desfeta'));
+      ultima = null;
       carrega();
     } catch (x) {
       errEntrega = comError(x).missatge;
@@ -104,6 +118,12 @@
   {#if pot('economia.edit')}
     <section class="superficie entrega">
       <h2>{t('loteria.entrega')}</h2>
+      {#if ultima}
+        <div class="avis ok desfer" role="status">
+          <span>{ultima.missatge}</span>
+          <button type="button" class="secundari" onclick={desfes}>{t('loteria.desfes')}</button>
+        </div>
+      {/if}
       <form onsubmit={entrega}>
         <div class="fila-camps">
           <div class="camp">
@@ -163,6 +183,7 @@
 {/if}
 
 <style>
+  .desfer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .tornar { margin: 0 0 6px; font-size: .9375rem; }
   .subt { margin: 6px 0 0; max-width: 70ch; }
   .dues { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; align-items: start; }

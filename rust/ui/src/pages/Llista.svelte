@@ -5,6 +5,7 @@
   import { enllac, ruta, vesA } from '../lib/rutes.svelte';
   import { pot } from '../lib/sessio.svelte';
   import { descarrega } from '../lib/descarrega';
+  import { enllacFitxa } from '../lib/molles';
 
   let { entitat, filtreInicial = '' }: { entitat: string; filtreInicial?: string } = $props();
 
@@ -62,20 +63,20 @@
           <a class="boto" href={enllac('alta-alumne')}>{t('altaal.titol', deNom(esquema.titol1.toLowerCase()))}</a>
           <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>{t('app.de_persona_existent')}</a>
         {:else if entitat === 'subvencions'}
-          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>+ {esquema.titol1}</a>
           <a class="boto secundari" href={enllac('llista', { e: 'organismes' })}>{t('ent.organismes')}</a>
           <a class="boto secundari" href={enllac('llista', { e: 'requisits_justificacio' })}>{t('ent.requisits_justificacio')}</a>
         {:else if entitat === 'obres'}
-          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>+ {esquema.titol1}</a>
           <a class="boto secundari" href={enllac('llista', { e: 'tipus_obres' })}>{t('ent.tipus_obres')}</a>
         {:else if entitat === 'loteries'}
-          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>+ {esquema.titol1}</a>
           <a class="boto secundari" href={enllac('llista', { e: 'formes_pagament' })}>{t('ent.formes_pagament')}</a>
         {:else if entitat === 'rebuts'}
           <a class="boto" href={enllac('genera-rebuts')}>{t('genera.titol')}</a>
-          <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>+ {esquema.titol1}</a>
         {:else}
-          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>+ {esquema.titol1}</a>
         {/if}
       </div>
     {/if}
@@ -103,12 +104,12 @@
         </thead>
         <tbody>
           {#each dades.files as f}
-            <tr onclick={() => vesA('fila', { e: entitat, id: Number(f.id) })}>
-              {#if esquema.persona}<td><a href={enllac('fila', { e: entitat, id: Number(f.id) })}>{f._persona}</a></td>{/if}
+            <tr onclick={() => (location.hash = enllacFitxa(entitat, Number(f.id)).replace(/^#/, ''))}>
+              {#if esquema.persona}<td><a href={enllacFitxa(entitat, Number(f.id))}>{f._persona}</a></td>{/if}
               {#each columnes as c, i}
                 <td class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:secundaria={i === (esquema.persona ? 0 : 1)} class:num={c.euros}>
                   {#if i === 0 && !esquema.persona}
-                    <a href={enllac('fila', { e: entitat, id: Number(f.id) })}>{valorLlegible(f, c) || '—'}</a>
+                    <a href={enllacFitxa(entitat, Number(f.id))}>{valorLlegible(f, c) || '—'}</a>
                   {:else}{valorLlegible(f, c)}{/if}
                 </td>
               {/each}

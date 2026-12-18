@@ -39,6 +39,9 @@
   import Comunicats from './pages/Comunicats.svelte';
   import Repertori from './pages/Repertori.svelte';
   import Importa from './pages/Importa.svelte';
+  import Ajustos from './pages/Ajustos.svelte';
+  import CercaGlobal from './components/CercaGlobal.svelte';
+  import Ajuda from './components/Ajuda.svelte';
 
   let error = $state('');
   let menuObert = $state(false);
@@ -63,12 +66,11 @@
 
   // El menú, com el de PHP: entrades soltes i grups que es pleguen. [ruta, text, capacitat, mòdul]
   type Entrada = { ruta: string; clau: string; cap: string; modul?: string };
+  // Al menú, només el que es fa sovint; el que es prepara una vegada (quotes, tipus, cursos…) és a «Llistes i opcions»
   const menu: (Entrada | { grup: string; entrades: Entrada[] })[] = [
     { ruta: 'inici', clau: 'menu.inici', cap: '' },
     { ruta: 'persones', clau: 'ent.persones', cap: 'persones.view' },
     { ruta: 'socis', clau: 'ent.socis', cap: 'socis.view' },
-    { ruta: 'llista:llicencies', clau: 'ent.llicencies', cap: 'socis.view', modul: 'llicencies' },
-    { ruta: 'llista:entitats_federades', clau: 'ent.entitats_federades', cap: 'socis.view', modul: 'entitats' },
     {
       grup: 'menu.escola',
       entrades: [
@@ -78,9 +80,6 @@
         { ruta: 'horari', clau: 'menu.horari', cap: 'escola.view', modul: 'escola' },
         { ruta: 'notes', clau: 'menu.notes', cap: 'escola.notes', modul: 'escola' },
         { ruta: 'butlletins', clau: 'menu.butlletins', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'llista:cursos', clau: 'ent.cursos', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'llista:assignatures', clau: 'ent.assignatures', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'llista:aules', clau: 'ent.aules', cap: 'escola.view', modul: 'escola' },
       ],
     },
     {
@@ -89,11 +88,6 @@
         { ruta: 'llista:agrupacions', clau: 'ent.agrupacions', cap: 'agrupacions.view', modul: 'agrupacions' },
         { ruta: 'llista:membres', clau: 'ent.membres', cap: 'agrupacions.view', modul: 'agrupacions' },
         { ruta: 'repertori', clau: 'menu.repertori', cap: 'agrupacions.view', modul: 'repertori' },
-      ],
-    },
-    {
-      grup: 'menu.material',
-      entrades: [
         { ruta: 'llista:instruments', clau: 'ent.instruments', cap: 'instruments.view', modul: 'instruments' },
         { ruta: 'llista:cessions', clau: 'ent.cessions', cap: 'instruments.view', modul: 'instruments' },
         { ruta: 'llista:uniformes', clau: 'menu.uniformes', cap: 'instruments.view', modul: 'uniformes' },
@@ -106,23 +100,22 @@
         { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia' },
         { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia' },
         { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia' },
-        { ruta: 'llista:tarifes', clau: 'ent.tarifes', cap: 'economia.view', modul: 'economia' },
+        { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
         { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria' },
         { ruta: 'llista:subvencions', clau: 'ent.subvencions', cap: 'economia.view', modul: 'subvencions' },
-        { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
-        { ruta: 'llista:moviments', clau: 'ent.moviments', cap: 'economia.view', modul: 'caixa' },
       ],
     },
     {
       grup: 'menu.societat',
       entrades: [
         { ruta: 'llista:activitats', clau: 'ent.activitats', cap: 'societat.view', modul: 'activitats' },
+        { ruta: 'comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats' },
         { ruta: 'junta', clau: 'menu.junta', cap: 'societat.view', modul: 'junta' },
-        { ruta: 'llista:carrecs_festa', clau: 'ent.carrecs_festa', cap: 'societat.view', modul: 'carrecs_festa' },
         { ruta: 'llista:reunions', clau: 'ent.reunions', cap: 'societat.view', modul: 'junta' },
         { ruta: 'llista:documents', clau: 'ent.documents', cap: 'societat.view', modul: 'documents' },
-        { ruta: 'comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats' },
-        { ruta: 'llista:categories', clau: 'ent.categories', cap: 'socis.view' },
+        { ruta: 'llista:llicencies', clau: 'ent.llicencies', cap: 'socis.view', modul: 'llicencies' },
+        { ruta: 'llista:entitats_federades', clau: 'ent.entitats_federades', cap: 'socis.view', modul: 'entitats' },
+        { ruta: 'llista:carrecs_festa', clau: 'ent.carrecs_festa', cap: 'societat.view', modul: 'carrecs_festa' },
       ],
     },
     {
@@ -132,14 +125,7 @@
         { ruta: 'importa', clau: 'menu.importa', cap: 'persones.edit' },
       ],
     },
-    {
-      grup: 'app.administracio',
-      entrades: [
-        { ruta: 'usuaris', clau: 'menu.usuaris', cap: 'usuaris.manage' },
-        { ruta: 'copies', clau: 'menu.copia', cap: 'copia.manage' },
-        { ruta: 'configuracio', clau: 'menu.configuracio', cap: 'config.manage' },
-      ],
-    },
+    { ruta: 'ajustos', clau: 'menu.ajustos', cap: '' },
   ];
   const visible = (m: Entrada) => (!m.cap || !!app.estat?.usuari?.capacitats.includes(m.cap)) && (!m.modul || modul(m.modul));
   // Grups plegats (es recorda en este equip)
@@ -160,26 +146,29 @@
   }
   // Les entitats sense entrada pròpia al menú pengen d'una altra
   const pare: Record<string, string> = {
-    matricules: 'alumnes', tutories: 'alumnes', periodes: 'cursos', horaris: 'grups', matricula_grups: 'grups',
-    rebut_linies: 'rebuts', remeses: 'remeses', loteria_entregues: 'loteries', formes_pagament: 'loteries', categories_caixa: 'moviments',
-    manteniments: 'instruments', uniforme_compres: 'uniformes', uniforme_lliuraments: 'uniformes', tipus_obres: 'obres', organismes: 'subvencions',
-    requisits_justificacio: 'subvencions', subvencio_cobraments: 'subvencions', subvencio_despeses: 'subvencions', activitat_inscripcions: 'activitats',
-    tipus_socis: 'socis',
+    matricules: 'alumnes', tutories: 'alumnes', periodes: 'ajustos', horaris: 'grups', matricula_grups: 'grups',
+    rebut_linies: 'rebuts', remeses: 'remeses', loteria_entregues: 'loteries', formes_pagament: 'ajustos', categories_caixa: 'ajustos',
+    manteniments: 'instruments', uniforme_compres: 'uniformes', uniforme_lliuraments: 'uniformes', tipus_obres: 'ajustos', organismes: 'ajustos',
+    requisits_justificacio: 'ajustos', subvencio_cobraments: 'subvencions', subvencio_despeses: 'subvencions', activitat_inscripcions: 'activitats',
+    tipus_socis: 'ajustos', categories: 'ajustos', tarifes: 'ajustos', moviments: 'ajustos', cursos: 'ajustos', assignatures: 'ajustos',
+    aules: 'ajustos',
   };
   const seccioDe: Record<string, string> = {
-    'alta-alumne': 'llista:alumnes', 'passa-curs': 'llista:cursos', 'genera-rebuts': 'llista:rebuts', remesa: 'remeses',
-    'config-economia': 'economia', loteria: 'llista:loteries',
+    'alta-alumne': 'llista:alumnes', 'passa-curs': 'ajustos', configuracio: 'ajustos', usuaris: 'ajustos', copies: 'ajustos', 'genera-rebuts': 'llista:rebuts', remesa: 'remeses',
+    'config-economia': 'ajustos', loteria: 'llista:loteries',
   };
   // Les entitats que tenen una pantalla pròpia al menú
-  const seccioEntitat: Record<string, string> = { obres: 'repertori', tipus_obres: 'repertori', carrecs: 'junta', comunicats: 'comunicats', remeses: 'remeses' };
+  const seccioEntitat: Record<string, string> = { obres: 'repertori', carrecs: 'junta', comunicats: 'comunicats', remeses: 'remeses', ajustos: 'ajustos' };
   const href = (r: string) => (r.startsWith('llista:') ? enllac('llista', { e: r.slice(7) }) : enllac(r));
   // Pàgina activa al menú (les fitxes pengen de la seua llista)
   const seccio = $derived(
     ['llista', 'fila', 'fila-form'].includes(ruta.nom)
       ? (seccioEntitat[pare[ruta.params.e] ?? ruta.params.e] ?? 'llista:' + (pare[ruta.params.e] ?? ruta.params.e))
       : seccioDe[ruta.nom] ? seccioDe[ruta.nom]
-      : ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
+      : ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'ajustos' : ruta.nom,
   );
+  // L'ajuda de cada pantalla: les llistes i fitxes, per entitat
+  const clauAjuda = $derived(['llista', 'fila', 'fila-form'].includes(ruta.nom) ? 'e.' + ruta.params.e : ruta.nom);
   $effect(() => {
     ruta.nom;
     menuObert = false;
@@ -241,6 +230,15 @@
     </nav>
     {#if menuObert}<button class="tel" aria-label={t('app.tanca_menu')} onclick={() => (menuObert = false)}></button>{/if}
     <main id="contingut" tabindex="-1">
+      {#if ruta.nom !== 'imprimeix'}
+        <div class="barra-dalt no-imprimeix">
+          {#if ruta.nom !== 'inici'}
+            <button class="enllac arrere" onclick={() => history.back()}><span aria-hidden="true">←</span> {t('app.arrere')}</button>
+          {/if}
+          {#if ruta.nom !== 'inici'}<CercaGlobal />{/if}
+          <Ajuda clau={clauAjuda} />
+        </div>
+      {/if}
       {#if app.avis}
         <div class="avis {app.avis.tipus}" role="status">{app.avis.text}</div>
       {/if}
@@ -275,6 +273,7 @@
       {:else if ruta.nom === 'comunicats'}<Comunicats />
       {:else if ruta.nom === 'repertori'}<Repertori />
       {:else if ruta.nom === 'importa'}<Importa />
+      {:else if ruta.nom === 'ajustos'}<Ajustos />
       {:else}<Inici />{/if}
     </main>
   </div>
@@ -311,6 +310,9 @@
   .peu-rail button { color: #c9d4e4; margin-right: 10px; }
   main#contingut { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1180px; width: 100%; outline: none; }
   .barra-mobil { display: none; }
+  .barra-dalt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; margin: -12px 0 24px; }
+  .arrere { color: var(--suau); text-decoration: none; padding: 8px 4px; margin-right: auto; }
+  .arrere:hover { color: var(--tinta); }
 
   @media (max-width: 760px) {
     .marc { grid-template-columns: 1fr; }

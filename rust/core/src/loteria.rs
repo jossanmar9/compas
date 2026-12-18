@@ -557,7 +557,8 @@ impl Compas {
     }
 
     /// Entrega paperets a una persona (o els ven a la caixa, sense persona). Sense primer número, el següent lliure.
-    pub fn entrega_loteria(&mut self, id: i64, persona: Option<i64>, quants: i64, des_de: Option<i64>) -> Result<String> {
+    /// Retorna el missatge i l'id de l'entrega (per a poder desfer-la)
+    pub fn entrega_loteria(&mut self, id: i64, persona: Option<i64>, quants: i64, des_de: Option<i64>) -> Result<(String, i64)> {
         self.requereix("economia.edit")?;
         let lo = self.loteria(id)?;
         if let Some(p) = persona {
@@ -595,13 +596,36 @@ impl Compas {
         let eid = tx.last_insert_rowid();
         tx.commit()?;
         self.audita("crea", Some("loteria_entregues"), Some(eid), Some(&quants.to_string()))?;
-        Ok(match (d.des_de, d.fins_a) {
+        let missatge = match (d.des_de, d.fins_a) {
             (Some(a), Some(b)) => self.tf(
                 "loteria.entregats_rang",
                 &[&quants.to_string(), &format!("{a:04}"), &format!("{b:04}")],
             ),
             _ => self.tf("loteria.entregats", &[&quants.to_string()]),
-        })
+        };
+        Ok((missatge, eid))
+    }
+
+    /// Desfà una entrega que encara no té res cobrat ni tornat (per si s'ha fet per error)
+    pub fn desfes_entrega(&mut self, id: i64) -> Result<()> {
+        self.requereix("economia.edit")?;
+        let res: Option<(f64, i64)> = self
+            .conn
+            .query_row(
+                "SELECT COALESCE(import_pagat, 0), COALESCE(tornades, 0) FROM loteria_entregues WHERE id = ?",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let Some((pagat, tornades)) = res else {
+            return Err(Error::NoTrobat(self.t("err.no_trobat")));
+        };
+        if pagat > 0.0 || tornades > 0 {
+            return Err(Error::validacio(None, self.t("loteria.no_desfer")));
+        }
+        self.conn.execute("DELETE FROM loteria_entregues WHERE id = ?", [id])?;
+        self.audita("elimina", Some("loteria_entregues"), Some(id), Some("desfés"))?;
+        Ok(())
     }
 
     /// Paperets per a imprimir: tots els del sorteig, els d'una entrega o els d'un talonari

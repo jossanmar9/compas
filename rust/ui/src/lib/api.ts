@@ -220,6 +220,7 @@ export interface CampEsquema {
 
 export interface Esquema {
   nom: string;
+  pares: [string, string][];
   titol: string;
   titol1: string;
   camps: CampEsquema[];
@@ -348,6 +349,10 @@ export interface FilaRevisio { n: number; estat: string; columnes: string[]; exi
 export interface Revisio { capcalera: string[]; files: FilaRevisio[]; compte: [string, string, number][] }
 export interface ResultatImportacio { tipus: string; noves: number; actualitzades: number; rols: number; tutors: number; saltades: number; domiciliacions: number; domiciliacions_diferents: number; tipus_nous: number }
 
+export interface ResultatCerca { tipus: string; titol: string; detall: string | null; ruta: string; params: [string, string][] }
+export interface Pas { clau: string; titol: string; text: string; fet: boolean; ruta: string; params: [string, string][] }
+export interface PrimersPassos { passos: Pas[]; amagats: boolean }
+
 export const api = {
   estat: () => invoke<Estat>('estat'),
   textos: () => invoke<Record<string, string>>('textos'),
@@ -435,7 +440,8 @@ export const api = {
   configEconomia: () => invoke<ConfigEconomia>('config_economia'),
   desaConfigEconomia: (valors: Record<string, string>) => invoke<void>('desa_config_economia', { valors }),
   resumLoteria: (id: number) => invoke<ResumLoteria>('resum_loteria', { id }),
-  entregaLoteria: (id: number, persona: number | null, quants: number, desDe: number | null) => invoke<string>('entrega_loteria', { id, persona, quants, desDe }),
+  entregaLoteria: (id: number, persona: number | null, quants: number, desDe: number | null) => invoke<[string, number]>('entrega_loteria', { id, persona, quants, desDe }),
+  desfesEntrega: (id: number) => invoke<void>('desfes_entrega', { id }),
   participacions: (loteria: number | null, entrega: number | null, talonari: number | null) => invoke<Participacions>('participacions', { loteria, entrega, talonari }),
   llibreCaixa: (any: number | null, compte: string | null) => invoke<LlibreCaixa>('llibre_caixa', { any, compte }),
   desaFitxerDocument: (id: number, cami: string) => invoke<void>('desa_fitxer_document', { id, cami }),
@@ -467,6 +473,9 @@ export const api = {
   obresAgrupacio: (id: number) => invoke<number>('obres_agrupacio', { id }),
   cessionsActives: (persona: number) => invoke<[number, string][]>('cessions_actives', { persona }),
   inici: () => invoke<IniciDades>('inici'),
+  cercaGlobal: (text: string) => invoke<ResultatCerca[]>('cerca_global', { text }),
+  primersPassos: () => invoke<PrimersPassos>('primers_passos'),
+  amagaPrimersPassos: (amaga: boolean) => invoke<void>('amaga_primers_passos', { amaga }),
   obriCorreu: (adreces: string[]) => invoke<void>('obri_correu', { adreces }),
   tipusImportacio: () => invoke<TipusImportacio[]>('tipus_importacio'),
   campsImportacio: (tipus: string) => invoke<[string, string][]>('camps_importacio', { tipus }),

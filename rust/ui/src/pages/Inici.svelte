@@ -1,13 +1,33 @@
 <script lang="ts">
-  // Inici: el que més es fa és buscar una persona, i és el primer que hi ha. Després, el que està pendent.
-  import { api, type IniciDades, type PersonaFitxa, type Resum } from '../lib/api';
+  // Inici: el que més es fa és buscar (una persona, un rebut, una obra…), i és el primer que hi ha. Després, les accions
+  // més habituals, els primers passos si l'entitat és nova i el que està pendent.
+  import { api, type IniciDades, type PrimersPassos, type Resum, type ResultatCerca } from '../lib/api';
   import { t, tn } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
-  import { app, pot } from '../lib/sessio.svelte';
+  import { app, modul, pot } from '../lib/sessio.svelte';
 
   let cerca = $state('');
-  let trobades = $state<PersonaFitxa[]>([]);
-  let total = $state(0);
+  let trobades = $state<ResultatCerca[]>([]);
+  let buscat = $state('');
+  let passos = $state<PrimersPassos | null>(null);
+  api.primersPassos().then((r) => (passos = r)).catch(() => {});
+  async function amagaPassos(amaga: boolean) {
+    await api.amagaPrimersPassos(amaga);
+    passos = await api.primersPassos();
+  }
+  // Les accions més habituals, segons el que pot fer cadascú i els mòduls que hi ha
+  const accions = $derived(
+    [
+      { href: enllac('persona-form'), clau: 'app.nova_persona', si: pot('persones.edit') },
+      { href: enllac('soci-form'), clau: 'app.nou_soci', si: pot('socis.edit') },
+      { href: enllac('alta-alumne'), clau: 'inici.accio_alumne', si: pot('escola.edit') && modul('escola') },
+      { href: enllac('llista', { e: 'rebuts', filtre: 'per_cobrar' }), clau: 'inici.accio_cobra', si: pot('economia.edit') && modul('economia') },
+      { href: enllac('genera-rebuts'), clau: 'genera.titol', si: pot('economia.edit') && modul('economia') },
+      { href: enllac('llista', { e: 'loteries' }), clau: 'inici.accio_loteria', si: pot('economia.edit') && modul('loteria') },
+      { href: enllac('comunicats'), clau: 'inici.accio_comunicat', si: pot('societat.view') && modul('comunicats') },
+      { href: enllac('llistats'), clau: 'menu.llistats', si: true },
+    ].filter((a) => a.si),
+  );
   let resum = $state<Resum | null>(null);
   let temps: ReturnType<typeof setTimeout> | undefined;
 
@@ -35,29 +55,41 @@
   function busca() {
     clearTimeout(temps);
     temps = setTimeout(async () => {
-      if (!cerca.trim()) {
-        trobades = [];
-        total = 0;
-        return;
-      }
-      const p = await api.persones({ cerca, filtre: 'tots' });
-      trobades = p.files.slice(0, 8);
-      total = p.total;
+      const q = cerca.trim();
+      trobades = q.length >= 2 ? await api.cercaGlobal(q) : [];
+      buscat = q;
     }, 180);
   }
-
+  const href = (r: ResultatCerca) => enllac(r.ruta, Object.fromEntries(r.params));
+  // Intro obri el primer resultat
   function envia(e: SubmitEvent) {
     e.preventDefault();
-    if (trobades.length === 1) vesA('persona', { id: trobades[0].id! });
+    if (trobades.length) location.hash = href(trobades[0]).replace(/^#/, '');
     else vesA('persones', { q: cerca });
   }
+  // A l'inici, Ctrl+K (o /) porta a esta cerca
+  let campCerca: HTMLInputElement | undefined = $state();
+  $effect(() => {
+    const drecera = (e: KeyboardEvent) => {
+      const dins = e.target instanceof HTMLElement && e.target.closest('input, textarea, select') !== null;
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !dins)) {
+        e.preventDefault();
+        campCerca?.focus();
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener('keydown', drecera);
+    return () => window.removeEventListener('keydown', drecera);
+  });
+  const pendents = $derived(passos ? passos.passos.filter((p) => !p.fet).length : 0);
 </script>
 
 <section class="cerca" aria-labelledby="titol-cerca">
   <p class="entitat">{app.estat?.entitat}</p>
-  <h1 id="titol-cerca">{t('app.cerca_persona')}</h1>
+  <h1 id="titol-cerca">{t('inici.que_busques')}</h1>
   <form onsubmit={envia} role="search">
     <input
+      bind:this={campCerca}
       type="search"
       bind:value={cerca}
       oninput={busca}
@@ -67,25 +99,56 @@
       spellcheck="false"
     />
   </form>
-  <p class="suau" id="ajuda-cerca">{t('app.cerca_ajuda')}</p>
-  {#if cerca.trim()}
+  <p class="suau" id="ajuda-cerca">{t('inici.cerca_ajuda')}</p>
+  {#if buscat && cerca.trim()}
     <ul class="trobades" id="trobades" aria-live="polite">
-      {#each trobades as p}
+      {#each trobades as r}
         <li>
-          <a href={enllac('persona', { id: p.id! })}>
-            <span class="nom">{p.nom_complet}</span>
-            <span class="detall">{[p.poblacio, p.telefon, p.edat !== null ? t('app.edat', p.edat) : ''].filter(Boolean).join(', ')}</span>
+          <a href={href(r)}>
+            <span class="nom"><span class="tipus">{r.tipus}</span>{r.titol}</span>
+            {#if r.detall}<span class="detall">{r.detall}</span>{/if}
           </a>
         </li>
       {:else}
         <li class="cap">{t('cerca.res', cerca)}</li>
       {/each}
-      {#if total > trobades.length}
-        <li class="mes"><a href={enllac('persones', { q: cerca })}>{t('cerca.trobats', total, cerca)}</a></li>
+      {#if trobades.some((r) => r.ruta === 'persona')}
+        <li class="mes"><a href={enllac('persones', { q: cerca })}>{t('inici.totes_persones', cerca)}</a></li>
       {/if}
     </ul>
   {/if}
 </section>
+
+{#if accions.length}
+  <nav class="accions-rapides" aria-label={t('inici.accions')}>
+    {#each accions as a}<a class="boto secundari" href={a.href}>{t(a.clau)}</a>{/each}
+  </nav>
+{/if}
+
+{#if passos && pot('config.manage') && pendents > 0}
+  {#if passos.amagats}
+    <p class="suau mostra-passos"><button class="enllac" onclick={() => amagaPassos(false)}>{t('passos.mostra', pendents)}</button></p>
+  {:else}
+    <section class="passos superficie" aria-labelledby="titol-passos">
+      <div class="cap-fill">
+        <h2 id="titol-passos">{t('passos.titol')} <span class="compte">{passos.passos.length - pendents}/{passos.passos.length}</span></h2>
+        <button class="enllac" onclick={() => amagaPassos(true)}>{t('passos.amaga')}</button>
+      </div>
+      <p class="suau">{t('passos.intro')}</p>
+      <ol>
+        {#each passos.passos as p}
+          <li class:fet={p.fet}>
+            <span class="marca" aria-hidden="true">{p.fet ? '✓' : ''}</span>
+            <div>
+              {#if p.fet}<strong>{p.titol}</strong> <span class="visually-hidden">({t('passos.fet')})</span>{:else}<a href={enllac(p.ruta, Object.fromEntries(p.params))}><strong>{p.titol}</strong></a>{/if}
+              <small>{p.text}</small>
+            </div>
+          </li>
+        {/each}
+      </ol>
+    </section>
+  {/if}
+{/if}
 
 {#if inici?.avisos.length}
   <details class="avisos" open={avisosOberts} ontoggle={plegaAvisos}>
@@ -172,6 +235,21 @@
   .trobades .nom { font-weight: 700; }
   .trobades .detall { color: var(--suau); }
   .trobades .cap, .trobades .mes a { padding: 12px 16px; color: var(--suau); }
+  .trobades .tipus { display: inline-block; min-width: 96px; font-weight: 400; font-size: .8125rem; color: var(--suau); }
+  .accions-rapides { display: flex; flex-wrap: wrap; gap: 10px; margin: -16px 0 36px; max-width: 980px; }
+  .passos { max-width: 980px; margin-bottom: 32px; }
+  .passos h2 { margin: 0; }
+  .passos ol { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+  .passos li { display: flex; gap: 12px; align-items: flex-start; }
+  .passos li div { display: grid; gap: 2px; }
+  .passos small { color: var(--suau); }
+  .passos .marca {
+    flex: 0 0 24px; height: 24px; border-radius: 50%; border: 2px solid var(--linia-forta);
+    display: grid; place-items: center; font-weight: 700; font-size: .875rem;
+  }
+  .passos .fet .marca { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .passos .fet strong { color: var(--suau); }
+  .mostra-passos { margin: -20px 0 28px; }
   .columnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 48px; max-width: 980px; }
   .pendent { margin: 0 0 18px; padding-left: 1.2em; }
   .pendent li { margin-bottom: 8px; }

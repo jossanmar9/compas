@@ -2,6 +2,7 @@
   // La fitxa d'una entitat genèrica: les dades, les llistes que en pengen (períodes d'un curs, horari d'un grup…) i el que se'n pot fer
   import { api, comError, type Esquema, type Fila } from '../lib/api';
   import { t, valorLlegible } from '../lib/i18n.svelte';
+  import { enllacFitxa, pareDe } from '../lib/molles';
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
   import { avisa, pot } from '../lib/sessio.svelte';
@@ -39,12 +40,17 @@
     carrega();
   });
 
+  const molla = $derived(esquema && fila ? pareDe(esquema, fila) : null);
+
   async function elimina() {
     if (!(await confirma(t('app.confirma_elimina')))) return;
+    // Si penja d'una altra fitxa (una entrega de la seua loteria…), es torna a eixa fitxa
+    const pareFila = esquema && fila ? pareDe(esquema, fila) : null;
     try {
       await api.eliminaFila(entitat, id);
       avisa(t('eliminat'));
-      vesA('llista', { e: entitat });
+      if (pareFila) location.hash = pareFila.href.replace(/^#/, '');
+      else vesA('llista', { e: entitat });
     } catch (x) {
       error = comError(x).missatge;
     }
@@ -61,9 +67,18 @@
     }
   }
 
-  const titol = $derived(
-    !fila || !esquema ? '' : esquema.persona ? String(fila._persona ?? '') : valorLlegible(fila, esquema.camps.find((c) => c.llista) ?? esquema.camps[0]),
-  );
+  // El títol: el primer camp de la llista que no siga la fitxa de la qual penja (eixa ja ix a les molles de dalt)
+  const titol = $derived.by(() => {
+    if (!fila || !esquema) return '';
+    if (esquema.persona) return String(fila._persona ?? '');
+    const pares = esquema.pares.map(([, c]) => c);
+    const candidats = esquema.camps.filter((c) => c.llista && !pares.includes(c.nom));
+    for (const c of candidats) {
+      const v = valorLlegible(fila, c);
+      if (v) return v;
+    }
+    return valorLlegible(fila, esquema.camps.find((c) => c.llista) ?? esquema.camps[0]);
+  });
   const camps = $derived(esquema ? esquema.camps.filter((c) => !(esquema!.persona && c.nom === 'persona_id')) : []);
   // Les llistes de dins són curtes: només les columnes que diuen alguna cosa
   const columnesFill = (f: { esquema: Esquema; camp: string }) =>
@@ -74,7 +89,7 @@
 {#if esquema && fila}
   <div class="cap-pagina">
     <div>
-      <p class="tornar"><a href={enllac('llista', { e: entitat })}>{esquema.titol}</a></p>
+      <p class="tornar"><a href={enllac('llista', { e: entitat })}>{esquema.titol}</a>{#if molla}{' › '}<a href={molla.href}>{molla.text}</a>{/if}</p>
       <h1>{titol}</h1>
       <p class="subtitol">{esquema.titol1}{#if fila.estat === 'baixa' || fila.estat === 'tancat'}<span class="baixa">{valorLlegible(fila, { nom: 'estat', tipus: { tipus: 'select' } })}</span>{/if}{#if fila.actual === 1}<span class="actual">{t('app.curs_actual')}</span>{/if}</p>
     </div>
@@ -106,7 +121,7 @@
             <dt>{c.etiqueta}</dt>
             <dd class:llarg={c.tipus.tipus === 'textarea'}>
               {#if c.tipus.tipus === 'ref' && fila[c.nom] !== null && fila[c.nom] !== undefined}
-                <a href={c.tipus.valor === 'persones' ? enllac('persona', { id: Number(fila[c.nom]) }) : enllac('fila', { e: c.tipus.valor, id: Number(fila[c.nom]) })}>{v}</a>
+                <a href={enllacFitxa(c.tipus.valor, Number(fila[c.nom]))}>{v}</a>
               {:else}{v || '—'}{/if}
             </dd>
           {/if}

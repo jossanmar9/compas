@@ -2,6 +2,7 @@
   // Formulari genèric: els camps de l'esquema, amb els valors per defecte o els que vénen de la fitxa d'on s'ha vingut
   import { api, comError, type Esquema, type Fila } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
+  import { pareDe, enllacFitxa } from '../lib/molles';
   import { enllac, ruta, vesA } from '../lib/rutes.svelte';
   import { avisa } from '../lib/sessio.svelte';
   import CampEntitat from '../components/CampEntitat.svelte';
@@ -56,7 +57,7 @@
         }
       }
       avisa(id ? t('desat') : t('app.creada'));
-      if (torna) vesA('fila', torna);
+      if (torna) location.hash = enllacFitxa(torna.e, torna.id).replace(/^#/, '');
       else vesA('fila', { e: entitat, id: nou });
     } catch (x) {
       error = comError(x);
@@ -64,15 +65,17 @@
     }
   }
 
-  const cancel = $derived(torna ? enllac('fila', torna) : id ? enllac('fila', { e: entitat, id }) : enllac('llista', { e: entitat }));
+  const cancel = $derived(torna ? enllacFitxa(torna.e, torna.id) : id ? enllac('fila', { e: entitat, id }) : enllac('llista', { e: entitat }));
+  const molla = $derived(esquema ? pareDe(esquema, valors) : null);
   const err = (camp: string) => (error?.camp === camp ? error.missatge : '');
 </script>
 
 {#if esquema}
   <div class="cap-pagina">
     <div>
-      <p class="tornar"><a href={enllac('llista', { e: entitat })}>{esquema.titol}</a></p>
-      <h1>{id ? t('edita') : t('afegeix')}: {esquema.titol1.toLowerCase()}</h1>
+      <p class="tornar"><a href={enllac('llista', { e: entitat })}>{esquema.titol}</a>{#if molla}{' › '}<a href={molla.href}>{molla.text}</a>{/if}</p>
+      <p class="mena">{id ? t('app.edicio') : t('app.registre_nou')}</p>
+      <h1>{esquema.titol1}</h1>
     </div>
   </div>
   {#if error && !error.camp}<div class="avis error" role="alert">{error.missatge}</div>{/if}
@@ -96,6 +99,7 @@
 
 <style>
   .tornar { margin: 0 0 6px; font-size: .9375rem; }
+  .mena { margin: 0; color: var(--suau); font-size: .875rem; }
   form { max-width: 880px; }
   .botons { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
 </style>

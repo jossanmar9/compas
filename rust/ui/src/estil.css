@@ -201,3 +201,6 @@ fieldset { border: 0; padding: 0; margin: 0 0 18px; }
   .marc { display: block !important; }
   main#contingut { padding: 0 !important; max-width: none !important; }
 }
+
+/* Text només per als lectors de pantalla */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -163,7 +163,7 @@ impl Compas {
         self.audita("modifica", Some("config"), None, Some("moduls"))
     }
 
-    fn fitxer_logo(&self) -> Option<std::path::PathBuf> {
+    pub(crate) fn fitxer_logo(&self) -> Option<std::path::PathBuf> {
         let d = self.dades().ok()?;
         LOGOS.iter().map(|(e, _)| d.join(format!("logo.{e}"))).find(|f| f.is_file())
     }
