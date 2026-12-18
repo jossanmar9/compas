@@ -11,6 +11,8 @@ const SRC_DIR = __DIR__;
 define('ARREL_DIR', dirname(__DIR__));
 define('DADES_DIR', rtrim(getenv('COMPAS_DADES') ?: ARREL_DIR . DIRECTORY_SEPARATOR . 'data', '/\\'));
 define('DOCS_DIR', ARREL_DIR . DIRECTORY_SEPARATOR . 'docs');
+// Els manuals de la versió 2 (la 3 té els seus a docs/); l'ajuda d'esta versió hi enllaça per apartats
+define('MANUALS_DIR', DOCS_DIR . DIRECTORY_SEPARATOR . 'versio-2');
 
 date_default_timezone_set(getenv('COMPAS_ZONA') ?: 'Europe/Madrid');
 mb_internal_encoding('UTF-8');

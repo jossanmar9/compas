@@ -356,7 +356,7 @@ function pagina_ajuda(): void
     $es = idioma() === 'es';
     $nomManual = ['usuari' => $es ? 'manual-usuario' : 'manual-usuari', 'admin' => $es ? 'manual-administracion' : 'manual-administracio'];
     $quin = get('manual') === 'admin' && pot('config.manage') ? 'admin' : 'usuari';
-    $fitxer = DOCS_DIR . '/' . $nomManual[$quin] . '.md';
+    $fitxer = MANUALS_DIR . '/' . $nomManual[$quin] . '.md';
     $md = is_file($fitxer) ? file_get_contents($fitxer) : t('ajuda.no_manual');
     $docs = [$nomManual['usuari'] => t('ajuda.pdf_manual')] + (pot('config.manage') ? [$nomManual['admin'] => t('ajuda.pdf_manual_admin')] : [])
         + [$es ? 'guia-instalacion' : 'guia-installacio' => t('ajuda.pdf_guia')];

@@ -83,7 +83,7 @@ function enllac_ajuda(): ?string
         return null;
     }
     $es = idioma() === 'es';
-    $fitxer = DOCS_DIR . '/' . ($manual === 'admin' ? ($es ? 'manual-administracion' : 'manual-administracio') : ($es ? 'manual-usuario' : 'manual-usuari')) . '.md';
+    $fitxer = MANUALS_DIR . '/' . ($manual === 'admin' ? ($es ? 'manual-administracion' : 'manual-administracio') : ($es ? 'manual-usuario' : 'manual-usuari')) . '.md';
     $md = is_file($fitxer) ? (string)file_get_contents($fitxer) : '';
     $nivell = str_contains($num, '.') ? '###' : '##';
     if (!preg_match('/^' . $nivell . ' ' . preg_quote($num, '/') . '\.? (.+)$/m', $md, $m)) {
