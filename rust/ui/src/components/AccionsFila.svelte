@@ -1,5 +1,6 @@
 <script lang="ts">
   // Accions pròpies d'algunes fitxes: cobrar o anul·lar un rebut, imprimir, obrir el resum d'una loteria…
+  import { save } from '@tauri-apps/plugin-dialog';
   import { api, comError, type Fila } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { enllac } from '../lib/rutes.svelte';
@@ -13,6 +14,25 @@
   let pagant = $state(false);
   let forma = $state('efectiu');
   let data = $state(new Date().toISOString().slice(0, 10));
+
+  async function obri() {
+    try {
+      await api.obriDocument(id);
+    } catch (x) {
+      avisa(comError(x).missatge, 'error');
+    }
+  }
+  async function baixa() {
+    try {
+      const nom = await api.baixaDocument(id, null);
+      const desti = await save({ defaultPath: nom });
+      if (!desti) return;
+      await api.baixaDocument(id, desti);
+      avisa(t('desat'));
+    } catch (x) {
+      avisa(comError(x).missatge, 'error');
+    }
+  }
 
   async function accio(a: string, pregunta?: string) {
     if (pregunta && !(await confirma(pregunta))) return;
@@ -44,6 +64,9 @@
   <a class="boto" href={enllac('loteria', { id })}>{t('loteria.resum')}</a>
 {:else if entitat === 'loteria_entregues' && fila.des_de}
   <a class="boto secundari" href={enllac('imprimeix', { doc: 'participacions', entrega: id })}>{t('loteria.imprimeix')}</a>
+{:else if entitat === 'documents' && fila.fitxer_nom}
+  <button onclick={obri}>{t('doc.obri')}</button>
+  <button class="secundari" onclick={baixa}>{t('doc.baixa')}</button>
 {:else if entitat === 'remeses'}
   <a class="boto" href={enllac('remesa', { id })}>{t('remesa.obri')}</a>
 {/if}

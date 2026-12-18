@@ -56,41 +56,103 @@
     vesA('inici');
   }
 
-  const menu = [
+  // El menú, com el de PHP: entrades soltes i grups que es pleguen. [ruta, text, capacitat, mòdul]
+  type Entrada = { ruta: string; clau: string; cap: string; modul?: string };
+  const menu: (Entrada | { grup: string; entrades: Entrada[] })[] = [
     { ruta: 'inici', clau: 'menu.inici', cap: '' },
     { ruta: 'persones', clau: 'ent.persones', cap: 'persones.view' },
     { ruta: 'socis', clau: 'ent.socis', cap: 'socis.view' },
+    { ruta: 'llista:llicencies', clau: 'ent.llicencies', cap: 'socis.view', modul: 'llicencies' },
+    { ruta: 'llista:entitats_federades', clau: 'ent.entitats_federades', cap: 'socis.view', modul: 'entitats' },
+    {
+      grup: 'menu.escola',
+      entrades: [
+        { ruta: 'llista:alumnes', clau: 'ent.alumnes', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'llista:professors', clau: 'ent.professors', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'llista:grups', clau: 'ent.grups', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'horari', clau: 'menu.horari', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'notes', clau: 'menu.notes', cap: 'escola.notes', modul: 'escola' },
+        { ruta: 'butlletins', clau: 'menu.butlletins', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'llista:cursos', clau: 'ent.cursos', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'llista:assignatures', clau: 'ent.assignatures', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'llista:aules', clau: 'ent.aules', cap: 'escola.view', modul: 'escola' },
+      ],
+    },
+    {
+      grup: 'menu.agrupacions',
+      entrades: [
+        { ruta: 'llista:agrupacions', clau: 'ent.agrupacions', cap: 'agrupacions.view', modul: 'agrupacions' },
+        { ruta: 'llista:membres', clau: 'ent.membres', cap: 'agrupacions.view', modul: 'agrupacions' },
+        { ruta: 'llista:obres', clau: 'menu.repertori', cap: 'agrupacions.view', modul: 'repertori' },
+      ],
+    },
+    {
+      grup: 'menu.material',
+      entrades: [
+        { ruta: 'llista:instruments', clau: 'ent.instruments', cap: 'instruments.view', modul: 'instruments' },
+        { ruta: 'llista:cessions', clau: 'ent.cessions', cap: 'instruments.view', modul: 'instruments' },
+        { ruta: 'llista:uniformes', clau: 'menu.uniformes', cap: 'instruments.view', modul: 'uniformes' },
+      ],
+    },
+    {
+      grup: 'menu.economia',
+      entrades: [
+        { ruta: 'economia', clau: 'menu.resum_economic', cap: 'economia.view', modul: 'economia' },
+        { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia' },
+        { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia' },
+        { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia' },
+        { ruta: 'llista:tarifes', clau: 'ent.tarifes', cap: 'economia.view', modul: 'economia' },
+        { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria' },
+        { ruta: 'llista:subvencions', clau: 'ent.subvencions', cap: 'economia.view', modul: 'subvencions' },
+        { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
+        { ruta: 'llista:moviments', clau: 'ent.moviments', cap: 'economia.view', modul: 'caixa' },
+      ],
+    },
+    {
+      grup: 'menu.societat',
+      entrades: [
+        { ruta: 'llista:activitats', clau: 'ent.activitats', cap: 'societat.view', modul: 'activitats' },
+        { ruta: 'llista:carrecs', clau: 'menu.junta', cap: 'societat.view', modul: 'junta' },
+        { ruta: 'llista:carrecs_festa', clau: 'ent.carrecs_festa', cap: 'societat.view', modul: 'carrecs_festa' },
+        { ruta: 'llista:reunions', clau: 'ent.reunions', cap: 'societat.view', modul: 'junta' },
+        { ruta: 'llista:documents', clau: 'ent.documents', cap: 'societat.view', modul: 'documents' },
+        { ruta: 'llista:comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats' },
+        { ruta: 'llista:categories', clau: 'ent.categories', cap: 'socis.view' },
+      ],
+    },
+    {
+      grup: 'app.administracio',
+      entrades: [
+        { ruta: 'usuaris', clau: 'menu.usuaris', cap: 'usuaris.manage' },
+        { ruta: 'copies', clau: 'menu.copia', cap: 'copia.manage' },
+        { ruta: 'configuracio', clau: 'menu.configuracio', cap: 'config.manage' },
+      ],
+    },
   ];
-  const menuAdmin = [
-    { ruta: 'usuaris', clau: 'menu.usuaris', cap: 'usuaris.manage' },
-    { ruta: 'copies', clau: 'menu.copia', cap: 'copia.manage' },
-    { ruta: 'configuracio', clau: 'menu.configuracio', cap: 'config.manage' },
-  ];
-  const menuEscola = [
-    { ruta: 'llista:alumnes', clau: 'ent.alumnes', cap: 'escola.view' },
-    { ruta: 'llista:professors', clau: 'ent.professors', cap: 'escola.view' },
-    { ruta: 'notes', clau: 'menu.notes', cap: 'escola.notes' },
-    { ruta: 'horari', clau: 'menu.horari', cap: 'escola.view' },
-    { ruta: 'butlletins', clau: 'menu.butlletins', cap: 'escola.view' },
-    { ruta: 'llista:cursos', clau: 'ent.cursos', cap: 'escola.view' },
-    { ruta: 'llista:grups', clau: 'ent.grups', cap: 'escola.view' },
-    { ruta: 'llista:assignatures', clau: 'ent.assignatures', cap: 'escola.view' },
-    { ruta: 'llista:aules', clau: 'ent.aules', cap: 'escola.view' },
-  ];
-  const menuEconomia = [
-    { ruta: 'economia', clau: 'menu.resum_economic', cap: 'economia.view', modul: 'economia' },
-    { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia' },
-    { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia' },
-    { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia' },
-    { ruta: 'llista:tarifes', clau: 'ent.tarifes', cap: 'economia.view', modul: 'economia' },
-    { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria' },
-    { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
-    { ruta: 'llista:moviments', clau: 'ent.moviments', cap: 'economia.view', modul: 'caixa' },
-  ];
+  const visible = (m: Entrada) => (!m.cap || !!app.estat?.usuari?.capacitats.includes(m.cap)) && (!m.modul || modul(m.modul));
+  // Grups plegats (es recorda en este equip)
+  let plegats = $state<string[]>((() => {
+    try {
+      return JSON.parse(localStorage.getItem('menu-plegats') ?? '[]');
+    } catch {
+      return [];
+    }
+  })());
+  function plega(g: string) {
+    plegats = plegats.includes(g) ? plegats.filter((x) => x !== g) : [...plegats, g];
+    try {
+      localStorage.setItem('menu-plegats', JSON.stringify(plegats));
+    } catch {
+      /* sense memòria: només dura la sessió */
+    }
+  }
   // Les entitats sense entrada pròpia al menú pengen d'una altra
   const pare: Record<string, string> = {
     matricules: 'alumnes', tutories: 'alumnes', periodes: 'cursos', horaris: 'grups', matricula_grups: 'grups',
     rebut_linies: 'rebuts', remeses: 'remeses', loteria_entregues: 'loteries', formes_pagament: 'loteries', categories_caixa: 'moviments',
+    manteniments: 'instruments', uniforme_compres: 'uniformes', uniforme_lliuraments: 'uniformes', tipus_obres: 'obres', organismes: 'subvencions',
+    requisits_justificacio: 'subvencions', subvencio_cobraments: 'subvencions', subvencio_despeses: 'subvencions', activitat_inscripcions: 'activitats',
+    tipus_socis: 'socis',
   };
   const seccioDe: Record<string, string> = {
     'alta-alumne': 'llista:alumnes', 'passa-curs': 'llista:cursos', 'genera-rebuts': 'llista:rebuts', remesa: 'remeses',
@@ -104,9 +166,6 @@
       : seccioDe[ruta.nom] ? seccioDe[ruta.nom]
       : ruta.nom.startsWith('soci') ? 'socis' : ruta.nom.startsWith('persona') ? 'persones' : ruta.nom.startsWith('usuari') ? 'usuaris' : ruta.nom,
   );
-  const economia = $derived(menuEconomia.filter((m) => modul(m.modul) && app.estat?.usuari?.capacitats.includes(m.cap)));
-  const escola = $derived(modul('escola') ? menuEscola.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)) : []);
-  const admin = $derived(menuAdmin.filter((m) => app.estat?.usuari?.capacitats.includes(m.cap)));
   $effect(() => {
     ruta.nom;
     menuObert = false;
@@ -143,35 +202,24 @@
         <span class="marca">Compàs</span>
         <strong>{app.estat.entitat}</strong>
       </div>
-      <ul>
-        {#each menu.filter((m) => !m.cap || app.estat?.usuari?.capacitats.includes(m.cap)) as m}
-          <li><a href={enllac(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
-        {/each}
-      </ul>
-      {#if escola.length}
-        <p class="grup" id="grup-escola">{t('menu.escola')}</p>
-        <ul aria-labelledby="grup-escola">
-          {#each escola as m}
-            <li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
-          {/each}
-        </ul>
-      {/if}
-      {#if economia.length}
-        <p class="grup" id="grup-economia">{t('menu.economia')}</p>
-        <ul aria-labelledby="grup-economia">
-          {#each economia as m}
-            <li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
-          {/each}
-        </ul>
-      {/if}
-      {#if admin.length}
-        <p class="grup" id="grup-admin">{t('app.administracio')}</p>
-        <ul aria-labelledby="grup-admin">
-          {#each admin as m}
-            <li><a href={enllac(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li>
-          {/each}
-        </ul>
-      {/if}
+      {#each menu as m}
+        {#if 'grup' in m}
+          {@const entrades = m.entrades.filter(visible)}
+          {#if entrades.length}
+            {@const obert = !plegats.includes(m.grup) || entrades.some((x) => x.ruta === seccio)}
+            <button class="grup" aria-expanded={obert} onclick={() => plega(m.grup)}>{t(m.grup)}</button>
+            {#if obert}
+              <ul>
+                {#each entrades as x}
+                  <li><a href={href(x.ruta)} aria-current={seccio === x.ruta ? 'page' : undefined}>{t(x.clau)}</a></li>
+                {/each}
+              </ul>
+            {/if}
+          {/if}
+        {:else if visible(m)}
+          <ul><li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li></ul>
+        {/if}
+      {/each}
       <div class="peu-rail">
         <a href={enllac('compte')} aria-current={seccio === 'compte' ? 'page' : undefined}>{app.estat.usuari.usuari}</a>
         <button class="enllac" onclick={ix}>{t('app.ix')}</button>
@@ -231,7 +279,14 @@
   .rail a { display: block; color: inherit; text-decoration: none; padding: 10px 12px; border-radius: var(--radi-petit); border-left: 4px solid transparent; }
   .rail a:hover { background: var(--nit-2); }
   .rail a[aria-current='page'] { background: var(--nit-2); border-left-color: var(--focus); font-weight: 700; }
-  .grup { margin: 22px 12px 6px; font-size: .875rem; color: #9fb0c8; }
+  .rail ul + ul { margin-top: 2px; }
+  .grup {
+    margin: 16px 0 4px; padding: 6px 12px; min-height: 36px; width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: none; border: 0; border-radius: var(--radi-petit); color: #9fb0c8; font-size: .875rem; font-weight: 400; text-align: left;
+  }
+  .grup:hover { background: var(--nit-2); color: #fff; }
+  .grup::after { content: '−'; font-size: 1rem; }
+  .grup[aria-expanded='false']::after { content: '+'; }
   .peu-rail { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 0 0; border-top: 1px solid #ffffff22; }
   .peu-rail a { padding: 8px 10px; border-left: 0; }
   .peu-rail button { color: #c9d4e4; margin-right: 10px; }

@@ -4297,6 +4297,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         },
         "club_esportiu": {
@@ -4308,6 +4309,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 9,
+            "carrecs": [],
             "categories": [
                 {
                     "nom": "Prebenjamí",
@@ -4362,6 +4364,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         },
         "muixeranga": {
@@ -4375,6 +4378,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         },
         "colla_castellera": {
@@ -4388,6 +4392,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         },
         "associacio_cultural": {
@@ -4402,6 +4407,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         },
         "ampa": {
@@ -4417,6 +4423,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 9,
+            "carrecs": [],
             "categories": []
         },
         "falla": {
@@ -4431,6 +4438,15 @@
                 "entitats"
             ],
             "mes_exercici": 4,
+            "carrecs": [
+                "Fallera Major",
+                "Fallera Major Infantil",
+                "President/a",
+                "President/a infantil",
+                "Dama de la Fallera Major",
+                "Dama infantil",
+                "Faller/a d'honor"
+            ],
             "categories": [
                 {
                     "nom": "Infantil",
@@ -4456,6 +4472,14 @@
                 "entitats"
             ],
             "mes_exercici": 4,
+            "carrecs": [
+                "Madrina",
+                "Madrina infantil",
+                "Dama",
+                "Dama infantil",
+                "President/a",
+                "President/a infantil"
+            ],
             "categories": [
                 {
                     "nom": "Infantil",
@@ -4481,6 +4505,14 @@
                 "entitats"
             ],
             "mes_exercici": 7,
+            "carrecs": [
+                "Bellesa",
+                "Bellesa infantil",
+                "Dama d'honor",
+                "Dama d'honor infantil",
+                "President/a",
+                "President/a infantil"
+            ],
             "categories": [
                 {
                     "nom": "Infantil",
@@ -4505,6 +4537,13 @@
                 "entitats"
             ],
             "mes_exercici": 1,
+            "carrecs": [
+                "Capità/Capitana",
+                "Alferes",
+                "Abanderat/da",
+                "Rodella",
+                "Cap de festa"
+            ],
             "categories": [
                 {
                     "nom": "Infantil",
@@ -4537,6 +4576,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         },
         "federacio": {
@@ -4553,6 +4593,7 @@
                 "carrecs_festa"
             ],
             "mes_exercici": 1,
+            "carrecs": [],
             "categories": []
         }
     },

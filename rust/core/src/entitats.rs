@@ -29,12 +29,33 @@ pub enum Tipus {
     Iban,
     /// Desplegable amb opcions que tria l'entitat (per exemple, les categories del llibre de caixa)
     Opcions(&'static str),
+    Tel,
+    Email,
+    /// Talla d'un uniforme: en majúscules
+    Talla,
+    /// Diverses opcions marcades, guardades en una taula d'enllaç: (entitat, taula, columna pròpia, columna de l'altra)
+    Refs(&'static str, &'static str, &'static str, &'static str),
+    /// Un fitxer adjunt (els documents): es desa a part
+    Fitxer,
+}
+
+impl Tipus {
+    /// No és una columna de la taula
+    pub fn virtual_(&self) -> bool {
+        matches!(self, Tipus::Refs(..) | Tipus::Fitxer)
+    }
 }
 
 #[derive(Debug, Clone)]
 pub enum Defecte {
     Avui,
     CursActual,
+    /// L'any d'avui
+    Any,
+    /// L'exercici actual pel seu nom («2026» o «2026-2027»)
+    Exercici,
+    /// El següent número d'arxiu del repertori
+    NumeroArxiu,
     Valor(&'static str),
 }
 
@@ -53,6 +74,8 @@ pub struct Camp {
     pub euros: bool,
     /// Clau del text que es mostra quan la referència és buida (per exemple, «La caixa»)
     pub buit: Option<&'static str>,
+    /// Valors per a triar o escriure'n un de nou (federacions, càrrecs de festa…)
+    pub suggeriments: Option<&'static str>,
 }
 
 pub fn camp(nom: &'static str, tipus: Tipus) -> Camp {
@@ -66,6 +89,7 @@ pub fn camp(nom: &'static str, tipus: Tipus) -> Camp {
         etiqueta: None,
         euros: false,
         buit: None,
+        suggeriments: None,
     }
 }
 
@@ -96,6 +120,10 @@ impl Camp {
     }
     pub fn buit(mut self, b: &'static str) -> Self {
         self.buit = Some(b);
+        self
+    }
+    pub fn suggeriments(mut self, s: &'static str) -> Self {
+        self.suggeriments = Some(s);
         self
     }
 }
@@ -414,6 +442,7 @@ pub fn entitats() -> Vec<Entitat> {
     v.push(mg);
 
     v.extend(crate::economia::entitats());
+    v.extend(crate::associacio::entitats());
     v
 }
 
@@ -449,6 +478,7 @@ pub struct CampEsquema {
     pub euros: bool,
     /// Text quan la referència és buida
     pub buit: Option<String>,
+    pub suggeriments: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -527,6 +557,9 @@ impl Compas {
                 let defecte = match &c.defecte {
                     Some(Defecte::Avui) => json!(avui()),
                     Some(Defecte::CursActual) => curs.map(|x| json!(x)).unwrap_or(Value::Null),
+                    Some(Defecte::Any) => json!(chrono::Datelike::year(&chrono::Local::now().date_naive())),
+                    Some(Defecte::Exercici) => json!(self.nom_exercici(self.any_exercici())),
+                    Some(Defecte::NumeroArxiu) => self.seguent_numero_arxiu()?.map(Value::String).unwrap_or(Value::Null),
                     Some(Defecte::Valor(v)) => match c.tipus {
                         Tipus::Number | Tipus::Bool | Tipus::Dia => v.parse::<i64>().map(|n| json!(n)).unwrap_or(Value::Null),
                         _ => json!(v),
@@ -544,6 +577,10 @@ impl Compas {
                     opcions,
                     euros: c.euros,
                     buit: c.buit.map(|b| self.t(b)),
+                    suggeriments: match c.suggeriments {
+                        Some(s) => self.suggeriments(s)?,
+                        None => vec![],
+                    },
                 })
             })
             .collect::<Result<Vec<_>>>()?;
@@ -577,7 +614,8 @@ impl Compas {
         let mut vals: Vec<SqlValue> = vec![];
         if let Some(k) = f.filtre.as_deref().filter(|k| !k.is_empty()) {
             if let Some((_, sql)) = e.filtres.iter().find(|(n, _)| *n == k) {
-                on.push(sql.to_string());
+                let exercici = self.nom_exercici(self.any_exercici()).replace('\'', "''");
+                on.push(sql.replace("{exercici}", &format!("'{exercici}'")));
             }
         }
         if let Some((camp, id)) = &f.pare {
@@ -702,6 +740,25 @@ impl Compas {
                 _ => {}
             }
         }
+        for c in &e.camps {
+            if let Tipus::Refs(r, taula, propi, altra) = &c.tipus {
+                let noms: HashMap<i64, String> = self.opcions_ref(r)?.into_iter().collect();
+                for f in files.iter_mut() {
+                    let id = f.get("id").and_then(Value::as_i64).unwrap_or(0);
+                    let mut st = self
+                        .conn
+                        .prepare_cached(&format!("SELECT {altra} FROM {taula} WHERE {propi} = ?"))?;
+                    let ids: Vec<i64> = st.query_map([id], |x| x.get(0))?.collect::<std::result::Result<_, _>>()?;
+                    let mut n: Vec<String> = ids.iter().filter_map(|i| noms.get(i).cloned()).collect();
+                    n.sort_by(|a, b| crate::db::compara_alfa(a, b));
+                    f.insert(c.nom.into(), json!(ids));
+                    f.insert(
+                        format!("{}_nom", c.nom),
+                        if n.is_empty() { Value::Null } else { json!(n.join(", ")) },
+                    );
+                }
+            }
+        }
         if let Some(carrega) = e.carrega {
             for f in files.iter_mut() {
                 carrega(self, f)?;
@@ -714,6 +771,11 @@ impl Compas {
     pub fn opcions_dinamiques(&self, nom: &str) -> Result<Vec<(String, String)>> {
         match nom {
             "categories_caixa" => self.categories_caixa(),
+            "tipus_agrupacio" => Ok(self
+                .opcions_agrupacio()?
+                .into_iter()
+                .map(|o| (o.to_string(), self.t(&format!("opt.{o}"))))
+                .collect()),
             _ => Ok(vec![]),
         }
     }
@@ -725,7 +787,25 @@ impl Compas {
             return Err(Error::NoPermes(self.t("err.permis")));
         }
         let mut d = Valors::new();
+        let mut refs: Vec<(&Tipus, Vec<i64>)> = vec![];
         for c in &e.camps {
+            if let Tipus::Refs(..) = c.tipus {
+                let mut ids: Vec<i64> = match entrada.get(c.nom) {
+                    Some(Value::Array(a)) => a
+                        .iter()
+                        .filter_map(|x| x.as_i64().or_else(|| x.as_str().and_then(|s| s.parse().ok())))
+                        .filter(|x| *x > 0)
+                        .collect(),
+                    _ => vec![],
+                };
+                ids.sort_unstable();
+                ids.dedup();
+                refs.push((&c.tipus, ids));
+                continue;
+            }
+            if c.tipus.virtual_() {
+                continue;
+            }
             let mut v = normalitza(&c.tipus, entrada.get(c.nom).unwrap_or(&Value::Null));
             if let (Tipus::Opcions(o), Some(k)) = (&c.tipus, v.as_str()) {
                 if !self.opcions_dinamiques(o)?.iter().any(|(x, _)| x == k) {
@@ -786,7 +866,25 @@ impl Compas {
                 return Err(Error::validacio(None, m));
             }
         }
-        let cols: Vec<&str> = e.camps.iter().map(|c| c.nom).collect();
+        // Les columnes NOT NULL amb valor per defecte que es deixen buides: en una fila nova, el de la base de dades; en una que ja hi és, el que tenia
+        let mut amb_defecte: Vec<String> = vec![];
+        {
+            let mut st = self.conn.prepare(&format!("PRAGMA table_info({})", e.taula))?;
+            for r in st.query_map([], |r| {
+                Ok((r.get::<_, String>(1)?, r.get::<_, i64>(3)?, r.get::<_, Option<String>>(4)?))
+            })? {
+                let (col, notnull, dflt) = r?;
+                if notnull != 0 && dflt.is_some() {
+                    amb_defecte.push(col);
+                }
+            }
+        }
+        let cols: Vec<&str> = e
+            .camps
+            .iter()
+            .filter(|c| !c.tipus.virtual_() && !(d[c.nom].is_null() && amb_defecte.iter().any(|x| x == c.nom)))
+            .map(|c| c.nom)
+            .collect();
         let vals: Vec<SqlValue> = cols.iter().map(|c| valor_sql(&d[*c])).collect();
         let tx = self.conn.unchecked_transaction()?;
         let r = match id {
@@ -813,6 +911,31 @@ impl Compas {
         };
         if n == 0 {
             return Err(Error::NoTrobat(self.t("err.no_trobat")));
+        }
+        // Les opcions marcades: es treuen les que ja no hi són i s'afigen les noves (les que hi eren es queden com estaven)
+        for (t, ids) in &refs {
+            if let Tipus::Refs(r, taula, propi, altra) = t {
+                let taula_ref = entitat(r).map(|x| x.taula).unwrap_or(r);
+                let valids: Vec<i64> = ids
+                    .iter()
+                    .copied()
+                    .filter(|i| {
+                        tx.query_row(&format!("SELECT 1 FROM {taula_ref} WHERE id = ?"), [i], |_| Ok(()))
+                            .optional()
+                            .ok()
+                            .flatten()
+                            .is_some()
+                    })
+                    .collect();
+                let llista = valids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(",");
+                tx.execute(
+                    &format!("DELETE FROM {taula} WHERE {propi} = ? AND {altra} NOT IN ({llista})"),
+                    [nou],
+                )?;
+                for i in &valids {
+                    tx.execute(&format!("INSERT OR IGNORE INTO {taula}({propi}, {altra}) VALUES(?, ?)"), [nou, *i])?;
+                }
+            }
         }
         if let Some(despres) = e.despres {
             despres(self, nou, &d)?;
@@ -918,13 +1041,21 @@ pub fn normalitza(tipus: &Tipus, v: &Value) -> Value {
                 json!(crate::economia::iban_entrada(&s))
             }
         }
-        Tipus::Opcions(_) => {
+        Tipus::Opcions(_) | Tipus::Tel | Tipus::Email => {
             if s.is_empty() {
                 Value::Null
             } else {
                 json!(s)
             }
         }
+        Tipus::Talla => {
+            if s.is_empty() {
+                Value::Null
+            } else {
+                json!(s.split_whitespace().collect::<Vec<_>>().join(" ").to_uppercase())
+            }
+        }
+        Tipus::Refs(..) | Tipus::Fitxer => Value::Null,
         Tipus::Text | Tipus::Textarea => {
             if s.is_empty() {
                 Value::Null

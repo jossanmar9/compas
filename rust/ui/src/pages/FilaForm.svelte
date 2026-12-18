@@ -41,6 +41,20 @@
     for (const c of esquema.camps) dades[c.nom] = valors[c.nom] ?? null;
     try {
       const nou = await api.desaFila(entitat, id, dades);
+      // El fitxer d'un document es desa després, quan el document ja existeix
+      for (const c of esquema.camps) {
+        const v = valors[c.nom];
+        if (c.tipus.tipus === 'fitxer' && typeof v === 'string' && v) {
+          try {
+            await api.desaFitxerDocument(nou, v);
+          } catch (x) {
+            // El document s'ha desat, però el fitxer no: es diu i es torna a la fitxa
+            avisa(comError(x).missatge, 'error');
+            vesA('fila', { e: entitat, id: nou });
+            return;
+          }
+        }
+      }
       avisa(id ? t('desat') : t('app.creada'));
       if (torna) vesA('fila', torna);
       else vesA('fila', { e: entitat, id: nou });
@@ -65,7 +79,7 @@
   <form onsubmit={envia} novalidate class="superficie">
     <div class="fila-camps">
       {#each esquema.camps.filter((c) => c.tipus.tipus !== 'textarea') as c (c.nom)}
-        <CampEntitat camp={c} bind:valor={valors[c.nom]} nom={String(valors[c.nom + '_nom'] ?? valors._persona ?? '')} error={err(c.nom)} />
+        <CampEntitat camp={c} bind:valor={valors[c.nom]} nom={String(valors[c.nom + '_nom'] ?? (c.tipus.tipus === 'fitxer' ? valors.fitxer_nom ?? '' : valors._persona ?? ''))} error={err(c.nom)} />
       {/each}
     </div>
     {#each esquema.camps.filter((c) => c.tipus.tipus === 'textarea') as c (c.nom)}

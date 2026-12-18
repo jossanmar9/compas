@@ -30,6 +30,7 @@ foreach (['ca', 'es'] as $l) {
             'descripcio' => $tp['descripcio'][$l],
             'moduls_desactivats' => moduls_desactivats_tipus($k),
             'mes_exercici' => (int)($tp['mes_exercici'] ?? 1),
+            'carrecs' => $tp['carrecs'][$l] ?? [],
             'categories' => array_map(fn($c) => ['nom' => $l === 'es' ? $c[1] : $c[0], 'edat_min' => $c[2], 'edat_max' => $c[3]], $tp['categories'] ?? []),
         ];
     }

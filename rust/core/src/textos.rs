@@ -21,6 +21,9 @@ pub struct TipusEntitat {
     pub descripcio: String,
     pub moduls_desactivats: Vec<String>,
     pub mes_exercici: i64,
+    /// Càrrecs de festa habituals (falles, comparses…)
+    #[serde(default)]
+    pub carrecs: Vec<String>,
     pub categories: Vec<Categoria>,
 }
 

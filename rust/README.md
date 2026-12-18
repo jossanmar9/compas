@@ -19,6 +19,7 @@ Versió nova de Compàs feta en **Rust** amb **Tauri**: un sol programa per a Wi
 - **Economia**: tarifes, domiciliacions (mandats SEPA, amb l'ordre de domiciliació per a imprimir), rebuts amb línies, **generació de rebuts** de quotes de soci i de l'escola (amb descomptes de soci, de germans i propis), cobrar, anul·lar i retornats, **remeses** amb el fitxer XML per al banc (idèntic al de PHP), rebuts per a imprimir i resum econòmic.
 - **Loteria**: sorteigs, entregues de paperets (talonaris sencers o solts, sense números repetits), diners per forma de pagament, el que s'ha de pagar a l'administració i participacions per a imprimir.
 - **Llibre de caixa**: moviments apuntats i, sense apuntar-los, rebuts cobrats, remeses, loteria i subvencions; saldo inicial, categories pròpies i exportació a CSV.
+- **La resta de l'entitat** amb les llistes, fitxes i formularis genèrics: agrupacions i membres, repertori (obres amb les agrupacions que les toquen i número d'arxiu proposat), instruments, cessions i manteniments, uniformes amb existències per talla, junta i reunions, documents amb el fitxer guardat dins de la base de dades, comunicats, subvencions (organismes, requisits, cobraments i despeses imputades), categories d'edat, activitats amb inscripcions i places, llicències, entitats federades i càrrecs de festa.
 - Textos en valencià i castellà, amb el vocabulari de cada tipus d'entitat (fallers, esportistes…).
 
 ## Com està fet
@@ -53,7 +54,7 @@ Per a desenvolupar la interfície amb recàrrega automàtica: `npm run dev` a `r
 
 ## Què falta (per ordre)
 
-1. Agrupacions, repertori, instruments i roba, junta i actes, documents, comunicats, RGPD, subvencions i activitats.
+1. Les pantalles pròpies que falten: repertori i assistència, documents per a imprimir (contracte de cessió, convocatòries i actes, certificats, RGPD, relació de despeses d'una subvenció, llista d'una activitat), enviament de comunicats i avisos de la pantalla d'inici.
 2. Importacions (CSV, ODS, XLSX) i llistats.
 3. Android.
 4. Quan ho faça tot: passar les proves de la versió PHP, i publicar-la.

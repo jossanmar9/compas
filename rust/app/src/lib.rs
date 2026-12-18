@@ -532,6 +532,44 @@ fn desa_saldos_caixa(app: State<App>, any: i32, banc: Option<String>, caixa: Opt
     bloqueja(&app).desa_saldos_caixa(any, banc.as_deref(), caixa.as_deref())
 }
 
+/* ---------- Documents ---------- */
+
+#[tauri::command]
+fn desa_fitxer_document(app: State<App>, id: i64, cami: String) -> R<()> {
+    bloqueja(&app).desa_fitxer_document(id, std::path::Path::new(&cami))
+}
+
+/// Copia el fitxer d'un document on es tria
+#[tauri::command]
+fn baixa_document(app: State<App>, id: i64, desti: Option<String>) -> R<String> {
+    let (nom, bytes) = bloqueja(&app).fitxer_document(id)?;
+    if let Some(d) = desti {
+        escriu(&d, &bytes)?;
+    }
+    Ok(nom)
+}
+
+/// L'obri amb el programa de l'equip (una còpia temporal)
+#[tauri::command]
+fn obri_document(app: State<App>, id: i64) -> R<()> {
+    let (nom, bytes) = bloqueja(&app).fitxer_document(id)?;
+    let carpeta = std::env::temp_dir().join("compas-documents");
+    std::fs::create_dir_all(&carpeta).map_err(|e| Error::validacio(None, e.to_string()))?;
+    let cami = carpeta.join(format!("{id}-{nom}"));
+    std::fs::write(&cami, bytes).map_err(|e| Error::validacio(None, e.to_string()))?;
+    open::that_detached(&cami).map_err(|e| Error::validacio(None, e.to_string()))
+}
+
+#[tauri::command]
+fn extensions_documents() -> Vec<&'static str> {
+    compas_core::Compas::extensions_documents()
+}
+
+#[tauri::command]
+fn existencies(app: State<App>, uniforme: i64) -> R<Vec<(String, i64, i64, i64)>> {
+    bloqueja(&app).existencies_ordenades(uniforme)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -632,7 +670,12 @@ pub fn run() {
             entrega_loteria,
             participacions,
             llibre_caixa,
-            desa_saldos_caixa
+            desa_saldos_caixa,
+            desa_fitxer_document,
+            baixa_document,
+            obri_document,
+            extensions_documents,
+            existencies
         ])
         // En tancar la finestra, una còpia si hi ha hagut canvis (com la versió d'ordinador)
         .on_window_event(|finestra, event| {

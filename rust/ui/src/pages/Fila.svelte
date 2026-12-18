@@ -6,6 +6,7 @@
   import { confirma } from '../lib/dialeg';
   import { avisa, pot } from '../lib/sessio.svelte';
   import AccionsFila from '../components/AccionsFila.svelte';
+  import SeccioFila from '../components/SeccioFila.svelte';
 
   let { entitat, id }: { entitat: string; id: number } = $props();
 
@@ -112,6 +113,8 @@
         {/each}
       </dl>
     </section>
+
+    <SeccioFila {entitat} {fila} />
 
     {#each fills as f}
       <section class="superficie fill" aria-labelledby="fill-{f.entitat}">

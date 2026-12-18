@@ -51,6 +51,13 @@
         {#if entitat === 'alumnes'}
           <a class="boto" href={enllac('alta-alumne')}>{t('altaal.titol', deNom(esquema.titol1.toLowerCase()))}</a>
           <a class="boto secundari" href={enllac('fila-form', { e: entitat })}>{t('app.de_persona_existent')}</a>
+        {:else if entitat === 'subvencions'}
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto secundari" href={enllac('llista', { e: 'organismes' })}>{t('ent.organismes')}</a>
+          <a class="boto secundari" href={enllac('llista', { e: 'requisits_justificacio' })}>{t('ent.requisits_justificacio')}</a>
+        {:else if entitat === 'obres'}
+          <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
+          <a class="boto secundari" href={enllac('llista', { e: 'tipus_obres' })}>{t('ent.tipus_obres')}</a>
         {:else if entitat === 'loteries'}
           <a class="boto" href={enllac('fila-form', { e: entitat })}>{t('afegeix')}: {esquema.titol1.toLowerCase()}</a>
           <a class="boto secundari" href={enllac('llista', { e: 'formes_pagament' })}>{t('ent.formes_pagament')}</a>
@@ -95,7 +102,7 @@
                   {:else}{valorLlegible(f, c)}{/if}
                 </td>
               {/each}
-              {#each esquema.extres as [n]}<td class="amaga-mobil">{f[n] ?? ''}</td>{/each}
+              {#each esquema.extres as [n]}<td class="amaga-mobil" class:avis-fila={n === '_avis'}>{f[n] ?? ''}</td>{/each}
             </tr>
           {/each}
         </tbody>
@@ -119,4 +126,5 @@
 <style>
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .suma { margin: 12px 0 0; text-align: right; }
+  .avis-fila { color: var(--alerta); font-size: .9375rem; }
 </style>

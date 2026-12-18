@@ -191,15 +191,16 @@ export interface InfoSistema {
 
 /* ---------- Entitats genèriques ---------- */
 
-export type Valor = string | number | boolean | null;
+export type Valor = string | number | boolean | null | number[];
 export type Fila = Record<string, Valor>;
 
 export type TipusCamp =
   | { tipus: 'text' | 'textarea' | 'number' | 'decimal' | 'date' | 'time' | 'bool' | 'dia' }
   | { tipus: 'select'; valor: string[] }
   | { tipus: 'ref'; valor: string }
-  | { tipus: 'iban' }
-  | { tipus: 'opcions'; valor: string };
+  | { tipus: 'iban' | 'tel' | 'email' | 'talla' | 'fitxer' }
+  | { tipus: 'opcions'; valor: string }
+  | { tipus: 'refs'; valor: [string, string, string, string] };
 
 export interface CampEsquema {
   nom: string;
@@ -212,6 +213,7 @@ export interface CampEsquema {
   opcions: [Valor, string][];
   euros: boolean;
   buit: string | null;
+  suggeriments: string[];
 }
 
 export interface Esquema {
@@ -388,6 +390,11 @@ export const api = {
   entregaLoteria: (id: number, persona: number | null, quants: number, desDe: number | null) => invoke<string>('entrega_loteria', { id, persona, quants, desDe }),
   participacions: (loteria: number | null, entrega: number | null, talonari: number | null) => invoke<Participacions>('participacions', { loteria, entrega, talonari }),
   llibreCaixa: (any: number | null, compte: string | null) => invoke<LlibreCaixa>('llibre_caixa', { any, compte }),
+  desaFitxerDocument: (id: number, cami: string) => invoke<void>('desa_fitxer_document', { id, cami }),
+  baixaDocument: (id: number, desti: string | null) => invoke<string>('baixa_document', { id, desti }),
+  obriDocument: (id: number) => invoke<void>('obri_document', { id }),
+  extensionsDocuments: () => invoke<string[]>('extensions_documents'),
+  existencies: (uniforme: number) => invoke<[string, number, number, number][]>('existencies', { uniforme }),
   desaSaldosCaixa: (any: number, banc: string | null, caixa: string | null) => invoke<void>('desa_saldos_caixa', { any, banc, caixa }),
 };
 

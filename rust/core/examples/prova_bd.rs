@@ -3,6 +3,7 @@
 //   prova_bd nova <bd>                          → configura una entitat nova (admin / contrasenya-rust) amb un usuari «secre»
 //   prova_bd escola <bd> <usuari> <contrasenya> → notes, alta d'un alumne i pas de curs
 //   prova_bd economia <bd> <usuari> <contrasenya> <xml> → dades bancàries, remesa (XML a <xml>), resum de loteria i llibre de caixa
+//   prova_bd totes <bd> <usuari> <contrasenya> <fitxer> → llig totes les entitats, fa una obra amb agrupacions i un document amb fitxer
 //   prova_bd xifra <origen> <desti> <contrasenya>   → xifra com les còpies externes
 //   prova_bd desxifra <origen> <desti> <contrasenya>
 // Escriu el resultat en JSON.
@@ -213,6 +214,49 @@ fn main() {
                 "any": any, "caixa": [euros(l.ingressos), euros(l.despeses), euros(l.saldo_final)], "moviments": l.moviments.len(),
                 "per_cobrar": euros(e.per_cobrar.1)
             })
+        }
+        "totes" => {
+            use compas_core::entitats::{entitats, FiltreLlista};
+            c.entra(&a[3], &a[4]).expect("entrar");
+            let mut comptes = serde_json::Map::new();
+            for e in entitats() {
+                c.esquema(e.nom).unwrap_or_else(|x| panic!("{}: {x}", e.nom));
+                let l = c
+                    .llista(e.nom, &FiltreLlista::default())
+                    .unwrap_or_else(|x| panic!("{}: {x}", e.nom));
+                if let Some(id) = l.files.first().and_then(|f| f["id"].as_i64()) {
+                    c.fila(e.nom, id).unwrap_or_else(|x| panic!("{}: {x}", e.nom));
+                }
+                comptes.insert(e.nom.into(), l.total.into());
+            }
+            let ag: Vec<i64> = c
+                .llista("agrupacions", &FiltreLlista::default())
+                .unwrap()
+                .files
+                .iter()
+                .filter_map(|f| f["id"].as_i64())
+                .take(2)
+                .collect();
+            let obra = c
+                .desa_fila(
+                    "obres",
+                    None,
+                    serde_json::json!({"titol": "Obra feta amb Rust", "agrupacions": ag})
+                        .as_object()
+                        .unwrap(),
+                )
+                .unwrap();
+            let doc = c
+                .desa_fila(
+                    "documents",
+                    None,
+                    serde_json::json!({"titol": "Document de Rust", "tipus": "acta"})
+                        .as_object()
+                        .unwrap(),
+                )
+                .unwrap();
+            c.desa_fitxer_document(doc, std::path::Path::new(&a[5])).unwrap();
+            serde_json::json!({"comptes": comptes, "obra": obra, "doc": doc})
         }
         _ => panic!("ordre desconeguda"),
     };

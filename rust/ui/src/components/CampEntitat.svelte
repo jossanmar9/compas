@@ -1,5 +1,6 @@
 <script lang="ts">
   // Un camp d'una entitat genèrica, segons el seu tipus (text, data, desplegable, referència…)
+  import { open } from '@tauri-apps/plugin-dialog';
   import { api, type CampEsquema, type Valor } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import Camp from './Camp.svelte';
@@ -9,6 +10,20 @@
   const id = $derived('c-' + camp.nom);
   const tipus = $derived(camp.tipus.tipus);
   const referencia = $derived(camp.tipus.tipus === 'ref' ? camp.tipus.valor : '');
+  const multiple = $derived(camp.tipus.tipus === 'refs' ? camp.tipus.valor[0] : '');
+  $effect(() => {
+    if (multiple) api.opcionsRef(multiple).then((r) => (opcions = r));
+  });
+  const marcats = $derived(Array.isArray(valor) ? valor : []);
+  function marca(id: number, si: boolean) {
+    valor = si ? [...marcats, id] : marcats.filter((x) => x !== id);
+  }
+  // Documents: el fitxer es tria ací i es desa després de desar el document
+  async function triaFitxer() {
+    const ext = await api.extensionsDocuments();
+    const f = await open({ multiple: false, filters: [{ name: camp.etiqueta, extensions: ext }] });
+    if (typeof f === 'string') valor = f;
+  }
 
   // Referències: un desplegable; per a les persones, que en poden ser moltes, una cerca
   let opcions = $state<[number, string][]>([]);
@@ -30,7 +45,29 @@
   }
 </script>
 
-{#if tipus === 'bool'}
+{#if multiple}
+  <fieldset class="camp">
+    <legend>{camp.etiqueta}</legend>
+    {#if opcions.length}
+      <div class="marques">
+        {#each opcions as [k, v]}
+          <label class="check"><input type="checkbox" checked={marcats.includes(k)} onchange={(e) => marca(k, e.currentTarget.checked)} /> {v}</label>
+        {/each}
+      </div>
+    {:else}<p class="suau">—</p>{/if}
+    {#if camp.ajuda}<span class="ajuda">{camp.ajuda}</span>{/if}
+  </fieldset>
+{:else if tipus === 'fitxer'}
+  <div class="camp">
+    <span class="etiqueta-camp">{camp.etiqueta}</span>
+    <p class="triada">
+      {#if typeof valor === 'string' && valor}<strong>{valor.split(/[\\/]/).pop()}</strong>{:else if nom}<span>{nom}</span>{/if}
+      <button type="button" class="secundari" onclick={triaFitxer}>{t('app.tria_fitxer')}</button>
+    </p>
+    {#if camp.ajuda}<span class="ajuda">{camp.ajuda}</span>{/if}
+    {#if error}<span class="error-camp">{error}</span>{/if}
+  </div>
+{:else if tipus === 'bool'}
   <div class="camp">
     <label class="check"><input type="checkbox" checked={valor === 1 || valor === true || valor === '1'} onchange={(e) => (valor = e.currentTarget.checked ? 1 : 0)} /> {camp.etiqueta}</label>
     {#if camp.ajuda}<span class="ajuda">{camp.ajuda}</span>{/if}
@@ -68,7 +105,8 @@
     {:else}
       <input
         {id}
-        type={tipus === 'date' ? 'date' : tipus === 'time' ? 'time' : 'text'}
+        type={tipus === 'date' ? 'date' : tipus === 'time' ? 'time' : tipus === 'email' ? 'email' : tipus === 'tel' ? 'tel' : 'text'}
+        list={camp.suggeriments.length ? 'l-' + camp.nom : undefined}
         inputmode={tipus === 'number' ? 'numeric' : tipus === 'decimal' ? 'decimal' : undefined}
         class:iban={tipus === 'iban'}
         autocomplete="off"
@@ -76,11 +114,14 @@
         oninput={(e) => (valor = e.currentTarget.value)}
         aria-invalid={!!error}
       />
+      {#if camp.suggeriments.length}<datalist id={'l-' + camp.nom}>{#each camp.suggeriments as x}<option value={x}></option>{/each}</datalist>{/if}
     {/if}
   </Camp>
 {/if}
 
 <style>
+  .marques { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; margin: 6px 0; }
+  .etiqueta-camp { font-weight: 700; display: block; margin-bottom: 6px; }
   .iban { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
   .triada { margin: 0; min-height: 44px; display: flex; align-items: center; gap: 12px; }
   .trobades { list-style: none; padding: 0; margin: -8px 0 18px; display: flex; flex-wrap: wrap; gap: 8px; }

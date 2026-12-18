@@ -5,6 +5,7 @@
 // El nucli fa tota la feina (base de dades, entrada, permisos, validacions) i l'app (Tauri) només el crida.
 // La base de dades és la mateixa que la de la versió PHP: les dues poden obrir les mateixes dades.
 
+pub mod associacio;
 pub mod caixa;
 pub mod configuracio;
 pub mod copies;

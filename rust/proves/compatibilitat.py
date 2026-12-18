@@ -134,6 +134,24 @@ ok(r['per_cobrar'] in h, f"PHP i Rust donen el mateix pendent de cobrar ({r['per
 p.tanca()
 shutil.rmtree(c.dades, ignore_errors=True)
 
+print('La resta de mòduls: Rust llig totes les entitats de PHP i PHP veu el que fa Rust')
+c = Compas('ca', True)
+c.srv.terminate()
+c.srv.wait()
+bd = Path(c.dades) / 'compas.db'
+fitxer = Path(c.dades) / 'acta-rust.txt'
+fitxer.write_text('Acta feta amb Rust · àèí')
+r = rust('totes', str(bd), 'admin', 'contrasenya-llarga1', str(fitxer))
+plenes = [k for k, n in r['comptes'].items() if n > 0]
+ok(len(r['comptes']) >= 47, f"Rust llig les {len(r['comptes'])} entitats sense errors ({len(plenes)} amb dades d'exemple)")
+p = PHP(c.dades)
+p.entra('admin', 'contrasenya-llarga1')
+h = p.obri(f"r=fitxa&e=obres&id={r['obra']}")
+ok('Obra feta amb Rust' in h and 'Fatal error' not in h, "PHP veu l'obra feta amb Rust")
+ok(p.obri(f"r=document_fitxer&id={r['doc']}") == fitxer.read_text(), 'PHP serveix el fitxer que ha guardat Rust')
+p.tanca()
+shutil.rmtree(c.dades, ignore_errors=True)
+
 print('Entitat nova feta amb Rust → PHP')
 d = Path(tempfile.mkdtemp(prefix='compas-rust-'))
 r = rust('nova', str(d / 'compas.db'))
