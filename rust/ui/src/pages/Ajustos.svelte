@@ -46,6 +46,7 @@
       entrades: [
         { href: enllac('usuaris'), clau: 'menu.usuaris', cap: 'usuaris.manage' },
         { href: enllac('copies'), clau: 'menu.copia', cap: 'copia.manage' },
+        { href: enllac('proteccio-dades'), clau: 'menu.proteccio', cap: 'config.manage' },
       ],
     },
   ];

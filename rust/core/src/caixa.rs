@@ -164,7 +164,7 @@ impl Compas {
     }
 
     /// Tots els moviments d'un any (com moviments_caixa de PHP), sense saldo
-    fn moviments_any(&self, any: i32) -> Result<Vec<MovimentCaixa>> {
+    pub(crate) fn moviments_any(&self, any: i32) -> Result<Vec<MovimentCaixa>> {
         let (ini, fi) = (format!("{any}-01-01"), format!("{any}-12-31"));
         let mut m: Vec<MovimentCaixa> = vec![];
         let mov = |data, concepte, categoria: &str, compte: &str, import, justificant, enllac: (&str, i64)| MovimentCaixa {

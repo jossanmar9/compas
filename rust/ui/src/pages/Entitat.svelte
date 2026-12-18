@@ -155,7 +155,7 @@
     <section class="bloc" aria-labelledby="titol-sistema">
       <h2 id="titol-sistema">{t('app.sistema')}</h2>
       <dl class="sistema">
-        <dt>{t('config.versio')}</dt><dd>Compàs {info.versio} (Rust), SQLite {info.sqlite}</dd>
+        <dt>{t('config.versio')}</dt><dd>Compàs {info.versio} · SQLite {info.sqlite}</dd>
         <dt>{t('config.carpeta_dades')}</dt><dd><code>{info.carpeta}</code></dd>
         <dt>{t('config.mida_bd')}</dt><dd>{midaLlegible(info.mida_bd)}</dd>
       </dl>

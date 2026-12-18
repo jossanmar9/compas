@@ -1,9 +1,9 @@
-# Compàs en Rust (en construcció): proves del nucli, compatibilitat amb la versió PHP i l'app per a cada sistema
+# Compàs 3 (Rust): proves del nucli, compatibilitat amb les dades de la versió 2 (PHP) i l'app per a cada sistema
 name: Rust
 
 on:
   push:
-    branches: ['rust']
+    branches: ['main', 'rust']
     paths: ['rust/**', 'src/schema.sql', 'src/lang/**', '.github/workflows/rust.yml']
   pull_request:
     paths: ['rust/**']

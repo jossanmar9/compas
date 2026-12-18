@@ -37,6 +37,7 @@
     <p class="tornar"><a href={enllac('economia')}>{t('menu.economia')}</a></p>
     <h1>{t('menu.remeses')}</h1>
   </div>
+  <div class="accions"><a class="boto secundari" href={enllac('banc')}>{t('banc.devolucions_boto')}</a></div>
 </div>
 {#if error && error.camp !== 'data_cobrament'}<div class="avis error" role="alert">{error.missatge}</div>{/if}
 

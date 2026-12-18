@@ -199,7 +199,7 @@ fn atribut(e: &quick_xml::events::BytesStart, nom: &str) -> Option<String> {
 }
 
 /// Text d'una referència: &amp; &lt;… o &#NN;
-fn referencia(r: &quick_xml::events::BytesRef) -> String {
+pub(crate) fn referencia(r: &quick_xml::events::BytesRef) -> String {
     if let Ok(Some(c)) = r.resolve_char_ref() {
         return c.to_string();
     }

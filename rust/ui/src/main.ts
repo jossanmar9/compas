@@ -5,5 +5,8 @@ import '@fontsource/atkinson-hyperlegible-next/700.css';
 import './estil.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { avisosEnElNostreIdioma } from './lib/validacio';
+
+avisosEnElNostreIdioma();
 
 mount(App, { target: document.getElementById('app')! });

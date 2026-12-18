@@ -1,9 +1,11 @@
 // Compàs: Gestió lliure per a associacions — l'app (Tauri): la interfície crida estes ordres i el nucli fa la feina
 // Copyright (C) 2026 José Vicente Sanjuan
 // SPDX-License-Identifier: AGPL-3.0-or-later
+use compas_core::banc::{FitxerBanc, MarcaDevolucio, NouMovimentBanc};
 use compas_core::caixa::LlibreCaixa;
 use compas_core::configuracio::{Configuracio, InfoSistema, Modul};
 use compas_core::copies::{ConfigCopies, EstatCopies};
+use compas_core::documents::{DemandaDocument, Document};
 use compas_core::economia::{
     ConfigEconomia, DemandaRebuts, DetallRemesa, EstatRemeses, MandatDoc, OpcionsGeneracio, Previsualitzacio, RebutsDoc, ResumEconomia,
 };
@@ -12,12 +14,13 @@ use compas_core::escola::{
     Butlletins, DadesAlta, DadesPas, DemandaButlleti, FullNotes, Horari, Nota, OpcionsButlleti, PreparaAlta, PreparaPas, ResultatAlta,
     ResultatPas,
 };
-use compas_core::documents::{DemandaDocument, Document};
 use compas_core::importacio::{Importacio, ResultatImportacio, Revisio, TipusImportacio};
 use compas_core::informes::{EntradaInforme, PaginaInforme, Params, ResumEtiquetes};
 use compas_core::loteria::{Participacions, ResumLoteria};
 use compas_core::pagines::{Destinataris, FiltreRepertori, Inici, Junta, Repertori, ResumActivitat, ResumSubvencio};
 use compas_core::persones::{FiltrePersones, Persona, PersonaFitxa};
+use compas_core::pressupost::{Evolucio, ImportPressupost, Pressupost};
+use compas_core::rgpd::EstatRgpd;
 use compas_core::socis::{FiltreSocis, Soci, SociFitxa, TipusSoci};
 use compas_core::usuaris::{DadesUsuari, EstatCodi, Recuperacio, UsuariFila};
 use compas_core::{textos, Compas, ConfiguracioInicial, Error, Estat, Pagina, Resum, Usuari};
@@ -201,8 +204,65 @@ fn importa_dades(app: State<App>, fitxer: String) -> R<Estat> {
         let _ = std::fs::remove_file(PathBuf::from(format!("{}{s}", app.fitxer.display())));
     }
     std::fs::copy(&origen, &app.fitxer)?;
+    // Si és la carpeta de dades de la versió anterior, el logotip també ve
+    if let (Some(de), Some(a)) = (origen.parent(), app.fitxer.parent()) {
+        if de != a && origen.file_name().is_some_and(|n| n == "compas.db") {
+            for ext in ["png", "jpg", "jpeg", "gif", "webp", "svg"] {
+                let l = de.join(format!("logo.{ext}"));
+                if l.is_file() {
+                    let _ = std::fs::copy(&l, a.join(format!("logo.{ext}")));
+                }
+            }
+        }
+    }
     *c = Compas::obri(&app.fitxer)?;
     c.estat()
+}
+
+/// Captures de pantalla per als manuals (només en la versió de desenvolupament i amb COMPAS_CAPTURES):
+/// la llista de pantalles que s'han de mostrar, en JSON
+#[tauri::command]
+fn pla_captures() -> Option<serde_json::Value> {
+    if !cfg!(debug_assertions) {
+        return None;
+    }
+    let f = std::env::var("COMPAS_CAPTURES").ok()?;
+    serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
+}
+
+/// Fa la captura de la pantalla (amb ImageMagick) o, sense fitxer, tanca l'app quan ja s'han fet totes
+#[tauri::command]
+fn captura(fitxer: Option<String>) -> R<()> {
+    if !cfg!(debug_assertions) || std::env::var("COMPAS_CAPTURES").is_err() {
+        return Ok(());
+    }
+    match fitxer {
+        Some(f) => {
+            std::process::Command::new("import").args(["-window", "root", &f]).status()?;
+            Ok(())
+        }
+        None => std::process::exit(0),
+    }
+}
+
+/// On guardava les dades la versió anterior de Compàs (2.x), si n'hi ha
+#[tauri::command]
+fn dades_anteriors() -> Option<String> {
+    let mut llocs: Vec<PathBuf> = vec![];
+    if let Some(d) = std::env::var_os("LOCALAPPDATA") {
+        llocs.push(PathBuf::from(d).join("Programs").join("Compas").join("data"));
+    }
+    if let Some(d) = std::env::var_os("XDG_DATA_HOME") {
+        llocs.push(PathBuf::from(d).join("compas").join("dades"));
+    }
+    if let Some(d) = std::env::var_os("HOME") {
+        llocs.push(PathBuf::from(d).join(".local").join("share").join("compas").join("dades"));
+    }
+    llocs
+        .into_iter()
+        .map(|d| d.join("compas.db"))
+        .find(|f| compas_core::es_base_de_dades_compas(f))
+        .map(|f| f.display().to_string())
 }
 
 #[tauri::command]
@@ -528,6 +588,72 @@ fn doc_etiquetes(app: State<App>, qui: String, format: String, salta: usize, nom
     bloqueja(&app).doc_etiquetes(&qui, &format, salta, nomes_adreca, vores)
 }
 
+/* ---------------- Versió 3: banc, pressupost, protecció de dades i evolució ---------------- */
+
+#[tauri::command]
+fn llig_fitxer_banc(app: State<App>, fitxer: String) -> R<FitxerBanc> {
+    bloqueja(&app).llig_fitxer_banc(std::path::Path::new(&fitxer))
+}
+
+#[tauri::command]
+fn marca_devolucions(app: State<App>, llista: Vec<MarcaDevolucio>) -> R<usize> {
+    bloqueja(&app).marca_devolucions(&llista)
+}
+
+#[tauri::command]
+fn afig_moviments_banc(app: State<App>, llista: Vec<NouMovimentBanc>) -> R<usize> {
+    bloqueja(&app).afig_moviments_banc(&llista)
+}
+
+#[tauri::command]
+fn categories_caixa(app: State<App>) -> R<Vec<(String, String)>> {
+    bloqueja(&app).categories_caixa_visibles()
+}
+
+#[tauri::command]
+fn pressupost(app: State<App>, any: Option<i32>) -> R<Pressupost> {
+    bloqueja(&app).pressupost(any)
+}
+
+#[tauri::command]
+fn desa_pressupost(app: State<App>, any: i32, linies: Vec<ImportPressupost>) -> R<()> {
+    bloqueja(&app).desa_pressupost(any, &linies)
+}
+
+#[tauri::command]
+fn proposta_pressupost(app: State<App>, any: i32) -> R<Vec<ImportPressupost>> {
+    bloqueja(&app).proposta_pressupost(any)
+}
+
+#[tauri::command]
+fn evolucio(app: State<App>) -> R<Evolucio> {
+    bloqueja(&app).evolucio()
+}
+
+#[tauri::command]
+fn exporta_persona(app: State<App>, id: i64, desti: Option<String>) -> R<String> {
+    let (nom, x) = bloqueja(&app).exporta_persona(id)?;
+    if let Some(d) = desti {
+        escriu(&d, &x)?;
+    }
+    Ok(nom)
+}
+
+#[tauri::command]
+fn estat_rgpd(app: State<App>, anys: Option<i64>) -> R<EstatRgpd> {
+    bloqueja(&app).estat_rgpd(anys)
+}
+
+#[tauri::command]
+fn desa_anys_rgpd(app: State<App>, anys: i64) -> R<()> {
+    bloqueja(&app).desa_anys_rgpd(anys)
+}
+
+#[tauri::command]
+fn anonimitza(app: State<App>, ids: Vec<i64>) -> R<usize> {
+    bloqueja(&app).anonimitza(&ids)
+}
+
 #[tauri::command]
 fn assistencia(app: State<App>, agrupacio: Option<i64>, desti: Option<String>) -> R<String> {
     let (nom, x) = bloqueja(&app).assistencia(agrupacio, None)?;
@@ -797,6 +923,21 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            dades_anteriors,
+            pla_captures,
+            captura,
+            llig_fitxer_banc,
+            marca_devolucions,
+            afig_moviments_banc,
+            pressupost,
+            categories_caixa,
+            desa_pressupost,
+            proposta_pressupost,
+            evolucio,
+            exporta_persona,
+            estat_rgpd,
+            desa_anys_rgpd,
+            anonimitza,
             document,
             informes,
             informe,

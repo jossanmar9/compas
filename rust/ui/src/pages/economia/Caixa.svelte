@@ -61,6 +61,7 @@
   <h1>{t('menu.caixa')}</h1>
   <div class="accions">
     {#if pot('economia.edit')}<a class="boto" href={enllac('fila-form', { e: 'moviments' })}>{t('caixa.nou')}</a>{/if}
+    <a class="boto secundari" href={enllac('banc')}>{t('banc.quadra_boto')}</a>
     <button class="secundari" onclick={exporta} disabled={!l}>CSV</button>
     <a class="boto secundari" href={enllac('llista', { e: 'categories_caixa' })}>{t('ent.categories_caixa')}</a>
   </div>

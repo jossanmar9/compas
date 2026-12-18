@@ -3,11 +3,17 @@
   import { api, comError, type ResumEconomia } from '../../lib/api';
   import { euros, t } from '../../lib/i18n.svelte';
   import { enllac } from '../../lib/rutes.svelte';
-  import { pot } from '../../lib/sessio.svelte';
+  import { modul, pot } from '../../lib/sessio.svelte';
+  import Grafica from '../../components/Grafica.svelte';
+  import type { Evolucio } from '../../lib/api';
 
   let r = $state<ResumEconomia | null>(null);
+  let ev = $state<Evolucio | null>(null);
   let error = $state('');
   api.resumEconomia().then((x) => (r = x)).catch((x) => (error = comError(x).missatge));
+  if (modul('caixa')) api.evolucio().then((x) => (ev = x)).catch(() => {});
+  // «12.300 €» sense cèntims, per als eixos
+  const eurosRodons = (x: number) => euros(Math.round(x)).replace(',00', '');
 </script>
 
 <div class="cap-pagina">
@@ -77,10 +83,27 @@
       {/if}
     </section>
   </div>
+  {#if ev && ev.ingressos.length > 1 && ev.ingressos.some((x, i) => x || ev!.despeses[i])}
+    <section class="superficie evolucio">
+      <div class="cap-seccio">
+        <h2>{t('graf.economia_titol')}</h2>
+        <a class="boto secundari" href={enllac('pressupost')}>{t('menu.pressupost')}</a>
+      </div>
+      <Grafica
+        titol={t('graf.economia')}
+        tipus="barres"
+        etiquetes={ev.anys.map(String)}
+        series={[{ nom: t('caixa.ingressos_col'), valors: ev.ingressos }, { nom: t('caixa.despeses_col'), valors: ev.despeses }]}
+        format={eurosRodons}
+      />
+      <p class="suau nota">{t('graf.nota_caixa')}</p>
+    </section>
+  {/if}
   <p class="suau nota-final">{t('economia.nota_factures')}</p>
 {/if}
 
 <style>
+  .evolucio { margin-top: 16px; }
   .xifres { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 22px; }
   .xifra { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--superficie); border: 1px solid var(--linia); border-radius: var(--radi); text-decoration: none; color: var(--tinta); }
   a.xifra:hover { border-color: var(--llauto); }

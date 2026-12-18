@@ -353,7 +353,39 @@ export interface ResultatCerca { tipus: string; titol: string; detall: string | 
 export interface Pas { clau: string; titol: string; text: string; fet: boolean; ruta: string; params: [string, string][] }
 export interface PrimersPassos { passos: Pas[]; amagats: boolean }
 
+// Versió 3: fitxers del banc, pressupost, protecció de dades i evolució
+export interface LiniaBanc { data: string; concepte: string; import: number; estat: 'quadra' | 'falta' | 'devolucio'; compas: [string, number] | null; compas_concepte: string | null; rebut: number | null }
+export interface Devolucio { rebut: number; numero: string; persona: string; import: number; data: string | null; motiu: string | null; estat: string }
+export interface FitxerBanc {
+  format: 'n43' | 'camt053' | 'camt054' | 'pain002'; compte: string | null; des: string | null; fins: string | null;
+  saldo_inicial: number | null; saldo_final: number | null; saldo_compas: number | null;
+  linies: LiniaBanc[]; devolucions: Devolucio[]; nomes_compas: MovimentCaixa[];
+}
+export interface NouMovimentBanc { data: string; concepte: string; import: number; categoria: string }
+export interface LiniaPressupost { categoria: string; nom: string; tipus: 'ingres' | 'despesa'; previst: number; real: number }
+export interface Pressupost {
+  any: number; anys: number[]; buit: boolean; ingressos: LiniaPressupost[]; despeses: LiniaPressupost[];
+  previst_ingressos: number; previst_despeses: number; real_ingressos: number; real_despeses: number;
+}
+export interface ImportPressupost { categoria: string; tipus: 'ingres' | 'despesa'; import: number }
+export interface Evolucio { anys: number[]; socis: number[]; alumnes: number[]; musics: number[]; ingressos: number[]; despeses: number[] }
+export interface Candidat { id: number; nom: string; darrera: string | null }
+export interface EstatRgpd { anys: number; candidats: Candidat[]; anonimitzades: number }
+
 export const api = {
+  dadesAnteriors: () => invoke<string | null>('dades_anteriors'),
+  lligFitxerBanc: (fitxer: string) => invoke<FitxerBanc>('llig_fitxer_banc', { fitxer }),
+  marcaDevolucions: (llista: { rebut: number; motiu: string | null; data: string | null }[]) => invoke<number>('marca_devolucions', { llista }),
+  afigMovimentsBanc: (llista: NouMovimentBanc[]) => invoke<number>('afig_moviments_banc', { llista }),
+  pressupost: (any: number | null) => invoke<Pressupost>('pressupost', { any }),
+  desaPressupost: (any: number, linies: ImportPressupost[]) => invoke<void>('desa_pressupost', { any, linies }),
+  propostaPressupost: (any: number) => invoke<ImportPressupost[]>('proposta_pressupost', { any }),
+  evolucio: () => invoke<Evolucio>('evolucio'),
+  categoriesCaixa: () => invoke<[string, string][]>('categories_caixa'),
+  exportaPersona: (id: number, desti: string | null) => invoke<string>('exporta_persona', { id, desti }),
+  estatRgpd: (anys: number | null) => invoke<EstatRgpd>('estat_rgpd', { anys }),
+  desaAnysRgpd: (anys: number) => invoke<void>('desa_anys_rgpd', { anys }),
+  anonimitza: (ids: number[]) => invoke<number>('anonimitza', { ids }),
   estat: () => invoke<Estat>('estat'),
   textos: () => invoke<Record<string, string>>('textos'),
   triaIdioma: (idioma: string) => invoke<Estat>('tria_idioma', { idioma }),

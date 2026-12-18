@@ -6,6 +6,7 @@
 // La base de dades és la mateixa que la de la versió PHP: les dues poden obrir les mateixes dades.
 
 pub mod associacio;
+pub mod banc;
 pub mod caixa;
 pub mod cerca;
 pub mod documents;
@@ -22,6 +23,8 @@ pub mod informes;
 pub mod loteria;
 pub mod pagines;
 pub mod persones;
+pub mod pressupost;
+pub mod rgpd;
 pub mod socis;
 pub mod textos;
 pub mod usuaris;

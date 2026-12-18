@@ -37,6 +37,23 @@
     enviant = false;
   }
 
+  // Les dades de la versió anterior (2.x) en este mateix ordinador, si n'hi ha
+  let anteriors = $state<string | null>(null);
+  api.dadesAnteriors().then((x) => (anteriors = x)).catch(() => {});
+
+  async function portaAnteriors() {
+    if (!anteriors) return;
+    error = null;
+    enviant = true;
+    try {
+      await api.importaDades(anteriors);
+      onfet();
+    } catch (err) {
+      error = comError(err);
+    }
+    enviant = false;
+  }
+
   async function obriCopia() {
     error = null;
     const fitxer = await open({ multiple: false, directory: false, filters: [{ name: 'Compàs', extensions: ['db'] }] });
@@ -70,6 +87,16 @@
     <p class="entradeta">{t('app.benvinguda_text')}</p>
 
     {#if error && !error.camp}<div class="avis error" role="alert">{error.missatge}</div>{/if}
+
+    {#if anteriors}
+      <section class="anteriors" aria-labelledby="titol-anteriors">
+        <h2 id="titol-anteriors">{t('app.anteriors_titol')}</h2>
+        <p>{t('app.anteriors_text')}</p>
+        <p class="cami"><code>{anteriors}</code></p>
+        <button onclick={portaAnteriors} disabled={enviant}>{t('app.anteriors_boto')}</button>
+        <p class="suau">{t('app.anteriors_nova')}</p>
+      </section>
+    {/if}
 
     <form onsubmit={envia} novalidate>
       <Camp id="entitat" etiqueta={t('camp.societat_nom')} error={err('entitat')} obligatori>
@@ -136,6 +163,9 @@
   .responsabilitat { border-top: 1px solid var(--linia); padding-top: 18px; margin: 8px 0 24px; }
   .responsabilitat p { font-size: .9375rem; color: var(--suau); }
   .error-camp { color: var(--alerta); font-weight: 700; }
+  .anteriors { padding: 20px 22px; margin-bottom: 32px; border: 2px solid var(--llauto); border-radius: var(--radi); background: var(--llauto-clar); }
+  .anteriors h2 { margin-top: 0; }
+  .anteriors .cami { font-size: .875rem; word-break: break-all; }
   .ja-tinc { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--linia); }
   .codi { font-size: 2rem; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; padding: 18px 22px; border: 2px dashed var(--llauto); border-radius: var(--radi); display: inline-block; background: var(--superficie); }
 </style>

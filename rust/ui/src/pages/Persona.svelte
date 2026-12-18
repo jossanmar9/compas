@@ -7,6 +7,7 @@
   import { avisa, modul, pot } from '../lib/sessio.svelte';
   import NumeroSoci from '../components/NumeroSoci.svelte';
   import FillsPersona from '../components/FillsPersona.svelte';
+  import { descarrega } from '../lib/descarrega';
 
   let { id }: { id: number } = $props();
   let p = $state<PersonaFitxa | null>(null);
@@ -134,6 +135,7 @@
         <a href={enllac('imprimeix', { doc: 'consentiment', persona: id })}>{t('consent.full')}</a>
         {#if soci && pot('socis.view')}<a href={enllac('imprimeix', { doc: 'certificat', tipus: 'soci', id: soci.id })}>{t('cert.boto')} ({t('ent1.socis').toLowerCase()})</a>{/if}
         {#each cessions as [cid, text]}<a href={enllac('imprimeix', { doc: 'cessio', id: cid })}>{text}</a>{/each}
+        {#if pot('dades.exporta')}<button class="enllac" onclick={() => descarrega((d) => api.exportaPersona(id, d))}>{t('prot.exporta_boto')}</button>{/if}
       </div>
       {#if p.creat}<p class="suau metadades">{t('app.creat')}: {dataLlegible(p.creat)}{#if p.modificat}<br />{t('app.modificat')}: {dataLlegible(p.modificat)}{/if}</p>{/if}
     </aside>

@@ -441,7 +441,7 @@ dependencies = [
 
 [[package]]
 name = "compas-app"
-version = "0.1.0"
+version = "3.0.0"
 dependencies = [
  "chrono",
  "compas-core",
@@ -455,7 +455,7 @@ dependencies = [
 
 [[package]]
 name = "compas-core"
-version = "0.1.0"
+version = "3.0.0"
 dependencies = [
  "argon2",
  "base64 0.22.1",

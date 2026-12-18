@@ -5,6 +5,8 @@
   import { t, tn } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { app, modul, pot } from '../lib/sessio.svelte';
+  import Grafica from '../components/Grafica.svelte';
+  import type { Evolucio } from '../lib/api';
 
   let cerca = $state('');
   let trobades = $state<ResultatCerca[]>([]);
@@ -34,6 +36,18 @@
   let inici = $state<IniciDades | null>(null);
   api.resum().then((r) => (resum = r));
   api.inici().then((r) => (inici = r));
+  let ev = $state<Evolucio | null>(null);
+  api.evolucio().then((x) => (ev = x)).catch(() => {});
+  // Les sèries que tenen alguna cosa: socis, alumnes i músics, segons el que hi ha a l'entitat
+  const persones = $derived(
+    !ev || ev.anys.length < 2
+      ? []
+      : [
+          { nom: t('graf.socis'), valors: ev.socis, si: pot('socis.view') },
+          { nom: t('graf.alumnes'), valors: ev.alumnes, si: modul('escola') },
+          { nom: t('graf.musics'), valors: ev.musics, si: modul('agrupacions') },
+        ].filter((s) => s.si && s.valors.some((v) => v > 0)),
+  );
   // Els avisos es poden plegar (es recorda en este equip)
   let avisosOberts = $state((() => {
     try {
@@ -220,9 +234,16 @@
   </div>
 {/if}
 
-<p class="nota suau">{t('app.versio_prova')}</p>
+{#if ev && persones.length}
+  <section class="superficie evolucio">
+    <Grafica titol={t('graf.persones', ev.anys[0], ev.anys[ev.anys.length - 1])} etiquetes={ev.anys.map(String)} series={persones} />
+    <p class="suau nota-graf">{t('graf.nota_persones')}</p>
+  </section>
+{/if}
 
 <style>
+  .evolucio { margin-top: 32px; max-width: 980px; }
+  .nota-graf { font-size: .875rem; margin: 8px 0 0; }
   .cerca { max-width: 720px; margin-bottom: 40px; }
   .entitat { color: var(--suau); font-weight: 700; margin-bottom: 2px; }
   .cerca h1 { font-size: 2rem; }

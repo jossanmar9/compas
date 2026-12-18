@@ -420,6 +420,16 @@ CREATE TABLE IF NOT EXISTS moviments (
     observacions TEXT
 );
 
+-- Pressupost de cada any: el que es preveu ingressar o gastar en cada categoria del llibre de caixa (versió 3)
+CREATE TABLE IF NOT EXISTS pressupostos (
+    id        INTEGER PRIMARY KEY,
+    exercici  INTEGER NOT NULL,
+    categoria TEXT NOT NULL,
+    tipus     TEXT NOT NULL CHECK (tipus IN ('ingres', 'despesa')),
+    import    REAL NOT NULL DEFAULT 0,
+    UNIQUE (exercici, categoria, tipus)
+);
+
 -- Accés: usuaris i dos rols fixos (administrador i administratiu)
 CREATE TABLE IF NOT EXISTS usuaris (
     id          INTEGER PRIMARY KEY,

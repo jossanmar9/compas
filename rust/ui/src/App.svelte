@@ -33,6 +33,10 @@
   import ConfigEconomia from './pages/economia/ConfigEconomia.svelte';
   import Loteria from './pages/economia/Loteria.svelte';
   import Caixa from './pages/economia/Caixa.svelte';
+  import Banc from './pages/economia/Banc.svelte';
+  import Pressupost from './pages/economia/Pressupost.svelte';
+  import Proteccio from './pages/Proteccio.svelte';
+  import { captures } from './lib/captures';
   import Imprimeix from './pages/Imprimeix.svelte';
   import Llistats from './pages/Llistats.svelte';
   import Junta from './pages/Junta.svelte';
@@ -101,6 +105,7 @@
         { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia' },
         { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia' },
         { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
+        { ruta: 'pressupost', clau: 'menu.pressupost', cap: 'economia.view', modul: 'caixa' },
         { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria' },
         { ruta: 'llista:subvencions', clau: 'ent.subvencions', cap: 'economia.view', modul: 'subvencions' },
       ],
@@ -155,7 +160,7 @@
   };
   const seccioDe: Record<string, string> = {
     'alta-alumne': 'llista:alumnes', 'passa-curs': 'ajustos', configuracio: 'ajustos', usuaris: 'ajustos', copies: 'ajustos', 'genera-rebuts': 'llista:rebuts', remesa: 'remeses',
-    'config-economia': 'ajustos', loteria: 'llista:loteries',
+    'config-economia': 'ajustos', loteria: 'llista:loteries', 'proteccio-dades': 'ajustos', banc: 'caixa',
   };
   // Les entitats que tenen una pantalla pròpia al menú
   const seccioEntitat: Record<string, string> = { obres: 'repertori', carrecs: 'junta', comunicats: 'comunicats', remeses: 'remeses', ajustos: 'ajustos' };
@@ -169,6 +174,14 @@
   );
   // L'ajuda de cada pantalla: les llistes i fitxes, per entitat
   const clauAjuda = $derived(['llista', 'fila', 'fila-form'].includes(ruta.nom) ? 'e.' + ruta.params.e : ruta.nom);
+  // Captures per als manuals (només en desenvolupament): comencen quan ja s'ha entrat
+  let capturant = false;
+  $effect(() => {
+    if (app.estat?.usuari && !capturant) {
+      capturant = true;
+      captures().catch(() => {});
+    }
+  });
   $effect(() => {
     ruta.nom;
     menuObert = false;
@@ -267,6 +280,9 @@
       {:else if ruta.nom === 'config-economia'}<ConfigEconomia />
       {:else if ruta.nom === 'loteria'}<Loteria id={Number(ruta.params.id)} />
       {:else if ruta.nom === 'caixa'}<Caixa />
+      {:else if ruta.nom === 'banc'}<Banc />
+      {:else if ruta.nom === 'pressupost'}<Pressupost />
+      {:else if ruta.nom === 'proteccio-dades'}<Proteccio />
       {:else if ruta.nom === 'imprimeix'}<Imprimeix />
       {:else if ruta.nom === 'llistats'}<Llistats />
       {:else if ruta.nom === 'junta'}<Junta />
