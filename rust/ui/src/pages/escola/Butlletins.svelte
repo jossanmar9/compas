@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { imprimeix } from '../../lib/fitxers';
   // Butlletins de qualificacions: es trien el curs, l'avaluació i de qui, es veuen i s'imprimeixen (o es guarden en PDF)
   import { api, comError, type Butlletins, type OpcionsButlleti } from '../../lib/api';
   import { dataLlegible, t, tn } from '../../lib/i18n.svelte';
@@ -108,7 +109,7 @@
 {#if fets}
   <div class="barra-impressio no-imprimeix" id="vista" tabindex="-1">
     <strong>{tn('butlleti.n_butlletins', fets.butlletins.length)}</strong>
-    <button onclick={() => window.print()} disabled={!fets.butlletins.length}>{t('butlleti.imprimeix')}</button>
+    <button onclick={imprimeix} disabled={!fets.butlletins.length}>{t('butlleti.imprimeix')}</button>
     <small>{t('butlleti.consell_pdf')}</small>
   </div>
   {#if !fets.butlletins.length}<p class="buit no-imprimeix">{t('butlleti.sense_alumnes')}</p>{/if}

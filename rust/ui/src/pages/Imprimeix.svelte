@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { imprimeix } from '../lib/fitxers';
   // Documents per a imprimir o guardar en PDF: rebuts (dos per full), l'ordre de domiciliació, les participacions de loteria
   // (huit per full) i la resta (certificats, actes, contractes, llistats, etiquetes…), que es pinten a partir dels seus blocs
   import { api, comError, type DocImpres, type MandatDoc, type Participacions, type RebutsDoc } from '../lib/api';
@@ -52,7 +53,7 @@
 <div class="barra-impressio no-imprimeix">
   <button class="torna" onclick={() => history.back()}>{t('app.torna')}</button>
   <div><strong>{resum || titol}</strong><small>{consell}</small></div>
-  <button class="imprimeix" onclick={() => window.print()} disabled={!quants}>{t('app.imprimeix')}</button>
+  <button class="imprimeix" onclick={imprimeix} disabled={!quants}>{t('app.imprimeix')}</button>
 </div>
 {#if error}<div class="avis error no-imprimeix" role="alert">{error}</div>{/if}
 <svelte:head>

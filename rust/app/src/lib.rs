@@ -751,6 +751,68 @@ fn inici(app: State<App>) -> R<Inici> {
     bloqueja(&app).inici()
 }
 
+/* ---------- Fitxers en Android ----------
+ * En Android, els diàlegs per a triar o desar un fitxer no donen una ruta sinó una adreça «content://».
+ * La interfície treballa amb un fitxer temporal de l'app i estes ordres el passen d'una banda a l'altra.
+ * En l'ordinador, les rutes són normals i estes ordres no fan res. */
+
+fn err_es(e: impl std::fmt::Display) -> Error {
+    Error::validacio(None, e.to_string())
+}
+
+/// El sistema: «android», «ios», «windows», «linux» o «macos»
+#[tauri::command]
+fn plataforma() -> &'static str {
+    std::env::consts::OS
+}
+
+/// Un fitxer temporal de l'app amb este nom (per a fer-hi un document abans de desar-lo on vulga la persona)
+#[tauri::command]
+fn temporal(app: tauri::AppHandle, nom: String) -> R<String> {
+    let carpeta = app.path().app_cache_dir().map_err(err_es)?.join("fitxers");
+    std::fs::create_dir_all(&carpeta).map_err(err_es)?;
+    let nom: String = nom.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '\0')).collect();
+    Ok(carpeta.join(if nom.is_empty() { "fitxer".to_string() } else { nom }).display().to_string())
+}
+
+/// Si és una adreça «content://» (Android), copia el fitxer a un temporal i en torna la ruta; si no, la ruta tal qual
+#[tauri::command]
+fn porta_fitxer(app: tauri::AppHandle, cami: String, nom: String) -> R<String> {
+    if !cami.starts_with("content://") {
+        return Ok(cami);
+    }
+    use tauri_plugin_fs::{FilePath, FsExt, OpenOptions};
+    let url = tauri::Url::parse(&cami).map_err(err_es)?;
+    let mut opcions = OpenOptions::new();
+    opcions.read(true);
+    let mut origen = app.fs().open(FilePath::Url(url), opcions).map_err(err_es)?;
+    let desti = temporal(app, nom)?;
+    let mut f = std::fs::File::create(&desti).map_err(err_es)?;
+    std::io::copy(&mut origen, &mut f).map_err(err_es)?;
+    Ok(desti)
+}
+
+/// Passa el temporal al lloc que ha triat la persona (una adreça «content://» en Android) i l'esborra
+#[tauri::command]
+fn envia_fitxer(app: tauri::AppHandle, temporal: String, desti: String) -> R<()> {
+    if !desti.starts_with("content://") {
+        if temporal != desti {
+            std::fs::copy(&temporal, &desti).map_err(err_es)?;
+            let _ = std::fs::remove_file(&temporal);
+        }
+        return Ok(());
+    }
+    use tauri_plugin_fs::{FilePath, FsExt, OpenOptions};
+    let url = tauri::Url::parse(&desti).map_err(err_es)?;
+    let mut opcions = OpenOptions::new();
+    opcions.write(true).create(true).truncate(true);
+    let mut f = app.fs().open(FilePath::Url(url), opcions).map_err(err_es)?;
+    let mut origen = std::fs::File::open(&temporal).map_err(err_es)?;
+    std::io::copy(&mut origen, &mut f).map_err(err_es)?;
+    let _ = std::fs::remove_file(&temporal);
+    Ok(())
+}
+
 fn escriu(desti: &str, dades: &[u8]) -> R<()> {
     std::fs::write(desti, dades).map_err(|e| Error::validacio(None, e.to_string()))
 }
@@ -886,13 +948,14 @@ fn plantilla_importacio(app: State<App>, tipus: String, desti: Option<String>) -
 
 /// Obri el programa de correu amb les adreces en còpia oculta (Compàs no envia res)
 #[tauri::command]
-fn obri_correu(adreces: Vec<String>) -> R<()> {
+fn obri_correu(app: tauri::AppHandle, adreces: Vec<String>) -> R<()> {
     let bcc: Vec<String> = adreces
         .iter()
         .filter(|a| a.contains('@') && !a.contains([',', '?', '&', '\n', '\r']))
         .map(|a| a.trim().replace(' ', "%20"))
         .collect();
-    open::that_detached(format!("mailto:?bcc={}", bcc.join(","))).map_err(|e| Error::validacio(None, e.to_string()))
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url(format!("mailto:?bcc={}", bcc.join(",")), None::<&str>).map_err(err_es)
 }
 
 #[tauri::command]
@@ -909,6 +972,8 @@ fn existencies(app: State<App>, uniforme: i64) -> R<Vec<(String, i64, i64, i64)>
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // Les dades, a la carpeta de l'app (COMPAS_DADES la pot canviar, com a la versió PHP)
             let dir = std::env::var("COMPAS_DADES")
@@ -924,6 +989,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             dades_anteriors,
+            plataforma,
+            temporal,
+            porta_fitxer,
+            envia_fitxer,
             pla_captures,
             captura,
             llig_fitxer_banc,

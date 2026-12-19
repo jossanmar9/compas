@@ -1,6 +1,6 @@
 <script lang="ts">
   // Còpies de seguretat: fer-ne, configurar la carpeta externa i el xifrat, i restaurar
-  import { open, save } from '@tauri-apps/plugin-dialog';
+  import { desaFitxer, mobil, triaCarpeta as triaDir, triaFitxer } from '../lib/fitxers';
   import { api, comError, type EstatCopies } from '../lib/api';
   import { confirma, midaLlegible } from '../lib/dialeg';
   import { dataLlegible, t } from '../lib/i18n.svelte';
@@ -44,15 +44,12 @@
       const ara = new Date();
       const p = (n: number) => String(n).padStart(2, '0');
       const nom = `compas-${ara.getFullYear()}${p(ara.getMonth() + 1)}${p(ara.getDate())}-${p(ara.getHours())}${p(ara.getMinutes())}${p(ara.getSeconds())}.db`;
-      const desti = await save({ defaultPath: nom, filters: [{ name: 'Compàs', extensions: ['db'] }] });
-      if (!desti) return;
-      await api.desaCopiaA(desti);
-      avisa(t('app.copia_desada', desti));
+      if (await desaFitxer(nom, (d) => api.desaCopiaA(d), [{ name: 'Compàs', extensions: ['db'] }])) avisa(t('app.copia_desada', nom));
     });
 
   const triaCarpeta = async () => {
-    const d = await open({ directory: true, multiple: false });
-    if (d) cfg.externa = d as string;
+    const d = await triaDir();
+    if (d) cfg.externa = d;
   };
 
   const desaCfg = () =>
@@ -71,7 +68,7 @@
   }
 
   async function restauraFitxer() {
-    const f = await open({ multiple: false, filters: [{ name: 'Compàs', extensions: ['db', 'xifrat'] }] });
+    const f = await triaFitxer([{ name: 'Compàs', extensions: ['db', 'xifrat'] }]);
     if (!f) return;
     if (await api.esXifrat(f as string)) {
       xifrat = { fitxer: f as string, contrasenya: '' };
@@ -130,7 +127,8 @@
 {#if e}
   <p class="intro">{t('copia.text')}</p>
   {#if e.error_externa}<div class="avis error">{e.error_externa}</div>{/if}
-  {#if !e.externa}<div class="avis pendent"><p>{t('copia.avis_sense_externa')}</p></div>{/if}
+  {#if mobil()}<div class="avis pendent"><p>{t('copia.avis_mobil')}</p></div>
+  {:else if !e.externa}<div class="avis pendent"><p>{t('copia.avis_sense_externa')}</p></div>{/if}
 
   <dl class="estat">
     <dt>{t('copia.ultima')}</dt><dd>{e.ultima ? dataLlegible(e.ultima) + ' ' + e.ultima.slice(11, 16) : t('app.cap_copia')}</dd>
@@ -141,7 +139,7 @@
   {#if pot('config.manage')}
     <form class="superficie bloc" onsubmit={(ev) => { ev.preventDefault(); desaCfg(); }} novalidate>
       <h2>{t('copia.configuracio')}</h2>
-      <div class="camp">
+      {#if !mobil()}<div class="camp">
         <span class="etiqueta">{t('copia.externa')}</span>
         <p class="suau">{t('copia.externa_text')}</p>
         <div class="fila">
@@ -150,7 +148,7 @@
           {#if cfg.externa}<button type="button" class="enllac" onclick={() => (cfg.externa = null)}>{t('app.lleva_carpeta')}</button>{/if}
         </div>
         {#if err('externa')}<span class="error-camp" role="alert">{err('externa')}</span>{/if}
-      </div>
+      </div>{/if}
       <Camp id="mesos" etiqueta={t('copia.mesos')} ajuda={t('copia.mesos_ajuda', 7, 5)}>
         <select id="mesos" bind:value={cfg.mesos}>
           {#each [1, 3, 6, 12, 24] as m}<option value={m}>{m === 1 ? t('copia.mesos_1') : m === 12 ? t('copia.mesos_12') : m === 24 ? t('copia.mesos_24') : t('app.mesos_n', m)}</option>{/each}

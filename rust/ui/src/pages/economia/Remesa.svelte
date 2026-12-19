@@ -1,6 +1,6 @@
 <script lang="ts">
   // Una remesa: els seus rebuts, el fitxer XML per al banc i marcar-la com a cobrada
-  import { save } from '@tauri-apps/plugin-dialog';
+  import { desaFitxer } from '../../lib/fitxers';
   import { api, comError, type DetallRemesa } from '../../lib/api';
   import { dataLlegible, euros, t } from '../../lib/i18n.svelte';
   import { enllac, vesA } from '../../lib/rutes.svelte';
@@ -20,10 +20,7 @@
   async function descarrega() {
     try {
       const nom = await api.xmlRemesa(id, null);
-      const desti = await save({ defaultPath: nom, filters: [{ name: 'XML', extensions: ['xml'] }] });
-      if (!desti) return;
-      await api.xmlRemesa(id, desti);
-      avisa(t('desat'));
+      if (await desaFitxer(nom, (d) => api.xmlRemesa(id, d), [{ name: 'XML', extensions: ['xml'] }])) avisa(t('desat'));
     } catch (x) {
       error = comError(x).missatge;
     }

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Fitxers del banc: s'obri l'extracte o l'avís de devolucions que dona la web del banc i Compàs el compara amb el llibre de caixa.
   // No es connecta amb el banc: tot es fa amb el fitxer que la persona ha baixat.
-  import { open } from '@tauri-apps/plugin-dialog';
+  import { triaFitxer } from '../../lib/fitxers';
   import { api, comError, type FitxerBanc, type LiniaBanc } from '../../lib/api';
   import { confirma } from '../../lib/dialeg';
   import { dataLlegible, euros, t } from '../../lib/i18n.svelte';
@@ -34,11 +34,14 @@
   });
 
   async function obri() {
-    const x = await open({
-      multiple: false,
-      filters: [{ name: t('banc.fitxers'), extensions: ['n43', 'q43', 'aeb', 'csb', 'txt', 'dat', 'xml', 'TXT', 'XML'] }],
-    });
-    if (typeof x !== 'string') return;
+    let x: string | null;
+    try {
+      x = await triaFitxer([{ name: t('banc.fitxers'), extensions: ['n43', 'q43', 'aeb', 'csb', 'txt', 'dat', 'xml', 'TXT', 'XML'] }]);
+    } catch (e) {
+      error = comError(e).missatge;
+      return;
+    }
+    if (!x) return;
     cami = x;
     await llig();
   }

@@ -180,6 +180,9 @@ fieldset { border: 0; padding: 0; margin: 0 0 18px; }
   .taula.responsiva td { border: 0; padding: 0; }
   .taula.responsiva td.secundaria { grid-column: 1 / -1; color: var(--suau); font-size: .9375rem; }
   .taula.responsiva td.amaga-mobil { display: none; }
+  /* Les altres taules es poden moure de costat, sense eixamplar la pàgina */
+  .taula:not(.responsiva) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  img, svg, input, select, textarea { max-width: 100%; }
 }
 
 /* ---------- Pàgina ---------- */

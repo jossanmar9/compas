@@ -9,6 +9,7 @@ Compàs és un programa d'escriptori: s'instal·la en un ordinador i les dades e
 - **Windows 10 o 11.**
 - **Linux de 64 bits** amb un escriptori: Ubuntu 22.04 o posterior, Debian 12, Linux Mint 21, Fedora 38 o semblants.
 - **macOS 11 (Big Sur) o posterior**, en Mac amb Intel o Apple Silicon.
+- **Android 7 o posterior**, en un mòbil o una tauleta.
 - Uns 30 MB de disc per al programa, més el que ocupen les dades i les còpies.
 
 ## Baixar Compàs
@@ -22,6 +23,7 @@ Baixa l'[última versió](https://github.com/jossanmar9/compas/releases/latest).
 | Fedora, openSUSE… | `compas-X.Y.Z.x86_64.rpm` |
 | Qualsevol Linux, sense instal·lar | `Compas-X.Y.Z-linux-x86_64.AppImage` |
 | macOS | `Compas-X.Y.Z-macos.dmg` |
+| Android | `Compas-X.Y.Z-android.apk` |
 
 ## Windows
 
@@ -68,6 +70,21 @@ L'AppImage necessita les biblioteques WebKitGTK 4.1 i GTK 3, que porten la major
 2. Arrossega **Compàs** a la carpeta **Aplicacions**.
 3. La primera vegada, com que no està signat, macOS pot dir que no el pot obrir. Fes **clic dret** (o Control + clic) sobre Compàs a Aplicacions i tria **Obri**; després, **Obri** una altra vegada. Si encara no et deixa, ves a **Configuració del Sistema → Privadesa i seguretat** i, a baix, prem **Obri igualment** al costat de Compàs.
 
+## Android
+
+1. Al mòbil o la tauleta, baixa `Compas-X.Y.Z-android.apk` de la pàgina de versions i obri'l.
+2. Android demanarà permís per a instal·lar aplicacions des del navegador o des de l'aplicació de fitxers: prem **Configuració**, activa **Permet d'esta font** i torna arrere.
+3. Prem **Instal·la**. Si Google Play Protect diu que no coneix l'aplicació, prem **Més detalls → Instal·la igualment**: Compàs no està a Google Play.
+
+En el mòbil, Compàs és el mateix programa, amb el menú en el botó **Menú** de dalt. Algunes coses canvien:
+
+- **Les còpies de seguretat** es guarden dins de l'app i no hi ha carpeta externa. De tant en tant, ves a **Llistes i opcions → Còpies de seguretat → Desa una còpia en…** i guarda-la en Drive, en l'ordinador o on vulgues. Si es perd el mòbil, és l'única manera de recuperar les dades.
+- **Imprimir** obri el servei d'impressió d'Android, que també permet **guardar en PDF**.
+- **Els documents** de l'entitat es desen on tries, en lloc d'obrir-se directament.
+- **Els fitxers** (una còpia, un Excel per a importar, un extracte del banc) es trien amb el selector d'Android: poden estar al mòbil, en Drive o en altres llocs.
+
+Per a passar les dades de l'ordinador al mòbil (o al revés), fes una còpia amb **Desa una còpia en…** i, en l'altre, obri-la amb **Obri una còpia…** la primera vegada o amb **Restaura des d'un fitxer…**. No feu servir els dos alhora: cada un té les seues dades.
+
 ## La primera vegada
 
 En obrir Compàs per primera vegada pots:
@@ -87,6 +104,7 @@ Totes les dades són en un sol fitxer, `compas.db`, a la carpeta de dades de l'u
 | Windows | `%APPDATA%\io.github.jossanmar9.compas` |
 | Linux | `~/.local/share/io.github.jossanmar9.compas` |
 | macOS | `~/Library/Application Support/io.github.jossanmar9.compas` |
+| Android | Dins de l'app (només s'hi arriba amb les còpies de seguretat) |
 
 Al costat hi ha el logotip i la carpeta `copies` amb les còpies de seguretat automàtiques. La ruta exacta ix a **Llistes i opcions → Configuració → Sistema**.
 
@@ -101,8 +119,9 @@ Baixa la versió nova i instal·la-la damunt, sense desinstal·lar l'anterior. L
 - **Windows:** Configuració → Aplicacions → Compàs → Desinstal·la.
 - **Linux:** `sudo apt remove compas` o `sudo dnf remove compas`; l'AppImage, esborra el fitxer.
 - **macOS:** arrossega Compàs d'Aplicacions a la paperera.
+- **Android:** mantín premuda la icona → **Desinstal·la**. En Android, **les dades s'esborren amb l'app**: fes abans una còpia de seguretat.
 
-En desinstal·lar, **la carpeta de dades no s'esborra**. Si vols esborrar també les dades, fes abans una còpia de seguretat i esborra la carpeta a mà.
+En desinstal·lar a l'ordinador, **la carpeta de dades no s'esborra**. Si vols esborrar també les dades, fes abans una còpia de seguretat i esborra la carpeta a mà.
 
 ## Des de Compàs 2
 

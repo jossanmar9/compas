@@ -1,7 +1,17 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "La finestra de Compàs: les ordres pròpies i els diàlegs per a triar fitxers i carpetes i per a confirmar",
-  "windows": ["main"],
-  "permissions": ["core:default", "dialog:allow-open", "dialog:allow-save", "dialog:allow-ask", "dialog:allow-confirm", "dialog:allow-message"]
+  "description": "La finestra de Compàs: les ordres pròpies i els diàlegs per a triar fitxers i carpetes i per a confirmar (i canviar la mida de la finestra, per a les captures)",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-save",
+    "dialog:allow-ask",
+    "dialog:allow-confirm",
+    "dialog:allow-message",
+    "core:window:allow-set-size"
+  ]
 }

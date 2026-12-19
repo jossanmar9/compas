@@ -15,7 +15,7 @@
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/jossanmar9/compas?label=versi%C3%B3&color=1f5aa6" alt="Última versió"></a>
   <a href="https://github.com/jossanmar9/compas/actions/workflows/rust.yml"><img src="https://github.com/jossanmar9/compas/actions/workflows/rust.yml/badge.svg" alt="Proves"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/llic%C3%A8ncia-AGPL--3.0--or--later-14284b" alt="Llicència AGPL-3.0-or-later"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-e8a33d" alt="Windows, Linux i macOS">
+  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Android-e8a33d" alt="Windows, Linux, macOS i Android">
   <img src="https://img.shields.io/badge/SQLite-local-003B57" alt="SQLite">
 </p>
 
@@ -186,7 +186,7 @@ Hi ha més captures, pas a pas, al [manual d'usuari](docs/manual-usuari.md) i a 
 
 ## Instal·lació
 
-**Requisits:** Windows 10 o 11, Linux de 64 bits (Ubuntu 22.04 o posterior, Debian 12, Fedora…) o macOS 11 o posterior, i uns 30 MB de disc. No cal Internet ni instal·lar res més.
+**Requisits:** Windows 10 o 11, Linux de 64 bits (Ubuntu 22.04 o posterior, Debian 12, Fedora…), macOS 11 o posterior o Android 7 o posterior, i uns 30 MB de disc. No cal Internet ni instal·lar res més.
 
 Baixa l'[última versió](../../releases/latest):
 
@@ -197,6 +197,7 @@ Baixa l'[última versió](../../releases/latest):
 | **Fedora, openSUSE…** | `compas-X.Y.Z.x86_64.rpm` | `sudo dnf install ./compas-X.Y.Z.x86_64.rpm` |
 | **Qualsevol Linux** | `Compas-X.Y.Z-linux-x86_64.AppImage` | Sense instal·lar: fes-lo executable i obri'l. |
 | **macOS** | `Compas-X.Y.Z-macos.dmg` | Obri'l i arrossega Compàs a Aplicacions. |
+| **Android** (mòbil o tauleta) | `Compas-X.Y.Z-android.apk` | Obri'l al mòbil i permet instal·lar aplicacions d'esta font. Les còpies es guarden dins de l'app: desa-ne una de tant en tant. |
 
 Compàs **encara no està signat digitalment**, així que la primera vegada Windows (SmartScreen) i macOS (Gatekeeper) poden avisar. A Windows: **Més informació → Executa igualment**. A macOS: clic dret sobre Compàs → **Obri**. El codi és públic i els paquets es fan automàticament a GitHub Actions. Més detalls a la [guia d'instal·lació](docs/guia-installacio.md).
 

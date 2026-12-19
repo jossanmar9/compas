@@ -1,6 +1,6 @@
 <script lang="ts">
   // Primera vegada: crear l'entitat i l'administrador/a, o obrir les dades d'un altre equip
-  import { open } from '@tauri-apps/plugin-dialog';
+  import { triaFitxer } from '../lib/fitxers';
   import { api, comError, type OpcioTipus } from '../lib/api';
   import { carregaTextos, t, textos } from '../lib/i18n.svelte';
   import Camp from '../components/Camp.svelte';
@@ -56,10 +56,10 @@
 
   async function obriCopia() {
     error = null;
-    const fitxer = await open({ multiple: false, directory: false, filters: [{ name: 'Compàs', extensions: ['db'] }] });
-    if (!fitxer) return;
     try {
-      await api.importaDades(fitxer as string);
+      const fitxer = await triaFitxer([{ name: 'Compàs', extensions: ['db'] }]);
+      if (!fitxer) return;
+      await api.importaDades(fitxer);
       onfet();
     } catch (err) {
       error = comError(err);

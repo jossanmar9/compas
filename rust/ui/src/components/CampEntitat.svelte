@@ -1,6 +1,6 @@
 <script lang="ts">
   // Un camp d'una entitat genèrica, segons el seu tipus (text, data, desplegable, referència…)
-  import { open } from '@tauri-apps/plugin-dialog';
+  import { triaFitxer as tria } from '../lib/fitxers';
   import { api, type CampEsquema, type Valor } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import Camp from './Camp.svelte';
@@ -21,8 +21,8 @@
   // Documents: el fitxer es tria ací i es desa després de desar el document
   async function triaFitxer() {
     const ext = await api.extensionsDocuments();
-    const f = await open({ multiple: false, filters: [{ name: camp.etiqueta, extensions: ext }] });
-    if (typeof f === 'string') valor = f;
+    const f = await tria([{ name: camp.etiqueta, extensions: ext }]);
+    if (f) valor = f;
   }
 
   // Referències: un desplegable; per a les persones, que en poden ser moltes, una cerca

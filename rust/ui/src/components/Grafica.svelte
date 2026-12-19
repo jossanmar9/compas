@@ -13,7 +13,10 @@
     format = (x: number) => String(x),
   }: { titol: string; etiquetes: string[]; series: Serie[]; tipus?: 'linia' | 'barres'; format?: (x: number) => string } = $props();
 
-  const W = 640, H = 260;
+  // L'amplada real de la gràfica: així els textos tenen sempre la mateixa mida, també en el mòbil
+  let ampleReal = $state(640);
+  const W = $derived(Math.max(300, Math.round(ampleReal)));
+  const H = 260;
 
   const maxim = $derived(Math.max(1, ...series.flatMap((s) => s.valors)));
   // Un màxim «rodó» per a les línies de referència
@@ -59,7 +62,7 @@
       {#each series as s, i}<li><span class="mostra s{i + 1}"></span>{s.nom}</li>{/each}
     </ul>
   {/if}
-  <div class="lloc">
+  <div class="lloc" bind:clientWidth={ampleReal}>
     <svg viewBox="0 0 {W} {H}" role="img" aria-label={titol} onpointermove={mou} onpointerleave={() => (sobre = null)}>
       {#each escala.marques as m}
         <line class="reixa" x1={marge.e} x2={W - marge.d} y1={y(m)} y2={y(m)} />

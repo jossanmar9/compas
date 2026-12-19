@@ -1,7 +1,7 @@
 <script lang="ts">
   // Importació des d'un full de càlcul: 1) tria el fitxer  2) què és cada columna  3) revisa  4) importa.
   // Fins a l'últim pas no es desa res.
-  import { open } from '@tauri-apps/plugin-dialog';
+  import { triaFitxer as tria } from '../lib/fitxers';
   import { api, comError, type Importacio, type ResultatImportacio, type Revisio, type TipusImportacio } from '../lib/api';
   import { dataLlegible, t } from '../lib/i18n.svelte';
   import { enllac } from '../lib/rutes.svelte';
@@ -32,10 +32,10 @@
 
   async function triaFitxer() {
     error = '';
-    const f = await open({ multiple: false, filters: [{ name: t('imp.fitxer'), extensions: ['xlsx', 'ods', 'csv', 'txt'] }] });
-    if (!f) return;
     ocupat = true;
     try {
+      const f = await tria([{ name: t('imp.fitxer'), extensions: ['xlsx', 'ods', 'csv', 'txt'] }]);
+      if (!f) return;
       imp = await api.llegeixImportacio(String(f), tipus, capcalera);
       camps = await api.campsImportacio(tipus);
     } catch (x) {

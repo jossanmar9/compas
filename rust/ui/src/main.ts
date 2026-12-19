@@ -6,7 +6,9 @@ import './estil.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { avisosEnElNostreIdioma } from './lib/validacio';
+import { detectaPlataforma } from './lib/fitxers';
 
 avisosEnElNostreIdioma();
 
-mount(App, { target: document.getElementById('app')! });
+// Primer se sap si és un mòbil (canvien uns quants botons), després es mostra
+detectaPlataforma().finally(() => mount(App, { target: document.getElementById('app')! }));
