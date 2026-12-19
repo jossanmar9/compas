@@ -108,30 +108,22 @@ def main():
         pant = (ARREL / 'docs' / 'imatges' / l / 'web-club-inici.webp').as_uri()
         xips = ''.join(f'<li><i style="background:{COLORS[i % 6][1]}"></i>{n}</li>' for i, n in enumerate(TIPUS[l]))
         estil_xips = 'ul.x{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px}ul.x li{display:flex;align-items:center;gap:10px;font-weight:650;border:2px solid #dfe5ec;border-radius:99px;padding:.35em .8em .35em .5em}ul.x li i{width:.8em;height:.8em;border-radius:50%}'
-        # Ample amb captura: README de GitHub, vista prèvia del repositori, compartir l'enllaç
-        for nom, amp, alt, esq, mt in (('banner-readme', 1600, 800, 690, 104), ('github-social', 1280, 640, 560, 86), ('compartir', 1200, 630, 540, 80)):
-            banner(nom, amp, alt, l, f'''<div style="display:grid;grid-template-columns:{esq}px 1fr;height:100%">
-<div style="padding:{alt * .1:.0f}px 0 0 {amp * .05:.0f}px"><img src="{logo_hn}" style="height:{mt}px">
-<h1 style="font-size:{mt * .62:.0f}px;line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:{alt * .08:.0f}px 0 {alt * .04:.0f}px;max-width:{esq - 60}px">{t['titol']}</h1>
-<p style="font:{mt * .27:.0f}px/1.4 A;color:#3d4e66;margin:0 0 {alt * .05:.0f}px;max-width:{esq - 80}px">{t['sub']}</p><div style="font-size:{mt * .3:.0f}px">{barra()}</div></div>
-<div style="background:#f3f6fa;display:flex;align-items:center;padding-left:{amp * .035:.0f}px"><div class="pant" style="width:{amp * .7:.0f}px"><img src="{pant}"></div></div></div>''')
-        # Capçaleres estretes: X/Twitter i LinkedIn (sense res important a les vores, que les xarxes retallen)
-        for nom, amp, alt in (('capcalera-x', 1500, 500), ('capcalera-linkedin', 1584, 396)):
-            banner(nom, amp, alt, l, f'''<div style="display:grid;grid-template-columns:{amp * .5:.0f}px 1fr;grid-template-rows:{alt}px;align-items:center">
-<div style="padding-left:{amp * .06:.0f}px"><h1 style="font-size:{alt * (.1 if 'linkedin' in nom else .12):.0f}px;line-height:1.08;letter-spacing:-.035em;font-weight:800;margin:0 0 {alt * .06:.0f}px">{t['titol']}</h1>
-<div style="font-size:{alt * .05:.0f}px">{barra()}</div></div>
-<div style="background:#f3f6fa;height:{alt}px;overflow:hidden;padding-left:40px"><div class="pant" style="width:{amp * .55:.0f}px;margin-top:{alt * .35:.0f}px"><img src="{pant}"></div></div></div>''')
-        # Portada de Facebook (es veu retallada en el mòbil: tot al centre)
-        banner('portada-facebook', 1640, 624, l, f'''<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff">
-<img src="{logo_h}" style="height:150px"><p style="font:34px/1.4 A;color:#3d4e66;margin:40px 0 34px">{t['llista']}</p><div style="font-size:30px">{barra()}</div></div>''')
-        # YouTube: la zona que es veu en tots els aparells és el centre (1546x423)
-        banner('banner-youtube', 2560, 1440, l, f'''<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff">
-<img src="{logo_h}" style="height:230px"><div style="font-size:40px;margin-top:46px">{barra()}</div></div>''')
-        # Publicació quadrada (Instagram, Facebook, WhatsApp)
-        banner('publicacio', 1080, 1080, l, f'''<div style="height:100%;display:flex;flex-direction:column;background:#fff">
-<div style="padding:84px 84px 0"><img src="{logo_hn}" style="height:96px"><h1 style="font-size:74px;line-height:1.04;letter-spacing:-.04em;font-weight:800;margin:56px 0 28px">{t['titol']}</h1>
-<ul class="x" style="font-size:25px">{xips}</ul></div>
-<div style="flex:1;background:#f3f6fa;margin-top:56px;padding:56px 0 0 84px;overflow:hidden"><div class="pant" style="width:1200px"><img src="{pant}"></div></div></div>''', estil_xips)
+        # Tots els banners amb el mateix estil: el logotip al centre, una frase davall i la ratlla de colors.
+        # (mida, alçària del logotip, mida de la frase; les xarxes retallen les vores, per això tot va al centre)
+        def centrat(nom, amp, alt, logo, frase, ratlla, text=None):
+            text = t['llista'] if text is None else text
+            p = f'<p style="text-wrap:balance;font:{frase}px/1.4 A;color:#3d4e66;margin:{logo * .27:.0f}px 0 {logo * .23:.0f}px;max-width:{amp * .8:.0f}px">{text}</p>' if text else f'<div style="height:{logo * .3:.0f}px"></div>'
+            banner(nom, amp, alt, l, f'''<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#fff">
+<img src="{logo_h}" style="height:{logo}px">{p}<div style="font-size:{ratlla}px">{barra()}</div></div>''')
+
+        centrat('banner-readme', 1600, 800, 190, 40, 36)
+        centrat('github-social', 1280, 640, 160, 34, 30)
+        centrat('compartir', 1200, 630, 150, 32, 28)
+        centrat('portada-facebook', 1640, 624, 150, 34, 30)
+        centrat('capcalera-x', 1500, 500, 140, 31, 26)
+        centrat('capcalera-linkedin', 1584, 396, 100, 24, 20)
+        centrat('banner-youtube', 2560, 1440, 230, 0, 40, '')
+        centrat('publicacio', 1080, 1080, 230, 48, 40, t['titol'])
 
         # Cartell A4 per al tauler d'anuncis, amb QR a la web
         qr = tmp / f'qr-{l}.svg'
@@ -140,9 +132,9 @@ def main():
         cartell.mkdir(exist_ok=True)
         h = tmp / f'cartell-{l}.html'
         h.write_text(cap('@page{size:A4;margin:0}' + estil_xips) + f'''<div style="width:210mm;height:296mm;padding:20mm 20mm 18mm;display:flex;flex-direction:column;overflow:hidden">
-<img src="{logo_h}" style="height:30mm;align-self:flex-start"><h1 style="font-size:40pt;line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:20mm 0 8mm">{t['titol']}</h1>
-<p style="font:15pt/1.45 A;color:#3d4e66;margin:0 0 9mm">{t['llista']} {t['sub']}</p><ul class="x" style="font-size:12pt;gap:3mm">{xips}</ul>
-<div class="pant" style="margin:10mm 0 0;height:82mm;overflow:hidden"><img src="{pant}"></div>
+<img src="{logo_h}" style="height:30mm;align-self:flex-start"><h1 style="font-size:46pt;line-height:1.05;letter-spacing:-.035em;font-weight:800;margin:34mm 0 10mm">{t['titol']}</h1>
+<p style="font:17pt/1.45 A;color:#3d4e66;margin:0 0 12mm">{t['llista']} {t['sub']}</p><ul class="x" style="font-size:14pt;gap:3.5mm">{xips}</ul>
+
 <div style="margin-top:auto;display:flex;align-items:center;gap:9mm"><img src="{qr.as_uri()}" style="width:34mm;height:34mm">
 <div><b style="font-size:20pt">{t['qr']}</b><p style="font:14pt A;margin:2mm 0 4mm;color:#3d4e66">{t['web']}</p><div style="font-size:14pt">{barra()}</div></div></div></div>''')
         pdf(h, cartell / f'cartell-A4-{l}.pdf')
