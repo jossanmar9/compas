@@ -589,7 +589,14 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
         . ($formulari !== '' ? ' <a href="' . e($formulari) . '">' . e($t['qui_formulari']) . '</a>' : '');
     $compCap = implode('', array_map(fn($c) => '<th scope="col">' . e($c) . '</th>', $t['comp_cols']));
     $compFiles = implode('', array_map(fn($f) => '<tr><th scope="row">' . e($f[0]) . '</th><td class="si">' . e($f[1]) . '</td><td>' . e($f[2]) . '</td></tr>', $t['comp']));
-    $tipus = implode('', array_map(fn($x) => '<li title="' . e($x[2]) . '">' . e(preg_match('/^\p{Lu}\p{Ll}/u', $x[1]) ? mb_strtolower(mb_substr($x[1], 0, 1)) . mb_substr($x[1], 1) : $x[1]) . '</li>', $t['tipus']));
+    // Cada tipus d'entitat és una nota del pentagrama, amb el nom davall com la lletra d'una cançó
+    $altures = [2, 4, 3, 5, 6, 4, 2, 1, 3, 5, 4, 6, 3];
+    $tipus = '';
+    foreach ($t['tipus'] as $i => $x) {
+        $alt = $altures[$i % count($altures)];
+        // com en música: per damunt de la línia del mig, la plica va cap avall
+        $tipus .= '<li class="c' . ($i % 6 + 1) . ($alt > 2 ? ' avall' : '') . '" style="--alt:' . $alt . '" title="' . e($x[2]) . '"><span class="cap-nota" aria-hidden="true"></span><span class="lletra">' . e($x[1]) . '</span></li>';
+    }
     $filo = implode('', array_map(fn($x) => '<li>' . e($x) . '</li>', $t['filo']));
     $arees = implode('', array_map(fn($x) => '<article class="area"><h3>' . e($x[1]) . '</h3><p>' . e($x[2]) . '</p></article>', $t['areas']));
     $moduls = implode('', array_map(fn($x) => '<div class="modul"><dt>' . e($x[0]) . '</dt><dd>' . e($x[1]) . '</dd></div>', $t['moduls']));
@@ -652,10 +659,11 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{$t['og_locale']}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#14284b">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{$base}img/simbol.ico">
 <link rel="alternate" hreflang="{$t['altre']}" href="{$t['altre_url']}">
 <link rel="preload" href="{$base}fonts/atkinson-hyperlegible-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="{$base}fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{$base}estil.css">
 </head>
 <body>
@@ -676,7 +684,7 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
 <main id="principal">
 <section class="hero">
   <div class="hero-text">
-    <p class="hero-marca"><img src="{$base}img/simbol.png" alt="" width="160" height="160"><span><b>Compàs</b> {$t['lema']}</span></p>
+    <p class="hero-marca"><img src="{$base}img/simbol.png" alt="" width="72" height="72"><span><b>Compàs</b> {$t['lema']}</span></p>
     <h1>{$t['hero']}</h1>
     <p class="entrada">{$t['hero_text']}</p>
     <div class="accions">
@@ -685,29 +693,29 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     </div>
     <p class="versio">{$versioHero}</p>
   </div>
-  <figure class="ordinador"><div class="pantalla"><div class="camera" aria-hidden="true"></div><img src="{$base}img/{$l}/web-inici.webp" alt="{$t['captures']['web-inici']}" width="1920" height="1200" fetchpriority="high"></div><div class="peu-ordinador" aria-hidden="true"></div></figure>
+  <figure class="pantalla-hero"><img src="{$base}img/{$l}/web-inici.webp" alt="{$t['captures']['web-inici']}" width="1920" height="1200" fetchpriority="high"></figure>
 </section>
 
-<section id="entitats" class="entitats" aria-labelledby="entitats-titol">
+<section id="entitats" class="partitura" aria-labelledby="entitats-titol">
   <div class="dins">
-    <h2 id="entitats-titol" class="per-a">{$t['tipus_frase']}</h2>
-    <ul class="tipus-entitats">{$tipus}</ul>
-    <p>{$t['tipus_peu']}</p>
+    <h2 id="entitats-titol" class="tempo">{$t['tipus_frase']}</h2>
+    <ol class="pentagrama">{$tipus}</ol>
+    <p class="peu-partitura">{$t['tipus_peu']}</p>
   </div>
 </section>
 
-<section id="filosofia" class="filosofia" aria-labelledby="filo-titol">
+<section id="filosofia" class="historia-sec" aria-labelledby="filo-titol">
   <div class="dins">
-    <div class="filo-cap">
+    <div class="historia-cap">
       <h2 id="filo-titol">{$t['filo_titol']}</h2>
-      <p class="signa"><img src="{$base}img/simbol.png" alt="" width="40" height="40"> {$t['qui_signa']}</p>
-      <p><a class="boto clar" href="{$repo}">{$t['filo_codi']}</a></p>
+      <p class="signa">{$t['qui_signa']}</p>
     </div>
     <div class="historia">
       {$qui}
       <h3>{$t['filo_fets']}</h3>
       <ul class="fets">{$filo}</ul>
       <p class="contacte">{$contacte}</p>
+      <p><a href="{$repo}">{$t['filo_codi']}</a></p>
     </div>
   </div>
 </section>
