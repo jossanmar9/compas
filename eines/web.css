@@ -84,6 +84,15 @@ main { overflow:clip; }
 .filosofia h2 { color:white; max-width:12ch; }
 .filo-cap p { font-size:1.12rem; max-width:28rem; }
 .filo-cap .boto { margin-top:1.4rem; }
+.filo-cap .signa { display:flex; align-items:center; gap:.7rem; margin-top:1.2rem; font-weight:700; color:white; }
+.historia { border-top:3px solid var(--or); padding-top:1.8rem; }
+.historia > p { font-size:1.12rem; line-height:1.7; max-width:38rem; margin:0 0 1.2rem; color:#d7e3f0; }
+.historia > p:first-child { font:600 clamp(1.35rem,2.2vw,1.75rem)/1.35 var(--display); letter-spacing:-.02em; color:white; }
+.historia h3 { color:white; font-size:1.25rem; margin:2.6rem 0 .6rem; }
+.fets { margin:0; padding-left:1.2rem; max-width:38rem; }
+.fets li { margin:.55rem 0; color:#c3d3e4; line-height:1.6; }
+.historia .contacte { margin-top:2.2rem; font-size:1rem; color:#c3d3e4; }
+.historia a { color:white; }
 .principis { list-style:none; margin:0; padding:0; }
 .principis li { padding:1.6rem 0 1.7rem; border-top:1px solid #ffffff24; }
 .principis li:first-child { border-top:3px solid var(--or); }

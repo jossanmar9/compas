@@ -26,7 +26,7 @@ $T = [
     'ca' => [
         'lang' => 'ca-valencia', 'og_locale' => 'ca_ES', 'altre' => 'es', 'altre_nom' => 'Castellano', 'altre_url' => 'es/',
         'titol' => 'Compàs: gestió lliure per a associacions',
-        'descripcio' => "Programa lliure i gratuït per a gestionar una associació des d'un ordinador amb Windows, Linux o macOS: societats musicals, clubs esportius, colles, associacions culturals, AMPA, falles, gaiates, fogueres, comparses, penyes i federacions. Socis, quotes, rebuts, activitats, escola, loteria, caixa i junta.",
+        'descripcio' => "Programa lliure i gratuït per a gestionar una associació des d'un ordinador amb Windows, Linux o macOS o des d'un mòbil Android: societats musicals, clubs esportius, colles, associacions culturals, AMPA, falles, gaiates, fogueres, comparses, penyes i federacions. Socis, quotes, rebuts, activitats, escola, loteria, caixa i junta.",
         'lema' => 'Gestió lliure per a associacions',
         'hero' => 'Tota l\'associació, en un sol programa.',
         'hero_text' => "Socis, quotes, activitats, escola, equips, junta i documents, en un ordinador de l'entitat. Per a societats musicals, clubs, colles, AMPA, falles, comparses i molt més. Sense núvol, sense Internet i sense recollir cap dada. Gratuït i en valencià i castellà.",
@@ -171,7 +171,7 @@ $T = [
             ['Tipus d\'entitat', 'Els noms (socis, fallers, comparsistes, famílies…), els apartats i l\'exercici s\'adapten a la vostra entitat.'],
         ],
         'veure_titol' => 'Així es veu',
-        'veure_intro' => 'Captures reals del programa: una societat musical inventada de 341 socis, 278 alumnes, cinc agrupacions i 653 obres a l\'arxiu, un club esportiu i una falla.',
+        'veure_intro' => 'Són pantalles del programa amb dades inventades: una banda de 341 socis i 278 alumnes, un club esportiu i una falla.',
         'captures' => [
             'web-inici' => 'La pantalla d\'inici: el buscador, les tasques de cada dia i els avisos.',
             'web-persona' => 'La fitxa d\'una persona: les seues dades, si és sòcia i «Què vols fer?» per a fer-ho tot des d\'ací.',
@@ -249,7 +249,7 @@ $T = [
     'es' => [
         'lang' => 'es', 'og_locale' => 'es_ES', 'altre' => 'ca', 'altre_nom' => 'Valencià', 'altre_url' => '../',
         'titol' => 'Compàs: gestión libre para asociaciones',
-        'descripcio' => 'Programa libre y gratuito para gestionar una asociación desde un ordenador con Windows, Linux o macOS: sociedades musicales, clubes deportivos, collas, asociaciones culturales, AMPA, fallas, gaiatas, fogueres, comparsas, peñas y federaciones. Socios, cuotas, recibos, actividades, escuela, lotería, caja y junta.',
+        'descripcio' => 'Programa libre y gratuito para gestionar una asociación desde un ordenador con Windows, Linux o macOS o desde un móvil Android: sociedades musicales, clubes deportivos, collas, asociaciones culturales, AMPA, fallas, gaiatas, fogueres, comparsas, peñas y federaciones. Socios, cuotas, recibos, actividades, escuela, lotería, caja y junta.',
         'lema' => 'Gestión libre para asociaciones',
         'hero' => 'Toda la asociación, en un solo programa.',
         'hero_text' => 'Socios, cuotas, actividades, escuela, equipos, junta y documentos, en un ordenador de la entidad. Para sociedades musicales, clubes, collas, AMPA, fallas, comparsas y mucho más. Sin nube, sin Internet y sin recopilar ningún dato. Gratuito y en valenciano y castellano.',
@@ -394,7 +394,7 @@ $T = [
             ['Tipo de entidad', 'Los nombres (socios, falleros, comparsistas, familias…), los apartados y el ejercicio se adaptan a vuestra entidad.'],
         ],
         'veure_titol' => 'Así se ve',
-        'veure_intro' => 'Capturas reales del programa: una sociedad musical inventada de 341 socios, 278 alumnos, cinco agrupaciones y 653 obras en el archivo, un club deportivo y una falla.',
+        'veure_intro' => 'Son pantallas del programa con datos inventados: una banda de 341 socios y 278 alumnos, un club deportivo y una falla.',
         'captures' => [
             'web-inici' => 'La pantalla de inicio: el buscador, las tareas de cada día y los avisos.',
             'web-persona' => 'La ficha de una persona: sus datos, si es socia y «¿Qué quieres hacer?» para hacerlo todo desde aquí.',
@@ -473,22 +473,21 @@ $T = [
 
 $portada = [
     'ca' => [
-    'hero' => 'La gestió de l\'associació, a casa i debades.',
-    'hero_text' => 'Socis, quotes i rebuts, activitats, escola, equips, junta i documents, en un programa que s\'instal·la en un ordinador de l\'entitat. Funciona sense Internet, no recull cap dada i no costa res: és programari lliure.',
+    'hero' => 'Per a portar l\'associació sense fulls de càlcul.',
+    'hero_text' => 'Compàs és un programa per a la secretaria i la tresoreria: socis i quotes, remeses al banc, escola, agrupacions, loteria, caixa i junta. S\'instal·la en l\'ordinador de l\'entitat o en el mòbil, funciona sense Internet i és gratuït.',
     'demo' => 'Mira com és',
     'versio_hero' => 'Versió %s per a Windows, Linux i macOS.',
-    'nav_filo' => 'Filosofia',
+    'versio_hero_android' => 'Versió %s per a Windows, Linux, macOS i Android.',
+    'nav_filo' => 'Per què',
     'tipus_frase' => 'Per a',
     'tipus_peu' => 'En instal·lar-lo tries el tipus d\'entitat i Compàs s\'hi adapta: els noms de cada pantalla, els apartats que necessites i quan comença l\'exercici.',
-    'filo_titol' => 'Com és Compàs, i per què',
-    'filo_intro' => 'Compàs naix en una societat musical que no podia pagar un programa de gestió. D\'ací ve la manera de fer-lo:',
+    'filo_titol' => 'Per què el vaig fer',
+    'filo_fets' => 'Com està fet',
     'filo' => [
-        ['Les dades no ixen de l\'entitat.', 'No hi ha cap servidor ni cap núvol de Compàs. El programa i les dades estan en un ordinador de l\'entitat, i les dades dels socis i dels menors no passen per cap empresa.'],
-        ['Gratuït, ara i sempre.', 'Sense quotes, sense límit de membres i sense versió de pagament. Compàs no és un negoci: no té publicitat, no ven res i no hi ha res a contractar.'],
-        ['Lliure: el codi és de tothom.', 'Amb la llicència AGPL, qualsevol el pot usar, estudiar, modificar i compartir, i les millores han de continuar sent lliures. El codi és públic a GitHub.'],
-        ['Funciona sense Internet.', 'No cal connexió per a res. Les remeses del banc i els correus es preparen al programa i els envieu vosaltres.'],
-        ['Si Compàs desapareix, les dades no.', 'Les dades estan en una carpeta vostra, amb còpies automàtiques en un USB o on vulgueu. Ningú no vos pot tancar el servei ni pujar el preu.'],
-        ['Fet des de dins d\'una associació.', 'L\'ha fet l\'expresident d\'una banda pensant en qui porta la secretaria sense ser informàtic. En valencià i en castellà.'],
+        'Les dades es queden en l\'ordinador de l\'entitat. No hi ha servidor, no cal cap compte i el programa no es connecta a Internet per a res.',
+        'És gratuït i no té límit de socis. No hi ha versió de pagament ni res a contractar.',
+        'És programari lliure (AGPL): el codi és a GitHub i qualsevol el pot revisar o millorar.',
+        'Si un dia el deixeu de fer servir, les dades continuen en la vostra carpeta i en les còpies.',
     ],
     'filo_codi' => 'Mira el codi a GitHub',
     'download' => 'Descarrega Compàs',
@@ -498,14 +497,13 @@ $portada = [
     'all' => 'Veure totes les funcions',
     'tipus_titol' => 'Compàs s\'adapta a la teua associació',
     'tipus_intro' => 'En la primera configuració tries el tipus d\'entitat i Compàs adapta els mòduls i la terminologia.',
-    'veure_titol' => 'Mira Compàs en funcionament',
-    'veure_intro' => 'Pantalles reals del programa amb dades inventades. Tria què vols vore.',
+    'veure_titol' => 'Captures',
 
     'flow' => [['💻', 'Al vostre ordinador', 'Compàs s\'instal·la i funciona sense Internet.'], ['🗄️', 'En un sol fitxer', 'Totes les dades, en una base de dades dins de l\'ordinador.'], ['💾', 'Amb còpia on vulgueu', 'Automàtiques i en un llapis USB o la carpeta que trieu.']],
     'absent' => ['Sense servidor de Compàs', 'Sense compte extern de Compàs', 'Sense telemetria', 'Sense publicitat', 'Sense subscripció'],
     'qui_titol' => 'Qui el fa',
-    'com_titol' => 'Comença amb Compàs',
-    'free' => 'Descarrega\'l, instal·la\'l i comença. Sense registre i sense res a pagar.',
+    'com_titol' => 'Descarrega',
+    'free' => 'No cal registrar-se ni pagar res.',
     'latest' => 'Descarrega l\'última versió',
     'installer' => 'Instal·lador',
     'deb' => 'Debian, Ubuntu i Linux Mint',
@@ -524,22 +522,21 @@ $portada = [
     'galeries_nom' => 'Tipus d\'entitat',
 ],
     'es' => [
-    'hero' => 'La gestión de la asociación, en casa y gratis.',
-    'hero_text' => 'Socios, cuotas y recibos, actividades, escuela, equipos, junta y documentos, en un programa que se instala en un ordenador de la entidad. Funciona sin Internet, no recoge ningún dato y no cuesta nada: es software libre.',
+    'hero' => 'Para llevar la asociación sin hojas de cálculo.',
+    'hero_text' => 'Compàs es un programa para la secretaría y la tesorería: socios y cuotas, remesas al banco, escuela, agrupaciones, lotería, caja y junta. Se instala en el ordenador de la entidad o en el móvil, funciona sin Internet y es gratuito.',
     'demo' => 'Mira cómo es',
     'versio_hero' => 'Versión %s para Windows, Linux y macOS.',
-    'nav_filo' => 'Filosofía',
+    'versio_hero_android' => 'Versión %s para Windows, Linux, macOS y Android.',
+    'nav_filo' => 'Por qué',
     'tipus_frase' => 'Para',
     'tipus_peu' => 'Al instalarlo eliges el tipo de entidad y Compàs se adapta: los nombres de cada pantalla, los apartados que necesitas y cuándo empieza el ejercicio.',
-    'filo_titol' => 'Cómo es Compàs, y por qué',
-    'filo_intro' => 'Compàs nace en una sociedad musical que no podía pagar un programa de gestión. De ahí viene la manera de hacerlo:',
+    'filo_titol' => 'Por qué lo hice',
+    'filo_fets' => 'Cómo está hecho',
     'filo' => [
-        ['Los datos no salen de la entidad.', 'No hay ningún servidor ni ninguna nube de Compàs. El programa y los datos están en un ordenador de la entidad, y los datos de los socios y de los menores no pasan por ninguna empresa.'],
-        ['Gratuito, ahora y siempre.', 'Sin cuotas, sin límite de miembros y sin versión de pago. Compàs no es un negocio: no tiene publicidad, no vende nada y no hay nada que contratar.'],
-        ['Libre: el código es de todos.', 'Con la licencia AGPL, cualquiera puede usarlo, estudiarlo, modificarlo y compartirlo, y las mejoras tienen que seguir siendo libres. El código es público en GitHub.'],
-        ['Funciona sin Internet.', 'No hace falta conexión para nada. Las remesas del banco y los correos se preparan en el programa y los enviáis vosotros.'],
-        ['Si Compàs desaparece, los datos no.', 'Los datos están en una carpeta vuestra, con copias automáticas en un USB o donde queráis. Nadie os puede cerrar el servicio ni subir el precio.'],
-        ['Hecho desde dentro de una asociación.', 'Lo ha hecho el expresidente de una banda pensando en quien lleva la secretaría sin ser informático. En valenciano y en castellano.'],
+        'Los datos se quedan en el ordenador de la entidad. No hay servidor, no hace falta ninguna cuenta y el programa no se conecta a Internet para nada.',
+        'Es gratuito y no tiene límite de socios. No hay versión de pago ni nada que contratar.',
+        'Es software libre (AGPL): el código está en GitHub y cualquiera puede revisarlo o mejorarlo.',
+        'Si un día dejáis de usarlo, los datos siguen en vuestra carpeta y en las copias.',
     ],
     'filo_codi' => 'Mira el código en GitHub',
     'download' => 'Descarga Compàs',
@@ -549,14 +546,13 @@ $portada = [
     'all' => 'Ver todas las funciones',
     'tipus_titol' => 'Compàs se adapta a tu asociación',
     'tipus_intro' => 'En la primera configuración eliges el tipo de entidad y Compàs adapta los módulos y la terminología.',
-    'veure_titol' => 'Mira Compàs en funcionamiento',
-    'veure_intro' => 'Pantallas reales del programa con datos inventados. Elige qué quieres ver.',
+    'veure_titol' => 'Capturas',
 
     'flow' => [['💻', 'En vuestro ordenador', 'Compàs se instala y funciona sin Internet.'], ['🗄️', 'En un solo archivo', 'Todos los datos, en una base de datos dentro del ordenador.'], ['💾', 'Con copia donde queráis', 'Automáticas y en un lápiz USB o la carpeta que elijáis.']],
     'absent' => ['Sin servidor de Compàs', 'Sin cuenta externa de Compàs', 'Sin telemetría', 'Sin publicidad', 'Sin suscripción'],
     'qui_titol' => 'Quién lo hace',
-    'com_titol' => 'Empieza con Compàs',
-    'free' => 'Descárgalo, instálalo y empieza. Sin registro y sin nada que pagar.',
+    'com_titol' => 'Descarga',
+    'free' => 'No hace falta registrarse ni pagar nada.',
     'latest' => 'Descarga la última versión',
     'installer' => 'Instalador',
     'deb' => 'Debian, Ubuntu y Linux Mint',
@@ -594,14 +590,14 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     $compCap = implode('', array_map(fn($c) => '<th scope="col">' . e($c) . '</th>', $t['comp_cols']));
     $compFiles = implode('', array_map(fn($f) => '<tr><th scope="row">' . e($f[0]) . '</th><td class="si">' . e($f[1]) . '</td><td>' . e($f[2]) . '</td></tr>', $t['comp']));
     $tipus = implode('', array_map(fn($x) => '<li title="' . e($x[2]) . '">' . e(preg_match('/^\p{Lu}\p{Ll}/u', $x[1]) ? mb_strtolower(mb_substr($x[1], 0, 1)) . mb_substr($x[1], 1) : $x[1]) . '</li>', $t['tipus']));
-    $filo = implode('', array_map(fn($x) => '<li><h3>' . e($x[0]) . '</h3><p>' . e($x[1]) . '</p></li>', $t['filo']));
-    $arees = implode('', array_map(fn($x) => '<article class="area"><span class="ic" aria-hidden="true">' . e($x[0]) . '</span><h3>' . e($x[1]) . '</h3><p>' . e($x[2]) . '</p></article>', $t['areas']));
+    $filo = implode('', array_map(fn($x) => '<li>' . e($x) . '</li>', $t['filo']));
+    $arees = implode('', array_map(fn($x) => '<article class="area"><h3>' . e($x[1]) . '</h3><p>' . e($x[2]) . '</p></article>', $t['areas']));
     $moduls = implode('', array_map(fn($x) => '<div class="modul"><dt>' . e($x[0]) . '</dt><dd>' . e($x[1]) . '</dd></div>', $t['moduls']));
     $d = fn(string $f) => $descarrega . '/download/' . sprintf($f, e($versio));
-    $downloads = '<article><span class="ic" aria-hidden="true">🪟</span><h3>Windows 10 / 11</h3><a href="' . $d('Compas-%s-windows.exe') . '">' . e($t['installer']) . ' <small>' . e($t['installer_nota']) . '</small></a></article>'
-        . '<article><span class="ic" aria-hidden="true">🐧</span><h3>Linux</h3><a href="' . $d('compas_%s_amd64.deb') . '">.deb <small>' . e($t['deb']) . '</small></a><a href="' . $d('compas-%s.x86_64.rpm') . '">.rpm <small>' . e($t['rpm']) . '</small></a><a href="' . $d('Compas-%s-linux-x86_64.AppImage') . '">AppImage <small>' . e($t['appimage']) . '</small></a></article>'
-        . '<article><span class="ic" aria-hidden="true">🍎</span><h3>macOS</h3><a href="' . $d('Compas-%s-macos.dmg') . '">.dmg <small>' . e($t['mac']) . '</small></a></article>'
-        . (getenv('COMPAS_ANDROID') ? '<article><span class="ic" aria-hidden="true">📱</span><h3>Android</h3><a href="' . $d('Compas-%s-android.apk') . '">.apk <small>' . e($t['android']) . '</small></a></article>' : '');
+    $downloads = '<article><h3>Windows 10 / 11</h3><a href="' . $d('Compas-%s-windows.exe') . '">' . e($t['installer']) . ' <small>' . e($t['installer_nota']) . '</small></a></article>'
+        . '<article><h3>Linux</h3><a href="' . $d('compas_%s_amd64.deb') . '">.deb <small>' . e($t['deb']) . '</small></a><a href="' . $d('compas-%s.x86_64.rpm') . '">.rpm <small>' . e($t['rpm']) . '</small></a><a href="' . $d('Compas-%s-linux-x86_64.AppImage') . '">AppImage <small>' . e($t['appimage']) . '</small></a></article>'
+        . '<article><h3>macOS</h3><a href="' . $d('Compas-%s-macos.dmg') . '">.dmg <small>' . e($t['mac']) . '</small></a></article>'
+        . (getenv('COMPAS_ANDROID') ? '<article><h3>Android</h3><a href="' . $d('Compas-%s-android.apk') . '">.apk <small>' . e($t['android']) . '</small></a></article>' : '');
     $compartir = $web . ($l === 'es' ? 'img/es/' : 'img/ca/') . 'web-compartir.png';
     $urlPagina = $web . ($l === 'es' ? 'es/' : '');
     $passos = '';
@@ -626,7 +622,7 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     $primera = $t['galeries'][0][2][0][0];
     foreach ($t['galeries'] as $g => [$icona, $nomTipus, $fotos]) {
         $pestanyes .= '<button type="button" role="tab" id="pest-' . $g . '" aria-controls="mini-' . $g . '" aria-selected="' . ($g === 0 ? 'true' : 'false') . '"'
-            . ($g === 0 ? '' : ' tabindex="-1"') . '><span aria-hidden="true">' . e($icona) . '</span> ' . e($nomTipus) . '</button>';
+            . ($g === 0 ? '' : ' tabindex="-1"') . '>' . e($nomTipus) . '</button>';
         $miniatures .= '<ul class="miniatures" role="tabpanel" id="mini-' . $g . '" aria-labelledby="pest-' . $g . '"' . ($g === 0 ? '' : ' hidden') . '>';
         foreach ($fotos as $i => [$c, $etiqueta]) {
             $src = $base . 'img/' . $l . '/' . $c . '.webp';
@@ -636,7 +632,7 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
         $miniatures .= '</ul>';
     }
     $versioText = $versio ? sprintf($t['versio'], $versio) : '';
-    $versioHero = $versio ? sprintf($t['versio_hero'], $versio) : '';
+    $versioHero = $versio ? sprintf($t[getenv('COMPAS_ANDROID') ? 'versio_hero_android' : 'versio_hero'], $versio) : '';
     $any = date('Y');
 
     return <<<HTML
@@ -704,10 +700,15 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
   <div class="dins">
     <div class="filo-cap">
       <h2 id="filo-titol">{$t['filo_titol']}</h2>
-      <p>{$t['filo_intro']}</p>
+      <p class="signa"><img src="{$base}img/simbol.png" alt="" width="40" height="40"> {$t['qui_signa']}</p>
       <p><a class="boto clar" href="{$repo}">{$t['filo_codi']}</a></p>
     </div>
-    <ul class="principis">{$filo}</ul>
+    <div class="historia">
+      {$qui}
+      <h3>{$t['filo_fets']}</h3>
+      <ul class="fets">{$filo}</ul>
+      <p class="contacte">{$contacte}</p>
+    </div>
   </div>
 </section>
 
@@ -735,20 +736,6 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     <figcaption id="peu" aria-live="polite">{$t['captures'][$primera]}</figcaption>
   </figure>
   {$miniatures}
-</section>
-
-<section id="privacitat" class="seccio comparacio">
-  <div class="cap"><h2>{$t['comp_titol']}</h2><p>{$t['priv_intro']}</p></div>
-  <div class="taula-comp-wrap"><table class="taula-comp"><thead><tr>{$compCap}</tr></thead><tbody>{$compFiles}</tbody></table></div>
-</section>
-
-<section id="qui" class="seccio qui">
-  <h2>{$t['qui_titol']}</h2>
-  <blockquote>{$qui}
-    <footer>{$t['qui_signa']}</footer>
-  </blockquote>
-  <p class="contacte">{$contacte}</p>
-  <p class="nota"><a href="{$repo}/issues/new/choose">{$t['qui_errades']}</a></p>
 </section>
 
 <section id="comencar" class="descarregues">
