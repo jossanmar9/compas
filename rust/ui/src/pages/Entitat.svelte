@@ -1,6 +1,6 @@
 <script lang="ts">
   // Configuració de l'entitat: dades, tipus i exercici, logotip, textos dels documents i mòduls
-  import { open } from '@tauri-apps/plugin-dialog';
+  import { triaFitxer } from '../lib/fitxers';
   import { api, comError, type Configuracio, type InfoSistema, type Modul, type OpcioTipus } from '../lib/api';
   import { midaLlegible } from '../lib/dialeg';
   import { carregaTextos, t } from '../lib/i18n.svelte';
@@ -50,10 +50,10 @@
   }
 
   async function triaLogo() {
-    const f = await open({ multiple: false, filters: [{ name: 'Imatge', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }] });
-    if (!f) return;
     try {
-      await api.desaLogo(f as string);
+      const f = await triaFitxer([{ name: 'Imatge', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }]);
+      if (!f) return;
+      await api.desaLogo(f);
       logo = await api.logo();
     } catch (err) {
       error = comError(err);

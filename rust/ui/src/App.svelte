@@ -297,7 +297,7 @@
 
 <style>
   .sol { max-width: 640px; margin: 10vh auto; padding: 0 20px; }
-  .marc { display: grid; grid-template-columns: var(--rail) 1fr; min-height: 100vh; }
+  .marc { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100vh; }
   .rail {
     background: var(--nit);
     color: #e9eef6;
@@ -324,14 +324,14 @@
   .peu-rail { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 0 0; border-top: 1px solid #ffffff22; }
   .peu-rail a { padding: 8px 10px; border-left: 0; }
   .peu-rail button { color: #c9d4e4; margin-right: 10px; }
-  main#contingut { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1180px; width: 100%; outline: none; }
+  main#contingut { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1180px; width: 100%; min-width: 0; outline: none; }
   .barra-mobil { display: none; }
   .barra-dalt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; margin: -12px 0 24px; }
   .arrere { color: var(--suau); text-decoration: none; padding: 8px 4px; margin-right: auto; }
   .arrere:hover { color: var(--tinta); }
 
   @media (max-width: 760px) {
-    .marc { grid-template-columns: 1fr; }
+    .marc { grid-template-columns: minmax(0, 1fr); }
     .barra-mobil {
       display: flex; align-items: center; gap: 12px;
       position: sticky; top: 0; z-index: 5;

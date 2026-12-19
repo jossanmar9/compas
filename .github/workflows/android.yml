@@ -1,0 +1,134 @@
+# Compàs per a Android: la mateixa app (Rust + Svelte, amb Tauri) empaquetada com a APK.
+# El projecte d'Android es genera cada vegada (tauri android init) i es personalitza amb rust/app/android/personalitza.py.
+# A mà (workflow_dispatch) també l'obri en un emulador i en fa una captura, per a comprovar que arranca.
+# L'APK que es publica el fa publica.yml, que crida este fitxer.
+name: Android
+
+on:
+  push:
+    branches: ['android-3']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      versio:
+        type: string
+        default: ''
+    secrets:
+      ANDROID_KEYSTORE_B64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: android
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Interfície
+        working-directory: rust/ui
+        run: |
+          npm ci
+          npm run build
+      - name: Projecte d'Android
+        working-directory: rust/app
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          ../ui/node_modules/.bin/tauri android init --ci
+          python3 android/personalitza.py
+      - name: Compila l'APK
+        working-directory: rust/app
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          ../ui/node_modules/.bin/tauri android build --apk --target aarch64 armv7 x86_64
+          find gen/android/app/build/outputs/apk -name '*.apk' -exec ls -la {} \;
+      - name: Signa l'APK
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          VERSIO: ${{ inputs.versio }}
+        run: |
+          eines="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          sense="$(find rust/app/gen/android/app/build/outputs/apk -name '*release-unsigned.apk' | head -1)"
+          [ -n "$sense" ] || { echo "No hi ha APK per a signar"; exit 1; }
+          "$eines/zipalign" -f -p 4 "$sense" alineat.apk
+          mkdir -p paquet
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/compas.jks"
+            clau="$RUNNER_TEMP/compas.jks"; alies="${ANDROID_KEY_ALIAS:-compas}"; contra="$ANDROID_KEYSTORE_PASSWORD"
+            nom="Compas-${VERSIO#v}-android.apk"; [ -n "$VERSIO" ] || nom="Compas-android.apk"
+          else
+            # Sense la clau de l'entitat: una clau de prova (l'APK s'instal·la, però no s'hi podrà actualitzar damunt)
+            echo "::warning::Sense ANDROID_KEYSTORE_B64: l'APK es signa amb una clau de prova i no es publica"
+            clau="$RUNNER_TEMP/prova.jks"; alies=prova; contra=contrasenya-de-prova
+            keytool -genkeypair -keystore "$clau" -alias prova -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$contra" -keypass "$contra" -dname "CN=Compas prova" >/dev/null
+            nom="Compas-android-prova.apk"
+          fi
+          "$eines/apksigner" sign --ks "$clau" --ks-key-alias "$alies" --ks-pass "pass:$contra" --key-pass "pass:$contra" \
+            --out "paquet/$nom" alineat.apk
+          "$eines/apksigner" verify --print-certs "paquet/$nom" | head -3
+          ls -la paquet
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquets-Android
+          path: paquet/*.apk
+          retention-days: 14
+
+  # Quan es llança este fitxer (no des de publica.yml): obri l'APK en un emulador i en fa captures, per a vore que arranca
+  emulador:
+    name: Prova en l'emulador
+    if: github.workflow == 'Android'
+    needs: apk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquets-Android
+          path: paquet
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r paquet/*.apk
+            adb shell monkey -p io.github.jossanmar9.compas -c android.intent.category.LAUNCHER 1
+            sleep 25
+            adb exec-out screencap -p > inici.png
+            adb shell input tap 540 1500 || true
+            sleep 5
+            adb exec-out screencap -p > despres.png
+            adb logcat -d | grep -iE "compas|tauri|wry|AndroidRuntime|FATAL" | tail -200 > registre.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulador
+          path: |
+            *.png
+            registre.txt

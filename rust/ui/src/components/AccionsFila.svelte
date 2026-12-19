@@ -1,6 +1,6 @@
 <script lang="ts">
   // Accions pròpies d'algunes fitxes: cobrar o anul·lar un rebut, imprimir, obrir el resum d'una loteria…
-  import { save } from '@tauri-apps/plugin-dialog';
+  import { desaFitxer, mobil } from '../lib/fitxers';
   import { api, comError, type Fila } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
   import { enllac } from '../lib/rutes.svelte';
@@ -19,6 +19,8 @@
 
   async function obri() {
     try {
+      // En el mòbil no es pot obrir amb un altre programa: es desa on vulga la persona
+      if (mobil()) return await baixa();
       await api.obriDocument(id);
     } catch (x) {
       avisa(comError(x).missatge, 'error');
@@ -27,10 +29,7 @@
   async function baixa() {
     try {
       const nom = await api.baixaDocument(id, null);
-      const desti = await save({ defaultPath: nom });
-      if (!desti) return;
-      await api.baixaDocument(id, desti);
-      avisa(t('desat'));
+      if (await desaFitxer(nom, (d) => api.baixaDocument(id, d))) avisa(t('desat'));
     } catch (x) {
       avisa(comError(x).missatge, 'error');
     }

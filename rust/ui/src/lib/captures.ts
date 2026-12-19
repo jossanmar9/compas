@@ -2,6 +2,7 @@
 // l'app recorre una llista de pantalles, fa el que cal en cada una i en guarda una imatge.
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { invoke } from '@tauri-apps/api/core';
+import { getCurrentWindow, LogicalSize } from '@tauri-apps/api/window';
 
 interface Pas {
   ruta: string;
@@ -51,6 +52,12 @@ async function fes(a: string) {
     }
   }
   else if (tipus === 'espera') await dorm(Number(arg));
+  else if (tipus === 'mida') {
+    // La mida de la finestra (per a vore com queda en un mòbil)
+    const [w, h] = arg.split('x').map(Number);
+    await getCurrentWindow().setSize(new LogicalSize(w, h));
+    await dorm(800);
+  }
   else if (tipus === 'validacio') {
     // Per a provar els avisos: el missatge que donaria el navegador, escrit davall del camp
     const el = q<HTMLInputElement>(arg);

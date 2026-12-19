@@ -1,6 +1,6 @@
 <script lang="ts">
   // Llibre de caixa: tots els ingressos i despeses de l'any, amb el saldo de cada moviment
-  import { save } from '@tauri-apps/plugin-dialog';
+  import { desaFitxer } from '../../lib/fitxers';
   import { api, comError, type LlibreCaixa } from '../../lib/api';
   import { dataLlegible, euros, t } from '../../lib/i18n.svelte';
   import { enllac, ruta, vesA } from '../../lib/rutes.svelte';
@@ -40,10 +40,7 @@
   async function exporta() {
     try {
       const nom = await api.csvCaixa(l!.any, compte || null, null);
-      const desti = await save({ defaultPath: nom, filters: [{ name: 'CSV', extensions: ['csv'] }] });
-      if (!desti) return;
-      await api.csvCaixa(l!.any, compte || null, desti);
-      avisa(t('desat'));
+      if (await desaFitxer(nom, (d) => api.csvCaixa(l!.any, compte || null, d), [{ name: 'CSV', extensions: ['csv'] }])) avisa(t('desat'));
     } catch (x) {
       error = comError(x).missatge;
     }
