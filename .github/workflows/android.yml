@@ -119,12 +119,15 @@ jobs:
           script: |
             adb install -r paquet/*.apk
             adb shell monkey -p io.github.jossanmar9.compas -c android.intent.category.LAUNCHER 1
-            sleep 25
+            sleep 30
+            echo "== procés: $(adb shell pidof io.github.jossanmar9.compas)"
             adb exec-out screencap -p > inici.png
-            adb shell input tap 540 1500 || true
-            sleep 5
-            adb exec-out screencap -p > despres.png
-            adb logcat -d | grep -iE "compas|tauri|wry|AndroidRuntime|FATAL" | tail -200 > registre.txt || true
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb exec-out cat /sdcard/ui.xml > ui.xml || true
+            echo "== textos en pantalla:"; grep -o 'text="[^"]\+"' ui.xml | head -60 || true
+            adb logcat -d | grep -iE "compas|tauri|wry|chromium|AndroidRuntime|FATAL" | tail -150 > registre.txt || true
+            echo "== registre:"; cat registre.txt
+            echo "== captura (base64):"; base64 -w0 inici.png; echo; echo "== fi captura"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
