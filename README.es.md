@@ -6,6 +6,7 @@
 
 [![Última versión](https://img.shields.io/github/v/release/jossanmar9/compas?label=versi%C3%B3n&color=1f5aa6)](../../releases/latest)
 [![Pruebas](https://github.com/jossanmar9/compas/actions/workflows/rust.yml/badge.svg)](https://github.com/jossanmar9/compas/actions/workflows/rust.yml)
+[![Disponible para Windows, Linux, macOS y Android](https://img.shields.io/badge/disponible%20para-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Android-2e7d32)](../../releases/latest)
 [![Licencia AGPL-3.0-or-later](https://img.shields.io/badge/licencia-AGPL--3.0-14284b)](LICENSE)
 
 [Valencià](README.md) · **Castellano**
