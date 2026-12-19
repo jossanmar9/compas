@@ -2,17 +2,17 @@
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-regular.woff) format("woff"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-bold.woff) format("woff"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: italic; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-italic.woff) format("woff"); }
-@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(fonts/bodoni-moda.woff2) format("woff2"); }
-@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap; src: url(fonts/bodoni-moda-italic.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-style: normal; font-weight: 300 900; font-display: swap; src: url(fonts/public-sans.woff2) format("woff2"); }
 
-/* Compàs vol dir «compàs» de música: la web és com una partitura impresa o un programa de concert.
-   Paper blanc, tinta blava del logotip, títols en Bodoni (la lletra dels gravats de música) i el text en Atkinson, que es llig bé.
-   Els colors de les notes del logotip només apareixen en el pentagrama dels tipus d'entitat. */
+/* Compàs: una web neutra i de confiança, com la d'un servei públic, per a associacions de tota mena.
+   Paper blanc, tinta blava del logotip i títols en Public Sans; el text en Atkinson, que es llig bé.
+   Els sis colors dels cercles del logotip (persones, natura, cultura, comunitat, formació, esport)
+   només marquen els tipus d'entitat. */
 :root {
   --tinta:#10233f; --blau:#1b5fc0; --blau-fosc:#13488f; --suau:#56657a; --pauta:#b9c4d2; --linia:#e1e6ed; --fons:#f3f6fa; --blanc:#fff;
   --c1:#1d4f9c; --c2:#2e7d32; --c3:#e8a200; --c4:#e9551f; --c5:#c41f30; --c6:#6a3d9a;
   --ample:1180px; --text-ample:38rem;
-  --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif; --text:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --display:"Public Sans","Segoe UI",system-ui,sans-serif; --text:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 * { box-sizing:border-box; }
@@ -22,8 +22,8 @@ img { max-width:100%; height:auto; display:block; }
 a { color:var(--blau); text-underline-offset:.2em; text-decoration-thickness:1px; }
 a:hover { text-decoration-thickness:2px; }
 :focus-visible { outline:3px solid var(--c3); outline-offset:3px; border-radius:3px; }
-h1,h2,h3 { font-family:var(--display); color:var(--tinta); margin:0; font-weight:600; line-height:1.08; font-optical-sizing:auto; }
-h2 { font-size:clamp(2.1rem,3.8vw,3.2rem); letter-spacing:-.01em; text-wrap:balance; }
+h1,h2,h3 { font-family:var(--display); color:var(--tinta); margin:0; font-weight:750; line-height:1.1; letter-spacing:-.02em; }
+h2 { font-size:clamp(2rem,3.4vw,2.9rem); letter-spacing:-.03em; text-wrap:balance; }
 h3 { font-size:1.3rem; line-height:1.25; }
 p { margin:.85rem 0 0; }
 button,summary { font:inherit; }
@@ -34,7 +34,7 @@ button,summary { font:inherit; }
 /* Capçalera */
 .cap-web { position:sticky; top:0; z-index:20; background:#fffffff2; border-bottom:1px solid var(--linia); }
 .barra { max-width:var(--ample); margin:auto; padding:.55rem 1.5rem; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; }
-.marca { display:flex; gap:.55rem; align-items:center; color:var(--tinta); font:700 1.45rem var(--display); text-decoration:none; flex-shrink:0; }
+.marca { display:flex; gap:.55rem; align-items:center; color:var(--tinta); font:800 1.35rem var(--display); letter-spacing:-.03em; text-decoration:none; flex-shrink:0; }
 .marca img { width:40px; height:40px; object-fit:contain; }
 .barra nav { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:.4rem 1.5rem; font-size:.95rem; }
 .barra nav a { color:var(--tinta); text-decoration:none; }
@@ -55,40 +55,32 @@ main { overflow:clip; }
 .hero { max-width:var(--ample); margin:auto; padding:4.5rem 1.5rem 3.5rem; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:3.5rem; align-items:center; }
 .hero-marca { display:flex; align-items:center; gap:.9rem; margin:0 0 2rem; color:var(--suau); font-size:1rem; line-height:1.3; }
 .hero-marca img { width:72px; height:72px; object-fit:contain; flex:none; }
-.hero-marca b { display:block; font:700 1.9rem/1 var(--display); color:var(--tinta); margin-bottom:.2rem; }
-.hero h1 { font-size:clamp(2.7rem,5.2vw,4.6rem); line-height:1.02; font-weight:600; letter-spacing:-.015em; max-width:13ch; text-wrap:balance; }
+.hero-marca b { display:block; font:800 1.8rem/1 var(--display); letter-spacing:-.03em; color:var(--tinta); margin-bottom:.2rem; }
+.hero h1 { font-size:clamp(2.6rem,5vw,4.3rem); line-height:1.03; font-weight:800; letter-spacing:-.04em; max-width:13ch; text-wrap:balance; }
 .entrada { font-size:1.18rem; color:var(--suau); margin:1.6rem 0 2rem; max-width:34rem; }
 .accions { display:flex; flex-wrap:wrap; gap:.75rem; }
 .versio { color:var(--suau); font-size:.92rem; margin-top:1.1rem; }
 .pantalla-hero { margin:0; border:1px solid var(--pauta); border-radius:6px; padding:6px; background:var(--blanc); }
 .pantalla-hero img { width:100%; border-radius:3px; }
 
-/* Els tipus d'entitat, com notes en un pentagrama amb la lletra davall */
-.partitura { padding:3rem 0 4.5rem; }
-.tempo { font:italic 500 clamp(1.5rem,2.4vw,1.9rem)/1 var(--display); color:var(--suau); margin:0 0 1rem 1rem; }
-.pentagrama { --s:12px; --dalt:calc(var(--s) * 2); list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; row-gap:1.6rem; }
-.pentagrama li { position:relative; flex:1 0 auto; min-width:9.5rem; padding:calc(var(--dalt) + var(--s) * 4 + 1.1rem) 1.1rem 0 2.6rem;
-  background:repeating-linear-gradient(to bottom, var(--pauta) 0 1px, transparent 1px var(--s)) 0 var(--dalt) / 100% calc(var(--s) * 4 + 1px) no-repeat; }
-/* línia divisòria de compàs cada tres notes, i doble barra al final */
-.pentagrama li:nth-child(3n)::after, .pentagrama li:last-child::after { content:""; position:absolute; right:0; top:var(--dalt); width:1px; height:calc(var(--s) * 4 + 1px); background:var(--tinta); }
-.pentagrama li:last-child::after { width:4px; box-shadow:-5px 0 0 -1.5px var(--tinta); }
-.cap-nota { position:absolute; left:1.1rem; width:calc(var(--s) * 1.45); height:var(--s);
-  top:calc(var(--dalt) + (6 - var(--alt)) * var(--s) / 2 - var(--s) / 2); color:var(--c1); }
-.cap-nota::before { content:""; position:absolute; inset:0; border-radius:50%; background:currentColor; transform:rotate(-22deg); }
-.cap-nota::after { content:""; position:absolute; right:0; bottom:50%; width:1.6px; height:calc(var(--s) * 3.2); background:currentColor; }
-.pentagrama .avall .cap-nota::after { right:auto; left:0; bottom:auto; top:50%; }
-.pentagrama .c1 .cap-nota { color:var(--c1); } .pentagrama .c2 .cap-nota { color:var(--c2); } .pentagrama .c3 .cap-nota { color:var(--c3); }
-.pentagrama .c4 .cap-nota { color:var(--c4); } .pentagrama .c5 .cap-nota { color:var(--c5); } .pentagrama .c6 .cap-nota { color:var(--c6); }
-.lletra { display:block; margin-left:-1.5rem; font:500 1.2rem/1.2 var(--display); color:var(--tinta); }
-.peu-partitura { color:var(--suau); max-width:var(--text-ample); margin:2.2rem 0 0 1rem; }
+/* Els tipus d'entitat: cada un amb un color dels cercles del logotip */
+.entitats { background:var(--fons); border-block:1px solid var(--linia); padding:3rem 0 3.2rem; }
+.per-a { font-size:1rem; font-weight:700; letter-spacing:0; color:var(--suau); margin:0 0 1rem; }
+.tipus-entitats { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.6rem .7rem; }
+.tipus-entitats li { display:inline-flex; align-items:center; gap:.6rem; padding:.55rem 1.05rem .55rem .7rem; background:var(--blanc); border:1px solid var(--linia); border-radius:999px;
+  font:650 clamp(1.05rem,1.6vw,1.25rem)/1.2 var(--display); letter-spacing:-.015em; }
+.punt { width:.95em; height:.95em; border-radius:50%; background:var(--c1); flex:none; }
+.c2 .punt { background:var(--c2); } .c3 .punt { background:var(--c3); } .c4 .punt { background:var(--c4); } .c5 .punt { background:var(--c5); } .c6 .punt { background:var(--c6); }
+.peu-entitats { color:var(--suau); max-width:var(--text-ample); margin-top:1.4rem; }
 
-/* Per què el vaig fer: com les notes d'un programa de concert */
-.historia-sec { border-top:1px solid var(--tinta); box-shadow:0 -4px 0 -3px var(--tinta); padding:5rem 0 5.5rem; margin-top:4px; }
+/* Per què el vaig fer */
+.historia-sec { padding:5.5rem 0; }
 .historia-sec .dins { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); gap:4rem; align-items:start; }
 .historia-cap { position:sticky; top:100px; }
-.historia-cap .signa { font:italic 500 1.3rem var(--display); color:var(--suau); margin-top:1.2rem; }
+.historia-cap .signa { font-weight:700; color:var(--suau); margin-top:1rem; }
+.historia-cap .signa::before { content:""; display:inline-block; width:1.8rem; height:3px; background:var(--c3); vertical-align:middle; margin-right:.6rem; }
 .historia > p { font-size:1.12rem; line-height:1.75; max-width:var(--text-ample); margin:0 0 1.2rem; }
-.historia > p:first-child { font:500 clamp(1.4rem,2.2vw,1.75rem)/1.4 var(--display); }
+.historia > p:first-child { font:600 clamp(1.35rem,2.1vw,1.65rem)/1.4 var(--display); letter-spacing:-.02em; }
 .historia h3 { font-size:1.35rem; margin:2.8rem 0 .5rem; }
 .fets { margin:0; padding-left:1.2rem; max-width:var(--text-ample); }
 .fets li { margin:.55rem 0; line-height:1.6; }
@@ -120,7 +112,7 @@ summary { cursor:pointer; font-weight:700; color:var(--blau); padding:.7rem 0; }
 .principal { margin:0 0 1.2rem; }
 .visor { position:relative; border:1px solid var(--pauta); border-radius:6px; padding:6px; background:var(--blanc); }
 .principal img { width:100%; border-radius:3px; }
-.principal figcaption { margin-top:.9rem; color:var(--suau); min-height:1.7em; font-style:italic; }
+.principal figcaption { margin-top:.9rem; color:var(--suau); min-height:1.7em; }
 .fletxa { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border:1px solid var(--pauta); background:white; border-radius:50%; cursor:pointer; color:var(--tinta); font-size:1.7rem; line-height:1; }
 .fletxa:hover { border-color:var(--tinta); }
 .fletxa.ant { left:1rem; } .fletxa.seg { right:1rem; }
@@ -142,10 +134,16 @@ summary { cursor:pointer; font-weight:700; color:var(--blau); padding:.7rem 0; }
 .comp-titol { margin:2.4rem 0 .8rem; }
 
 /* Descàrregues */
-.descarregues { background:var(--fons); border-block:1px solid var(--linia); padding:5.5rem 0; }
+.descarregues { background:var(--tinta); color:#d4deea; padding:5.5rem 0; }
+.descarregues h2,.descarregues > .dins > h3 { color:white; }
+.descarregues .cap p,.descarregues .nota,.descarregues .docs p,.descarregues .pes { color:#b8c7d8; }
+.descarregues > .dins a:not(.boto) { color:white; }
+.descarregues .paquets a:not(.boto) { color:var(--blau); }
+.descarregues summary { color:var(--c3); }
+.descarregues .ajuda { border-color:#ffffff2e; }
 .paquets { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:1.2rem; margin-bottom:1.6rem; }
-.paquets article { padding:1.4rem 1.5rem .6rem; background:var(--blanc); border:1px solid var(--linia); border-top:3px solid var(--tinta); }
-.paquets h3 { font-size:1.5rem; margin-bottom:.5rem; }
+.paquets article { padding:1.4rem 1.5rem .6rem; background:var(--blanc); color:var(--tinta); border-radius:6px; }
+.paquets h3 { font-size:1.35rem; margin-bottom:.5rem; }
 .paquets a { display:block; padding:.8rem 0; border-top:1px solid var(--linia); text-decoration:none; font-weight:700; font-size:1.08rem; }
 .paquets a:hover { text-decoration:underline; }
 .paquets small { display:block; font-size:.9rem; font-weight:400; color:var(--suau); }
@@ -159,20 +157,20 @@ summary { cursor:pointer; font-weight:700; color:var(--blau); padding:.7rem 0; }
 /* Preguntes */
 .faq { border-top:1px solid var(--tinta); }
 .faq details { border-bottom:1px solid var(--linia); }
-.faq summary { color:var(--tinta); font:600 1.25rem/1.35 var(--display); padding:1.1rem 2rem 1.1rem 0; list-style:none; position:relative; }
+.faq summary { color:var(--tinta); font:650 1.15rem/1.35 var(--display); letter-spacing:-.01em; padding:1.1rem 2rem 1.1rem 0; list-style:none; position:relative; }
 .faq summary::-webkit-details-marker { display:none; }
 .faq summary::after { content:"+"; position:absolute; right:.2rem; top:.9rem; font:400 1.6rem var(--text); color:var(--blau); }
 .faq details[open] summary::after { content:"−"; }
 .faq p { color:var(--suau); margin:0; padding:0 0 1.3rem; max-width:var(--text-ample); }
 .faq + .ajuda { border-top:0; margin-top:.4rem; }
 
-/* Peu, amb la doble barra del final de la partitura */
-.peu { border-top:1px solid var(--tinta); box-shadow:inset 0 4px 0 -1px var(--blanc), inset 0 7px 0 -1px var(--tinta); }
+/* Peu */
+.peu { border-top:1px solid var(--linia); background:var(--fons); }
 .peu-dins { max-width:var(--ample); margin:auto; padding:3rem 1.5rem; color:var(--suau); font-size:.95rem; }
 .peu-dins > p { max-width:52rem; }
 .peu-marca { display:flex; align-items:center; gap:.7rem; margin:0; font-size:1rem; }
 .peu-marca img { width:40px; height:40px; object-fit:contain; }
-.peu-marca b { color:var(--tinta); font:700 1.3rem var(--display); }
+.peu-marca b { color:var(--tinta); font:800 1.2rem var(--display); }
 .peu-enllacos { list-style:none; padding:0; margin:1.4rem 0 0; display:flex; flex-wrap:wrap; gap:.5rem 1.4rem; }
 .peu-resp { font-size:.8rem; margin-top:1.6rem; }
 .baixa-fixa { display:none; }
@@ -190,8 +188,6 @@ summary { cursor:pointer; font-weight:700; color:var(--blau); padding:.7rem 0; }
   .arees,.moduls { grid-template-columns:1fr 1fr; }
   .seccio { padding-block:4rem; }
   .historia-sec,.descarregues { padding:4rem 0; }
-  .pentagrama { --s:10px; }
-  .pentagrama li { min-width:8rem; }
 }
 @media (max-width:540px) {
   .barra { padding:.5rem 1rem; gap:.8rem; }
@@ -202,13 +198,7 @@ summary { cursor:pointer; font-weight:700; color:var(--blau); padding:.7rem 0; }
   .entrada { font-size:1.08rem; }
   .accions { flex-direction:column; }
   .arees,.moduls { grid-template-columns:1fr; }
-  .pentagrama { --s:8px; row-gap:.9rem; }
-  .pentagrama li { min-width:50%; flex-basis:50%; padding-top:calc(var(--dalt) + var(--s) * 4 + .7rem); }
-  .partitura { padding:2rem 0 3rem; }
-  .pentagrama li:nth-child(3n)::after { display:none; }
-  .pentagrama li:nth-child(2n)::after { content:""; position:absolute; right:0; top:var(--dalt); width:1px; height:calc(var(--s) * 4 + 1px); background:var(--tinta); }
-  .pentagrama li:last-child::after { display:block; width:4px; }
-  .lletra { font-size:1.05rem; }
+  .tipus-entitats li { font-size:1rem; padding:.45rem .85rem .45rem .6rem; }
   .pestanyes button { padding:.5rem .7rem; font-size:.92rem; }
   .miniatures li { flex:0 0 110px; }
   .fletxa { width:36px; height:36px; font-size:1.4rem; } .fletxa.ant { left:.5rem; } .fletxa.seg { right:.5rem; }

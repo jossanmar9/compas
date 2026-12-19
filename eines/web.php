@@ -515,9 +515,9 @@ $portada = [
     'accounts' => 'Comptes i permisos',
     'installer_nota' => 'No demana permisos d\'administrador.',
     'galeries' => [
-        ['🎼', 'Societat musical', [['web-inici', 'Inici'], ['web-persona', 'Persona'], ['web-socis', 'Socis'], ['web-horari', 'Escola'], ['web-agrupacio', 'Agrupació'], ['web-repertori', 'Repertori'], ['web-rebuts', 'Rebuts'], ['web-banc', 'Banc'], ['web-pressupost', 'Pressupost']]],
         ['⚽', 'Club esportiu', [['web-club-inici', 'Inici'], ['web-club', 'Llicències'], ['web-club-equip', 'Equip'], ['web-club-horari', 'Entrenaments'], ['web-activitat', 'Activitat'], ['web-club-socis', 'Socis']]],
         ['🔥', 'Falla', [['web-falla', 'Inici'], ['web-falla-carrecs', 'Càrrecs de festa'], ['web-falla-socis', 'Fallers'], ['web-falla-loteria', 'Loteria'], ['web-falla-activitat', 'Activitat'], ['web-falla-economia', 'Economia']]],
+        ['🎼', 'Societat musical', [['web-inici', 'Inici'], ['web-persona', 'Persona'], ['web-socis', 'Socis'], ['web-horari', 'Escola'], ['web-agrupacio', 'Agrupació'], ['web-repertori', 'Repertori'], ['web-rebuts', 'Rebuts'], ['web-banc', 'Banc'], ['web-pressupost', 'Pressupost']]],
     ],
     'galeries_nom' => 'Tipus d\'entitat',
 ],
@@ -564,9 +564,9 @@ $portada = [
     'accounts' => 'Cuentas y permisos',
     'installer_nota' => 'No pide permisos de administrador.',
     'galeries' => [
-        ['🎼', 'Sociedad musical', [['web-inici', 'Inicio'], ['web-persona', 'Persona'], ['web-socis', 'Socios'], ['web-horari', 'Escuela'], ['web-agrupacio', 'Agrupación'], ['web-repertori', 'Repertorio'], ['web-rebuts', 'Recibos'], ['web-banc', 'Banco'], ['web-pressupost', 'Presupuesto']]],
         ['⚽', 'Club deportivo', [['web-club-inici', 'Inicio'], ['web-club', 'Licencias'], ['web-club-equip', 'Equipo'], ['web-club-horari', 'Entrenamientos'], ['web-activitat', 'Actividad'], ['web-club-socis', 'Socios']]],
         ['🔥', 'Falla', [['web-falla', 'Inicio'], ['web-falla-carrecs', 'Cargos de fiesta'], ['web-falla-socis', 'Falleros'], ['web-falla-loteria', 'Lotería'], ['web-falla-activitat', 'Actividad'], ['web-falla-economia', 'Economía']]],
+        ['🎼', 'Sociedad musical', [['web-inici', 'Inicio'], ['web-persona', 'Persona'], ['web-socis', 'Socios'], ['web-horari', 'Escuela'], ['web-agrupacio', 'Agrupación'], ['web-repertori', 'Repertorio'], ['web-rebuts', 'Recibos'], ['web-banc', 'Banco'], ['web-pressupost', 'Presupuesto']]],
     ],
     'galeries_nom' => 'Tipo de entidad',
 ],
@@ -589,13 +589,10 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
         . ($formulari !== '' ? ' <a href="' . e($formulari) . '">' . e($t['qui_formulari']) . '</a>' : '');
     $compCap = implode('', array_map(fn($c) => '<th scope="col">' . e($c) . '</th>', $t['comp_cols']));
     $compFiles = implode('', array_map(fn($f) => '<tr><th scope="row">' . e($f[0]) . '</th><td class="si">' . e($f[1]) . '</td><td>' . e($f[2]) . '</td></tr>', $t['comp']));
-    // Cada tipus d'entitat és una nota del pentagrama, amb el nom davall com la lletra d'una cançó
-    $altures = [2, 4, 3, 5, 6, 4, 2, 1, 3, 5, 4, 6, 3];
+    // Cada tipus d'entitat amb un dels colors dels cercles del logotip
     $tipus = '';
     foreach ($t['tipus'] as $i => $x) {
-        $alt = $altures[$i % count($altures)];
-        // com en música: per damunt de la línia del mig, la plica va cap avall
-        $tipus .= '<li class="c' . ($i % 6 + 1) . ($alt > 2 ? ' avall' : '') . '" style="--alt:' . $alt . '" title="' . e($x[2]) . '"><span class="cap-nota" aria-hidden="true"></span><span class="lletra">' . e($x[1]) . '</span></li>';
+        $tipus .= '<li class="c' . ($i % 6 + 1) . '" title="' . e($x[2]) . '"><span class="punt" aria-hidden="true"></span>' . e($x[1]) . '</li>';
     }
     $filo = implode('', array_map(fn($x) => '<li>' . e($x) . '</li>', $t['filo']));
     $arees = implode('', array_map(fn($x) => '<article class="area"><h3>' . e($x[1]) . '</h3><p>' . e($x[2]) . '</p></article>', $t['areas']));
@@ -663,7 +660,7 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
 <link rel="icon" href="{$base}img/simbol.ico">
 <link rel="alternate" hreflang="{$t['altre']}" href="{$t['altre_url']}">
 <link rel="preload" href="{$base}fonts/atkinson-hyperlegible-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="{$base}fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{$base}fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{$base}estil.css">
 </head>
 <body>
@@ -693,14 +690,14 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     </div>
     <p class="versio">{$versioHero}</p>
   </div>
-  <figure class="pantalla-hero"><img src="{$base}img/{$l}/web-inici.webp" alt="{$t['captures']['web-inici']}" width="1920" height="1200" fetchpriority="high"></figure>
+  <figure class="pantalla-hero"><img src="{$base}img/{$l}/web-club-inici.webp" alt="{$t['captures']['web-club-inici']}" width="1920" height="1200" fetchpriority="high"></figure>
 </section>
 
-<section id="entitats" class="partitura" aria-labelledby="entitats-titol">
+<section id="entitats" class="entitats" aria-labelledby="entitats-titol">
   <div class="dins">
-    <h2 id="entitats-titol" class="tempo">{$t['tipus_frase']}</h2>
-    <ol class="pentagrama">{$tipus}</ol>
-    <p class="peu-partitura">{$t['tipus_peu']}</p>
+    <h2 id="entitats-titol" class="per-a">{$t['tipus_frase']}</h2>
+    <ul class="tipus-entitats">{$tipus}</ul>
+    <p class="peu-entitats">{$t['tipus_peu']}</p>
   </div>
 </section>
 
