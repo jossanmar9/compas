@@ -112,7 +112,7 @@ $T = [
             ['És gratis de veres?', 'Sí. És programari lliure: sense quotes, sense límit de membres i sense versió «de pagament». No hi ha res a contractar.'],
             ['Cal Internet?', 'No. Compàs funciona sense connexió. Els fitxers de remeses per al banc i els correus es preparen al programa i els envieu vosaltres des de la banca electrònica o el vostre correu.'],
             ['Compàs envia les nostres dades a algun lloc?', 'No. Les dades es queden a l\'ordinador de l\'entitat i, si la configureu, a la carpeta externa de còpies (un USB o una carpeta al núvol que trieu vosaltres). Ni el programa ni esta web recullen res.'],
-            ['Funciona en Windows, Linux i Mac?', 'Sí. Hi ha un instal·lador per a Windows 10 i 11, paquets per a Linux (.deb, .rpm i AppImage) i una versió per a macOS 11 o posterior. No hi ha versió per al mòbil.'],
+            ['Funciona en Windows, Linux, Mac i el mòbil?', 'Sí. Hi ha un instal·lador per a Windows 10 i 11, paquets per a Linux (.deb, .rpm i AppImage), una versió per a macOS 11 o posterior i una per a mòbils i tauletes amb Android 7 o posterior. Cada aparell té les seues dades: es passen d\'un a l\'altre amb una còpia de seguretat.'],
             ['Es pot gastar des de diversos ordinadors alhora?', 'No: Compàs s\'instal·la en un ordinador de l\'entitat i s\'usa en eixe ordinador. Per a canviar d\'ordinador, n\'hi ha prou de restaurar l\'última còpia al nou.'],
             ['Ja fèiem servir Compàs 2. Què hem de fer?', 'Instal·leu la versió 3 en el mateix ordinador i, la primera vegada, premeu «Continua amb les meues dades». Les dades i el logotip es copien; la versió anterior no es toca.'],
             ['Tenim els socis en un Excel. Cal escriure\'ls tots?', 'No. Importa dades llig fitxers .xlsx i .csv: trieu quina columna és cada dada, reviseu la vista prèvia i s\'importen. Les persones que ja hi ha no es dupliquen.'],
@@ -335,7 +335,7 @@ $T = [
             ['¿Es gratis de verdad?', 'Sí. Es software libre: sin cuotas, sin límite de miembros y sin versión «de pago». No hay nada que contratar.'],
             ['¿Hace falta Internet?', 'No. Compàs funciona sin conexión. Los ficheros de remesas para el banco y los correos se preparan en el programa y los enviáis vosotros desde la banca electrónica o vuestro correo.'],
             ['¿Compàs envía nuestros datos a algún sitio?', 'No. Los datos se quedan en el ordenador de la entidad y, si la configuráis, en la carpeta externa de copias (un USB o una carpeta en la nube que elegís vosotros). Ni el programa ni esta web recogen nada.'],
-            ['¿Funciona en Windows, Linux y Mac?', 'Sí. Hay un instalador para Windows 10 y 11, paquetes para Linux (.deb, .rpm y AppImage) y una versión para macOS 11 o posterior. No hay versión para el móvil.'],
+            ['¿Funciona en Windows, Linux, Mac y el móvil?', 'Sí. Hay un instalador para Windows 10 y 11, paquetes para Linux (.deb, .rpm y AppImage), una versión para macOS 11 o posterior y una para móviles y tabletas con Android 7 o posterior. Cada aparato tiene sus datos: se pasan de uno a otro con una copia de seguridad.'],
             ['¿Se puede usar desde varios ordenadores a la vez?', 'No: Compàs se instala en un ordenador de la entidad y se usa en ese ordenador. Para cambiar de ordenador, basta con restaurar la última copia en el nuevo.'],
             ['Ya usábamos Compàs 2. ¿Qué tenemos que hacer?', 'Instalad la versión 3 en el mismo ordenador y, la primera vez, pulsad «Continúa con mis datos». Los datos y el logotipo se copian; la versión anterior no se toca.'],
             ['Tenemos los socios en un Excel. ¿Hay que escribirlos todos?', 'No. Importar datos lee ficheros .xlsx y .csv: elegís qué columna es cada dato, revisáis la vista previa y se importan. Las personas que ya están no se duplican.'],
@@ -512,6 +512,7 @@ $portada = [
     'rpm' => 'Fedora i openSUSE',
     'appimage' => 'Qualsevol Linux, sense instal·lar',
     'mac' => 'macOS 11 o posterior (Intel i Apple Silicon)',
+    'android' => 'Android 7 o posterior, per al mòbil o la tauleta',
     'help' => 'Instal·lació i ajuda',
     'accounts' => 'Comptes i permisos',
     'installer_nota' => 'No demana permisos d\'administrador.',
@@ -562,6 +563,7 @@ $portada = [
     'rpm' => 'Fedora y openSUSE',
     'appimage' => 'Cualquier Linux, sin instalar',
     'mac' => 'macOS 11 o posterior (Intel y Apple Silicon)',
+    'android' => 'Android 7 o posterior, para el móvil o la tableta',
     'help' => 'Instalación y ayuda',
     'accounts' => 'Cuentas y permisos',
     'installer_nota' => 'No pide permisos de administrador.',
@@ -598,7 +600,8 @@ function pagina(array $t, string $l, string $base, string $repo, string $versio,
     $d = fn(string $f) => $descarrega . '/download/' . sprintf($f, e($versio));
     $downloads = '<article><span class="ic" aria-hidden="true">🪟</span><h3>Windows 10 / 11</h3><a href="' . $d('Compas-%s-windows.exe') . '">' . e($t['installer']) . ' <small>' . e($t['installer_nota']) . '</small></a></article>'
         . '<article><span class="ic" aria-hidden="true">🐧</span><h3>Linux</h3><a href="' . $d('compas_%s_amd64.deb') . '">.deb <small>' . e($t['deb']) . '</small></a><a href="' . $d('compas-%s.x86_64.rpm') . '">.rpm <small>' . e($t['rpm']) . '</small></a><a href="' . $d('Compas-%s-linux-x86_64.AppImage') . '">AppImage <small>' . e($t['appimage']) . '</small></a></article>'
-        . '<article><span class="ic" aria-hidden="true">🍎</span><h3>macOS</h3><a href="' . $d('Compas-%s-macos.dmg') . '">.dmg <small>' . e($t['mac']) . '</small></a></article>';
+        . '<article><span class="ic" aria-hidden="true">🍎</span><h3>macOS</h3><a href="' . $d('Compas-%s-macos.dmg') . '">.dmg <small>' . e($t['mac']) . '</small></a></article>'
+        . (getenv('COMPAS_ANDROID') ? '<article><span class="ic" aria-hidden="true">📱</span><h3>Android</h3><a href="' . $d('Compas-%s-android.apk') . '">.apk <small>' . e($t['android']) . '</small></a></article>' : '');
     $compartir = $web . ($l === 'es' ? 'img/es/' : 'img/ca/') . 'web-compartir.png';
     $urlPagina = $web . ($l === 'es' ? 'es/' : '');
     $passos = '';

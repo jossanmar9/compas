@@ -110,6 +110,14 @@ jobs:
           name: paquets-${{ matrix.nom }}
           path: paquets/*
 
+  android:
+    name: Android
+    needs: proves
+    uses: ./.github/workflows/android.yml
+    with:
+      versio: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+    secrets: inherit
+
   manuals:
     name: Manuals en PDF
     runs-on: ubuntu-latest
@@ -132,7 +140,7 @@ jobs:
           path: docs/pdf/*.pdf
 
   publica:
-    needs: [app, manuals]
+    needs: [app, android, manuals]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -141,11 +149,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Baixa els paquets i els manuals
+      # Els paquets (l'APK només si està signat amb la clau de l'entitat) i els manuals; no l'APK de prova
+      - name: Baixa els paquets
         uses: actions/download-artifact@v4
         with:
+          pattern: paquets-*
           path: paquets
           merge-multiple: true
+      - name: Baixa els manuals
+        uses: actions/download-artifact@v4
+        with:
+          name: manuals
+          path: paquets
 
       - name: Notes de la versió (del CHANGELOG)
         id: notes
@@ -172,7 +187,9 @@ jobs:
               f'| **compas_{v}_amd64.deb** | Debian, Ubuntu, Linux Mint…: `sudo apt install ./compas_{v}_amd64.deb` |',
               f'| **compas-{v}.x86_64.rpm** | Fedora, openSUSE…: `sudo dnf install ./compas-{v}.x86_64.rpm` |',
               f'| **Compas-{v}-linux-x86_64.AppImage** | Qualsevol Linux, sense instal·lar: fes-lo executable i obri\'l. |',
-              f'| **Compas-{v}-macos.dmg** | macOS 11 o posterior (Intel i Apple Silicon). |', '',
+              f'| **Compas-{v}-macos.dmg** | macOS 11 o posterior (Intel i Apple Silicon). |',
+          ] + ([f'| **Compas-{v}-android.apk** | Android 7 o posterior: obri'l al mòbil i permet instal·lar aplicacions d\'esta font. |']
+               if os.path.exists(f'paquets/Compas-{v}-android.apk') else []) + ['',
               '**Si ja feies servir Compàs 2**: instal·la la versió nova i, la primera vegada, tria «Continua amb les meues dades». '
               'Les dades es copien; la versió anterior no es toca.', '',
               '> El programa encara no està signat digitalment: Windows i macOS poden avisar. '

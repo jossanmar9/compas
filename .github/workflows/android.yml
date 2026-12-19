@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -62,6 +62,7 @@ jobs:
           ../ui/node_modules/.bin/tauri android build --apk --target aarch64 armv7 x86_64
           find gen/android/app/build/outputs/apk -name '*.apk' -exec ls -la {} \;
       - name: Signa l'APK
+        id: signa
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -77,6 +78,7 @@ jobs:
             echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/compas.jks"
             clau="$RUNNER_TEMP/compas.jks"; alies="${ANDROID_KEY_ALIAS:-compas}"; contra="$ANDROID_KEYSTORE_PASSWORD"
             nom="Compas-${VERSIO#v}-android.apk"; [ -n "$VERSIO" ] || nom="Compas-android.apk"
+            echo "artefacte=paquets-Android" >> "$GITHUB_OUTPUT"
           else
             # Sense la clau de l'entitat: una clau de prova (l'APK s'instal·la, però no s'hi podrà actualitzar damunt)
             echo "::warning::Sense ANDROID_KEYSTORE_B64: l'APK es signa amb una clau de prova i no es publica"
@@ -84,14 +86,16 @@ jobs:
             keytool -genkeypair -keystore "$clau" -alias prova -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass "$contra" -keypass "$contra" -dname "CN=Compas prova" >/dev/null
             nom="Compas-android-prova.apk"
+            echo "artefacte=apk-prova" >> "$GITHUB_OUTPUT"
           fi
           "$eines/apksigner" sign --ks "$clau" --ks-key-alias "$alies" --ks-pass "pass:$contra" --key-pass "pass:$contra" \
             --out "paquet/$nom" alineat.apk
           "$eines/apksigner" verify --print-certs "paquet/$nom" | head -3
           ls -la paquet
+      # Només l'APK signat amb la clau de l'entitat es diu «paquets-Android» (el que publica publica.yml)
       - uses: actions/upload-artifact@v4
         with:
-          name: paquets-Android
+          name: ${{ steps.signa.outputs.artefacte }}
           path: paquet/*.apk
           retention-days: 14
 
@@ -104,7 +108,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: paquets-Android
+          pattern: '*'
+          merge-multiple: true
           path: paquet
       - name: KVM
         run: |

@@ -8,6 +8,18 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
+## [3.1.0] - 2026-12-19
+
+### Android
+- **Compàs per a mòbils i tauletes Android** (Android 7 o posterior): el fitxer `Compas-3.1.0-android.apk`. És el mateix programa, amb les mateixes dades i pantalles adaptades a la pantalla menuda. Com instal·lar-lo: [guia d'instal·lació](docs/guia-installacio.md#android).
+- En el mòbil, les còpies de seguretat es guarden dins de l'app: desa'n una de tant en tant amb **Desa una còpia en…** (en Drive, en l'ordinador…). Imprimir obri el servei d'impressió d'Android, que també guarda en PDF.
+- Per a passar les dades de l'ordinador al mòbil, fes una còpia en l'un i obri-la en l'altre.
+
+### Millores
+- Les taules amples es poden desplaçar de costat en les pantalles estretes, i res no ix de la finestra.
+
+*Compàs para Android (7 o posterior) en `Compas-3.1.0-android.apk`. En el móvil las copias se guardan dentro de la app: guarda una de vez en cuando con «Guardar una copia en…».*
+
 ## [3.0.0] - 2026-12-18
 
 Compàs 3 és el mateix programa fet de nou en **Rust**, amb una finestra pròpia per a **Windows, Linux i macOS**. Ja no cal PHP ni cap servidor, i no obri cap port. La base de dades és la mateixa que la de la versió 2.

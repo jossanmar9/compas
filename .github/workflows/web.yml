@@ -35,6 +35,10 @@ jobs:
         run: |
           v=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name | ltrimstr("v")')
           echo "COMPAS_VERSIO=$v" >> "$GITHUB_ENV"
+          # L'APK d'Android només hi és si s'ha pogut signar
+          if gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.assets[].name' | grep -q -- '-android.apk$'; then
+            echo "COMPAS_ANDROID=1" >> "$GITHUB_ENV"
+          fi
       # Els PDF dels manuals no es guarden al repositori: es fan ací, amb el Chrome del servidor de GitHub
       - name: Genera els manuals en PDF
         run: bash eines/pdf.sh

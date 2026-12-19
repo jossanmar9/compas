@@ -9,6 +9,7 @@ Compàs es un programa de escritorio: se instala en un ordenador y los datos se 
 - **Windows 10 u 11.**
 - **Linux de 64 bits** con un escritorio: Ubuntu 22.04 o posterior, Debian 12, Linux Mint 21, Fedora 38 o similares.
 - **macOS 11 (Big Sur) o posterior**, en Mac con Intel o Apple Silicon.
+- **Android 7 o posterior**, en un móvil o una tableta.
 - Unos 30 MB de disco para el programa, más lo que ocupen los datos y las copias.
 
 ## Descargar Compàs
@@ -22,6 +23,7 @@ Descarga la [última versión](https://github.com/jossanmar9/compas/releases/lat
 | Fedora, openSUSE… | `compas-X.Y.Z.x86_64.rpm` |
 | Cualquier Linux, sin instalar | `Compas-X.Y.Z-linux-x86_64.AppImage` |
 | macOS | `Compas-X.Y.Z-macos.dmg` |
+| Android | `Compas-X.Y.Z-android.apk` |
 
 ## Windows
 
@@ -68,6 +70,21 @@ La AppImage necesita las bibliotecas WebKitGTK 4.1 y GTK 3, que traen la mayorí
 2. Arrastra **Compàs** a la carpeta **Aplicaciones**.
 3. La primera vez, como no está firmado, macOS puede decir que no lo puede abrir. Haz **clic derecho** (o Control + clic) sobre Compàs en Aplicaciones y elige **Abrir**; después, **Abrir** otra vez. Si aún no te deja, ve a **Ajustes del Sistema → Privacidad y seguridad** y, abajo, pulsa **Abrir igualmente** al lado de Compàs.
 
+## Android
+
+1. En el móvil o la tableta, descarga `Compas-X.Y.Z-android.apk` de la página de versiones y ábrelo.
+2. Android pedirá permiso para instalar aplicaciones desde el navegador o desde la aplicación de archivos: pulsa **Ajustes**, activa **Permitir de esta fuente** y vuelve atrás.
+3. Pulsa **Instalar**. Si Google Play Protect dice que no conoce la aplicación, pulsa **Más detalles → Instalar de todas formas**: Compàs no está en Google Play.
+
+En el móvil, Compàs es el mismo programa, con el menú en el botón **Menú** de arriba. Algunas cosas cambian:
+
+- **Las copias de seguridad** se guardan dentro de la app y no hay carpeta externa. De vez en cuando, ve a **Listas y opciones → Copias de seguridad → Guardar una copia en…** y guárdala en Drive, en el ordenador o donde quieras. Si se pierde el móvil, es la única manera de recuperar los datos.
+- **Imprimir** abre el servicio de impresión de Android, que también permite **guardar en PDF**.
+- **Los documentos** de la entidad se guardan donde elijas, en lugar de abrirse directamente.
+- **Los archivos** (una copia, un Excel para importar, un extracto del banco) se eligen con el selector de Android: pueden estar en el móvil, en Drive o en otros sitios.
+
+Para pasar los datos del ordenador al móvil (o al revés), haz una copia con **Guardar una copia en…** y, en el otro, ábrela con **Abrir una copia…** la primera vez o con **Restaurar desde un archivo…**. No uséis los dos a la vez: cada uno tiene sus datos.
+
 ## La primera vez
 
 Al abrir Compàs por primera vez puedes:
@@ -87,6 +104,7 @@ Todos los datos están en un solo archivo, `compas.db`, en la carpeta de datos d
 | Windows | `%APPDATA%\io.github.jossanmar9.compas` |
 | Linux | `~/.local/share/io.github.jossanmar9.compas` |
 | macOS | `~/Library/Application Support/io.github.jossanmar9.compas` |
+| Android | Dentro de la app (solo se llega con las copias de seguridad) |
 
 Al lado están el logotipo y la carpeta `copies` con las copias de seguridad automáticas. La ruta exacta sale en **Listas y opciones → Configuración → Sistema**.
 
@@ -101,8 +119,9 @@ Descarga la versión nueva e instálala encima, sin desinstalar la anterior. Los
 - **Windows:** Configuración → Aplicaciones → Compàs → Desinstalar.
 - **Linux:** `sudo apt remove compas` o `sudo dnf remove compas`; la AppImage, borra el archivo.
 - **macOS:** arrastra Compàs de Aplicaciones a la papelera.
+- **Android:** mantén pulsado el icono → **Desinstalar**. En Android, **los datos se borran con la app**: haz antes una copia de seguridad.
 
-Al desinstalar, **la carpeta de datos no se borra**. Si quieres borrar también los datos, haz antes una copia de seguridad y borra la carpeta a mano.
+Al desinstalar en el ordenador, **la carpeta de datos no se borra**. Si quieres borrar también los datos, haz antes una copia de seguridad y borra la carpeta a mano.
 
 ## Desde Compàs 2
 

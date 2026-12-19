@@ -15,7 +15,7 @@
   <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/jossanmar9/compas?label=versi%C3%B3n&color=1f5aa6" alt="Última versión"></a>
   <a href="https://github.com/jossanmar9/compas/actions/workflows/rust.yml"><img src="https://github.com/jossanmar9/compas/actions/workflows/rust.yml/badge.svg" alt="Pruebas"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-AGPL--3.0--or--later-14284b" alt="Licencia AGPL-3.0-or-later"></a>
-  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-e8a33d" alt="Windows, Linux y macOS">
+  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Android-e8a33d" alt="Windows, Linux, macOS y Android">
   <img src="https://img.shields.io/badge/SQLite-local-003B57" alt="SQLite">
 </p>
 
@@ -186,7 +186,7 @@ Hay más capturas, paso a paso, en el [manual de usuario](docs/manual-usuario.md
 
 ## Instalación
 
-**Requisitos:** Windows 10 u 11, Linux de 64 bits (Ubuntu 22.04 o posterior, Debian 12, Fedora…) o macOS 11 o posterior, y unos 30 MB de disco. No hace falta Internet ni instalar nada más.
+**Requisitos:** Windows 10 u 11, Linux de 64 bits (Ubuntu 22.04 o posterior, Debian 12, Fedora…), macOS 11 o posterior o Android 7 o posterior, y unos 30 MB de disco. No hace falta Internet ni instalar nada más.
 
 Descarga la [última versión](../../releases/latest):
 
@@ -197,6 +197,7 @@ Descarga la [última versión](../../releases/latest):
 | **Fedora, openSUSE…** | `compas-X.Y.Z.x86_64.rpm` | `sudo dnf install ./compas-X.Y.Z.x86_64.rpm` |
 | **Cualquier Linux** | `Compas-X.Y.Z-linux-x86_64.AppImage` | Sin instalar: hazlo ejecutable y ábrelo. |
 | **macOS** | `Compas-X.Y.Z-macos.dmg` | Ábrelo y arrastra Compàs a Aplicaciones. |
+| **Android** (móvil o tableta) | `Compas-X.Y.Z-android.apk` | Ábrelo en el móvil y permite instalar aplicaciones de esta fuente. Las copias se guardan dentro de la app: guarda una de vez en cuando. |
 
 Compàs **todavía no está firmado digitalmente**, así que la primera vez Windows (SmartScreen) y macOS (Gatekeeper) pueden avisar. En Windows: **Más información → Ejecutar de todas formas**. En macOS: clic derecho sobre Compàs → **Abrir**. El código es público y los paquetes se hacen automáticamente en GitHub Actions. Más detalles en la [guía de instalación](docs/guia-instalacion.md).
 
