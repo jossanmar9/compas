@@ -17,6 +17,7 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 ### Millores
 - Les taules amples es poden desplaçar de costat en les pantalles estretes, i res no ix de la finestra.
+- **Logotip nou:** sis peces de colors que fan un hexàgon, una per cada mena d'entitat. Les icones del programa, la web i el README el fan servir.
 
 *Compàs para Android (7 o posterior) en `Compas-3.1.0-android.apk`. En el móvil las copias se guardan dentro de la app: guarda una de vez en cuando con «Guardar una copia en…».*
 

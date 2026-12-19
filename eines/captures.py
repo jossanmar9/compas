@@ -362,31 +362,9 @@ def guarda(imatges: dict, idioma: str, manual: bool) -> None:
 
 
 def imatge_compartir(l: str) -> None:
-    """La imatge que es veu quan s'envia l'enllaç de la web (WhatsApp, correu, xarxes): 1200x630"""
-    fonts = ARREL / 'eines' / 'fonts'
-    titol = ImageFont.truetype(str(fonts / 'bricolage-grotesque.woff'), 74)
-    text = ImageFont.truetype(str(fonts / 'atkinson-hyperlegible-regular.woff'), 27)
-    marca = ImageFont.truetype(str(fonts / 'bricolage-grotesque.woff'), 40)
-    im = Image.new('RGB', (1200, 630), '#14284b')
-    d = ImageDraw.Draw(im)
-    for y in range(470, 590, 24):  # pentagrama
-        d.line((0, y, 1200, y), fill='#22396a', width=2)
-    captura = Image.open(EIXIDA / l / 'web-inici.webp').convert('RGB').resize((720, 480), Image.LANCZOS)
-    vora = Image.new('RGB', (captura.width + 8, captura.height + 8), '#e8a33d')
-    vora.paste(captura, (4, 4))
-    im.paste(vora, (640, 100))
-    icona = Image.open(ARREL / 'rust' / 'app' / 'icons' / '128x128.png').convert('RGBA').resize((64, 64), Image.LANCZOS)
-    im.paste(icona, (60, 60), icona)
-    d.text((140, 92), 'Compàs', font=marca, fill='#ffffff', anchor='lm')
-    linies = ['Tota l\'associació', 'en un sol', 'programa.'] if l == 'ca' else ['Toda la asociación', 'en un solo', 'programa.']
-    for i, li in enumerate(linies):
-        d.text((60, 190 + i * 82), li, font=titol, fill='#ffffff')
-    sub = ('Gratuït · Sense núvol', 'Sense recollir cap dada', 'Windows, Linux i macOS') if l == 'ca' else \
-          ('Gratuito · Sin nube', 'Sin recoger ningún dato', 'Windows, Linux y macOS')
-    for i, li in enumerate(sub):
-        d.text((60, 455 + i * 38), li, font=text, fill='#e8a33d' if i < 2 else '#c9d3e3')
-    nova = desa(im, EIXIDA / l / 'web-compartir.png')
-    print(f'  {l}/web-compartir.png' + ('' if nova else '  (igual, no es toca)'))
+    """La imatge que es veu quan s'envia l'enllaç de la web (1200x630) es fa amb la imatge corporativa:
+    python3 eines/logo/fes-kit.py /tmp/marca  i copiar xarxes/compartir-{l}-1200x630.png a docs/imatges/{l}/web-compartir.png"""
+    print(f'  {l}/web-compartir.png  (es fa amb eines/logo/fes-kit.py)')
 
 
 def main():

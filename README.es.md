@@ -14,7 +14,7 @@ Compàs es un programa para llevar una asociación: socios y cuotas, remesas al 
 
 [Descárgalo](../../releases/latest) · [Web](https://jossanmar9.github.io/compas/es/) · [Manual](docs/manual-usuario.md) · [Privacidad](PRIVACITAT.md#privacidad-de-compàs)
 
-![Compàs](docs/imatges/banner-compas.png)
+![Compàs](docs/imatges/banner-compas-es.png)
 
 ## Por qué lo hice
 
