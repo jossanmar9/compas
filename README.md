@@ -4,10 +4,13 @@
 
 # Compàs
 
-[![Última versió](https://img.shields.io/github/v/release/jossanmar9/compas?label=versi%C3%B3&color=1f5aa6)](../../releases/latest)
+[![Versió](https://img.shields.io/github/v/release/jossanmar9/compas?label=versi%C3%B3&color=1d4f9c)](../../releases/latest)
+[![Llicència](https://img.shields.io/badge/llic%C3%A8ncia-AGPL--3.0--or--later-10233f)](LICENSE)
+[![Windows 10 i 11](https://img.shields.io/badge/Windows-10%20%7C%2011-1d4f9c)](../../releases/latest)
+[![Linux: .deb, .rpm i AppImage](https://img.shields.io/badge/Linux-.deb%20%7C%20.rpm%20%7C%20AppImage-2e7d32)](../../releases/latest)
+[![macOS 11 o posterior](https://img.shields.io/badge/macOS-11%2B-6a3d9a)](../../releases/latest)
+[![Android 7 o posterior](https://img.shields.io/badge/Android-.apk%20%7C%207%2B-e9551f)](../../releases/latest)
 [![Proves](https://github.com/jossanmar9/compas/actions/workflows/rust.yml/badge.svg)](https://github.com/jossanmar9/compas/actions/workflows/rust.yml)
-[![Disponible per a Windows, Linux, macOS i Android](https://img.shields.io/badge/disponible%20per%20a-Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Android-2e7d32)](../../releases/latest)
-[![Llicència AGPL-3.0-or-later](https://img.shields.io/badge/llic%C3%A8ncia-AGPL--3.0-14284b)](LICENSE)
 
 **Valencià** · [Castellano](README.es.md)
 
