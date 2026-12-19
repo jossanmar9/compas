@@ -96,12 +96,13 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           [ "${{ github.ref_type }}" = tag ] || v="$(grep -m1 '^version' rust/Cargo.toml | cut -d'"' -f2)-prova"
           mkdir -p paquets
-          shopt -s nullglob globstar
-          for f in rust/target/**/bundle/nsis/*-setup.exe; do cp "$f" "paquets/Compas-$v-windows.exe"; done
-          for f in rust/target/**/bundle/deb/*.deb; do cp "$f" "paquets/compas_${v}_amd64.deb"; done
-          for f in rust/target/**/bundle/rpm/*.rpm; do cp "$f" "paquets/compas-$v.x86_64.rpm"; done
-          for f in rust/target/**/bundle/appimage/*.AppImage; do cp "$f" "paquets/Compas-$v-linux-x86_64.AppImage"; done
-          for f in rust/target/**/bundle/dmg/*.dmg; do cp "$f" "paquets/Compas-$v-macos.dmg"; done
+          # Sense «globstar»: el bash del Mac és massa vell
+          copia() { find rust/target -path "*/bundle/$1/*" -name "$2" -type f | while read -r f; do cp "$f" "paquets/$3"; done; }
+          copia nsis '*-setup.exe' "Compas-$v-windows.exe"
+          copia deb '*.deb' "compas_${v}_amd64.deb"
+          copia rpm '*.rpm' "compas-$v.x86_64.rpm"
+          copia appimage '*.AppImage' "Compas-$v-linux-x86_64.AppImage"
+          copia dmg '*.dmg' "Compas-$v-macos.dmg"
           ls -la paquets
           [ -n "$(ls paquets)" ] || { echo "No s'ha fet cap paquet"; exit 1; }
       - uses: actions/upload-artifact@v4
