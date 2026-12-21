@@ -8,6 +8,21 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
+## [3.2.0] - 2026-12-21
+
+### Més fàcil i més accessible
+- **Mida de la lletra:** Normal, Gran, Molt gran o Màxima, a **Llistes i opcions → Mida de la lletra i contrast**, o amb <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> / <kbd>Ctrl</kbd>+<kbd>0</kbd> des de qualsevol pantalla. Es guarda per a cada usuari.
+- **Contrast alt:** text negre sobre blanc (o blanc sobre negre en el mode fosc), vores marcades i enllaços subratllats. S'activa sol si el sistema demana més contrast.
+- **Prova-ho amb dades d'exemple:** en la primera pantalla, obri Compàs amb una societat musical, un club o una falla inventats per a provar-ho tot. Després s'esborra amb un botó i es comença de veritat.
+- **Mode bàsic** (Configuració): el menú només mostra el que es fa cada dia; s'amaguen les remeses, els mandats, el pressupost, el banc, la importació i la protecció de dades avançada. No s'esborra res.
+- **Desfés:** després d'eliminar, de donar de baixa un soci o de marcar un rebut com a pagat, anul·lat o retornat, un botó per a tornar-ho com estava durant uns segons.
+- **Revisió d'accessibilitat:** totes les pantalles s'han passat pel verificador axe-core i s'ha arreglat el que ha trobat (camps sense nom, la llista de resultats de la cerca, zones de cerca repetides, capçaleres de taula buides). Ara n'hi ha una eina, `eines/revisa-accessibilitat.py`.
+
+### Per a desenvolupar
+- La versió 2 (PHP) ja no és al repositori: està arxivada en la branca `versio-2`. L'esquema de la base de dades és ara `rust/core/esquema.sql`.
+
+*Tamaño de la letra y contraste alto (Listas y opciones), datos de ejemplo para probarlo antes de empezar, modo básico, botón «Deshacer» y revisión de accesibilidad de todas las pantallas.*
+
 ## [3.1.3] - 2026-12-21
 
 ### Manuals

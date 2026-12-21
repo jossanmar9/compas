@@ -51,6 +51,17 @@ struct OpcioTipus {
     descripcio: String,
 }
 
+/// Desfà l'última cosa esborrada o donada de baixa (si no s'ha fet res més després)
+#[tauri::command]
+fn desfes(app: State<App>) -> R<()> {
+    bloqueja(&app).desfes()
+}
+
+#[tauri::command]
+fn desa_mode_basic(app: State<App>, actiu: bool) -> R<()> {
+    bloqueja(&app).desa_mode_basic(actiu)
+}
+
 #[tauri::command]
 fn estat(app: State<App>) -> R<Estat> {
     bloqueja(&app).estat()
@@ -132,7 +143,7 @@ fn desa_persona(app: State<App>, persona: Persona) -> R<i64> {
 
 #[tauri::command]
 fn elimina_persona(app: State<App>, id: i64) -> R<()> {
-    bloqueja(&app).elimina_persona(id)
+    bloqueja(&app).amb_desfer(|c| c.elimina_persona(id))
 }
 
 #[tauri::command]
@@ -162,12 +173,12 @@ fn desa_soci(app: State<App>, soci: Soci) -> R<i64> {
 
 #[tauri::command]
 fn baixa_soci(app: State<App>, id: i64, data: Option<String>) -> R<()> {
-    bloqueja(&app).baixa_soci(id, data)
+    bloqueja(&app).amb_desfer(|c| c.baixa_soci(id, data))
 }
 
 #[tauri::command]
 fn elimina_soci(app: State<App>, id: i64) -> R<()> {
-    bloqueja(&app).elimina_soci(id)
+    bloqueja(&app).amb_desfer(|c| c.elimina_soci(id))
 }
 
 #[tauri::command]
@@ -219,6 +230,89 @@ fn importa_dades(app: State<App>, fitxer: String) -> R<Estat> {
     c.estat()
 }
 
+/// Les dades d'exemple: una entitat gran inventada de cada tipus i idioma (les mateixes de les captures dels manuals),
+/// comprimides dins del programa. L'administrador/a és «admin» amb la contrasenya «contrasenya1».
+const EXEMPLES: [(&str, &str, &[u8]); 6] = [
+    (
+        "ca",
+        "societat_musical",
+        include_bytes!("../../../eines/dades-prova/ca-societat_musical.db.xz"),
+    ),
+    (
+        "ca",
+        "club_esportiu",
+        include_bytes!("../../../eines/dades-prova/ca-club_esportiu.db.xz"),
+    ),
+    ("ca", "falla", include_bytes!("../../../eines/dades-prova/ca-falla.db.xz")),
+    (
+        "es",
+        "societat_musical",
+        include_bytes!("../../../eines/dades-prova/es-societat_musical.db.xz"),
+    ),
+    (
+        "es",
+        "club_esportiu",
+        include_bytes!("../../../eines/dades-prova/es-club_esportiu.db.xz"),
+    ),
+    ("es", "falla", include_bytes!("../../../eines/dades-prova/es-falla.db.xz")),
+];
+const EXEMPLE_USUARI: (&str, &str) = ("admin", "contrasenya1");
+
+/// Tanca la base de dades i n'esborra els fitxers (també els de WAL)
+fn tanca_i_esborra(c: &mut Compas, fitxer: &std::path::Path) -> R<()> {
+    *c = Compas::en_memoria()?;
+    for s in ["", "-wal", "-shm"] {
+        let f = PathBuf::from(format!("{}{s}", fitxer.display()));
+        if f.exists() {
+            std::fs::remove_file(f)?;
+        }
+    }
+    Ok(())
+}
+
+/// «Prova-ho amb dades d'exemple»: només abans de configurar res. Obri l'entitat d'exemple i hi entra.
+#[tauri::command]
+fn carrega_exemple(app: State<App>, tipus: String) -> R<Estat> {
+    let mut c = bloqueja(&app);
+    if c.installat()? {
+        return Err(Error::validacio(None, c.t("err.ja_installat")));
+    }
+    let idioma = c.idioma();
+    let Some((_, _, xz)) = EXEMPLES.iter().find(|(l, t, _)| *l == idioma && *t == tipus) else {
+        return Err(Error::validacio(None, c.t("exemple.no_hi_ha")));
+    };
+    let mut dades = Vec::new();
+    lzma_rs::xz_decompress(&mut std::io::Cursor::new(xz), &mut dades).map_err(|e| Error::Fitxer(e.to_string()))?;
+    tanca_i_esborra(&mut c, &app.fitxer)?;
+    std::fs::write(&app.fitxer, dades)?;
+    *c = Compas::obri(&app.fitxer)?;
+    c.tria_idioma(idioma);
+    c.marca_exemple()?;
+    c.entra(EXEMPLE_USUARI.0, EXEMPLE_USUARI.1)?;
+    c.estat()
+}
+
+/// Esborra les dades d'exemple (i les seues còpies) per a començar de veritat: torna a la primera pantalla
+#[tauri::command]
+fn esborra_exemple(app: State<App>) -> R<Estat> {
+    let mut c = bloqueja(&app);
+    if !c.estat()?.exemple {
+        return Err(Error::NoPermes(c.t("err.permis")));
+    }
+    tanca_i_esborra(&mut c, &app.fitxer)?;
+    if let Some(dir) = app.fitxer.parent() {
+        let copies = dir.join("copies");
+        if copies.is_dir() {
+            std::fs::remove_dir_all(copies)?;
+        }
+        for ext in ["png", "jpg", "jpeg", "gif", "webp", "svg"] {
+            let _ = std::fs::remove_file(dir.join(format!("logo.{ext}")));
+        }
+    }
+    *c = Compas::obri(&app.fitxer)?;
+    c.estat()
+}
+
 /// Captures de pantalla per als manuals (només en la versió de desenvolupament i amb COMPAS_CAPTURES):
 /// la llista de pantalles que s'han de mostrar, en JSON
 #[tauri::command]
@@ -243,6 +337,40 @@ fn captura(fitxer: Option<String>) -> R<()> {
         }
         None => std::process::exit(0),
     }
+}
+
+/// Revisió d'accessibilitat (només en la versió de desenvolupament, amb COMPAS_AXE=axe.min.js i COMPAS_AXE_EIXIDA=fitxer):
+/// passa axe-core per la pantalla d'ara i en guarda el resultat (eines/revisa-accessibilitat.py)
+#[tauri::command]
+fn revisa_accessibilitat(webview: tauri::Webview) -> R<()> {
+    if !cfg!(debug_assertions) {
+        return Ok(());
+    }
+    let (Ok(axe), Ok(_)) = (std::env::var("COMPAS_AXE"), std::env::var("COMPAS_AXE_EIXIDA")) else {
+        return Ok(());
+    };
+    let codi = std::fs::read_to_string(axe)?;
+    let revisa = "axe.run(document, { resultTypes: ['violations'] }).then((r) => window.__TAURI_INTERNALS__.invoke('desa_revisio', { ruta: location.hash, json: JSON.stringify(r.violations.map((v) => ({ id: v.id, impacte: v.impact, ajuda: v.help, llocs: v.nodes.slice(0, 8).map((n) => n.target.join(' ') + ' :: ' + (n.failureSummary || '').replace(/\\s+/g, ' ').slice(0, 240)) }))) }));";
+    webview
+        .eval(format!("{codi}\n;{revisa}"))
+        .map_err(|e| Error::Fitxer(e.to_string()))?;
+    Ok(())
+}
+
+#[tauri::command]
+fn desa_revisio(ruta: String, json: String) -> R<()> {
+    if !cfg!(debug_assertions) {
+        return Ok(());
+    }
+    let Ok(f) = std::env::var("COMPAS_AXE_EIXIDA") else { return Ok(()) };
+    use std::io::Write;
+    let mut f = std::fs::OpenOptions::new().create(true).append(true).open(f)?;
+    writeln!(
+        f,
+        "{}",
+        serde_json::json!({ "ruta": ruta, "errors": serde_json::from_str::<serde_json::Value>(&json).unwrap_or_default() })
+    )?;
+    Ok(())
 }
 
 /// On guardava les dades la versió anterior de Compàs (2.x), si n'hi ha
@@ -284,7 +412,7 @@ fn desa_usuari(app: State<App>, usuari: DadesUsuari) -> R<i64> {
 
 #[tauri::command]
 fn elimina_usuari(app: State<App>, id: i64) -> R<()> {
-    bloqueja(&app).elimina_usuari(id)
+    bloqueja(&app).amb_desfer(|c| c.elimina_usuari(id))
 }
 
 #[tauri::command]
@@ -417,7 +545,7 @@ fn desa_fila(app: State<App>, entitat: String, id: Option<i64>, dades: Valors) -
 
 #[tauri::command]
 fn elimina_fila(app: State<App>, entitat: String, id: i64) -> R<()> {
-    bloqueja(&app).elimina_fila(&entitat, id)
+    bloqueja(&app).amb_desfer(|c| c.elimina_fila(&entitat, id))
 }
 
 #[tauri::command]
@@ -505,7 +633,7 @@ fn genera_rebuts(app: State<App>, demanda: DemandaRebuts, data: String) -> R<(us
 
 #[tauri::command]
 fn accio_rebut(app: State<App>, id: i64, accio: String, forma: Option<String>, data: Option<String>) -> R<String> {
-    bloqueja(&app).accio_rebut(id, &accio, forma.as_deref(), data.as_deref())
+    bloqueja(&app).amb_desfer(|c| c.accio_rebut(id, &accio, forma.as_deref(), data.as_deref()))
 }
 
 #[tauri::command]
@@ -772,7 +900,10 @@ fn temporal(app: tauri::AppHandle, nom: String) -> R<String> {
     let carpeta = app.path().app_cache_dir().map_err(err_es)?.join("fitxers");
     std::fs::create_dir_all(&carpeta).map_err(err_es)?;
     let nom: String = nom.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '\0')).collect();
-    Ok(carpeta.join(if nom.is_empty() { "fitxer".to_string() } else { nom }).display().to_string())
+    Ok(carpeta
+        .join(if nom.is_empty() { "fitxer".to_string() } else { nom })
+        .display()
+        .to_string())
 }
 
 /// Si és una adreça «content://» (Android), copia el fitxer a un temporal i en torna la ruta; si no, la ruta tal qual
@@ -955,7 +1086,9 @@ fn obri_correu(app: tauri::AppHandle, adreces: Vec<String>) -> R<()> {
         .map(|a| a.trim().replace(' ', "%20"))
         .collect();
     use tauri_plugin_opener::OpenerExt;
-    app.opener().open_url(format!("mailto:?bcc={}", bcc.join(",")), None::<&str>).map_err(err_es)
+    app.opener()
+        .open_url(format!("mailto:?bcc={}", bcc.join(",")), None::<&str>)
+        .map_err(err_es)
 }
 
 #[tauri::command]
@@ -1098,6 +1231,12 @@ pub fn run() {
             executa_importacio,
             plantilla_importacio,
             estat,
+            desa_mode_basic,
+            carrega_exemple,
+            desfes,
+            revisa_accessibilitat,
+            desa_revisio,
+            esborra_exemple,
             textos,
             tria_idioma,
             tipus_entitat,

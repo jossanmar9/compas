@@ -58,7 +58,7 @@
   <p class="nota" class:avis={r.remesa.estat === 'preparada'} class:pendent={r.remesa.estat === 'preparada'}>{r.remesa.estat === 'preparada' ? t('remesa.nota_preparada') : t('remesa.nota_cobrada')}</p>
   {#if r.observacions}<p>{r.observacions}</p>{/if}
   <table class="taula">
-    <thead><tr><th>{t('camp.numero_rebut')}</th><th>{t('camp.pagador')}</th><th class="amaga-mobil">{t('camp.concepte')}</th><th class="amaga-mobil">{t('camp.referencia')}</th><th class="num">{t('camp.import')}</th>{#if edita}<th></th>{/if}</tr></thead>
+    <thead><tr><th>{t('camp.numero_rebut')}</th><th>{t('camp.pagador')}</th><th class="amaga-mobil">{t('camp.concepte')}</th><th class="amaga-mobil">{t('camp.referencia')}</th><th class="num">{t('camp.import')}</th>{#if edita}<th><span class="visually-hidden">{t('app.accions')}</span></th>{/if}</tr></thead>
     <tbody>
       {#each r.rebuts as b}
         <tr onclick={() => vesA('fila', { e: 'rebuts', id: b.id })}>

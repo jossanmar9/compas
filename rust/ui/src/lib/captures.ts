@@ -30,6 +30,10 @@ async function fes(a: string) {
   else if (tipus === 'escriu') {
     const i = arg.indexOf('=');
     escriu(q<HTMLInputElement>(arg.slice(0, i)), arg.slice(i + 1));
+  } else if (tipus === 'revisa') {
+    // Revisió d'accessibilitat (eines/revisa-accessibilitat.py)
+    await invoke('revisa_accessibilitat');
+    await dorm(2500);
   } else if (tipus === 'clic') q<HTMLElement>(arg)?.click();
   else if (tipus === 'tria') {
     const i = arg.indexOf('=');

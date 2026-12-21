@@ -4,7 +4,7 @@
   import { dataLlegible, t } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
-  import { avisa, modul, pot } from '../lib/sessio.svelte';
+  import { avisa, avisaDesfer, modul, pot } from '../lib/sessio.svelte';
   import NumeroSoci from '../components/NumeroSoci.svelte';
   import FillsPersona from '../components/FillsPersona.svelte';
   import { descarrega } from '../lib/descarrega';
@@ -37,7 +37,7 @@
     if (!(await confirma(t('app.confirma_elimina')))) return;
     try {
       await api.eliminaPersona(id);
-      avisa(t('eliminat'));
+      avisaDesfer(t('eliminat'));
       vesA('persones');
     } catch (e) {
       error = comError(e).missatge;

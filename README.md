@@ -50,6 +50,7 @@ En instal·lar-lo tries el tipus d'entitat, i Compàs canvia els noms (socis, fa
 - **Junta, documents i comunicats.** Càrrecs, actes, certificats, estatuts i pòlisses guardats dins del programa, i llistes de correu per a enviar en còpia oculta.
 - **Protecció de dades.** Consentiments i drets d'imatge, les dades d'una persona en un Excel quan les demana, i anonimitzar qui fa anys que no té relació amb l'entitat.
 - **Còpies de seguretat** automàtiques, també en un USB o una carpeta sincronitzada, i xifrades si vols.
+- **Per a tothom:** lletra més gran i contrast alt, un mode bàsic amb el menú més curt, el botó **Desfés** i dades d'exemple per a provar-lo abans de començar.
 
 Compàs fa rebuts, no factures: les factures s'han de fer amb un programa de facturació que complisca Verifactu.
 

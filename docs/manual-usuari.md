@@ -44,6 +44,8 @@ Si oblides la contrasenya, l'administrador/a te'n pot posar una de nova. Si qui 
 
 La primera vegada que s'obri Compàs, l'administrador/a crea l'entitat i el seu compte, o porta les dades de la versió anterior o d'un altre ordinador. Ho explica el **Manual d'administració**.
 
+Si abans de decidir-vos el voleu provar, en la primera pantalla hi ha **Vols provar-lo abans?**: obri Compàs amb una entitat inventada (una societat musical, un club o una falla) per a tocar el que vulgues. Quan acabes, el botó **Esborra-les i comença amb la teua entitat** ho esborra tot i torna a la primera pantalla.
+
 ## 2. La pantalla principal
 
 ![Inici](imatges/ca/03-inici.webp)
@@ -75,6 +77,15 @@ En totes les pantalles, menys a l'inici, hi ha:
 
 ![L'ajuda de la pantalla](imatges/ca/06-ajuda.webp)
 
+### Lletra més gran i contrast alt
+
+Si la lletra és menuda o costa de llegir, ves a **Llistes i opcions → Mida de la lletra i contrast** (o fes clic en el teu nom, baix del menú):
+
+- **Mida de la lletra:** Normal, Gran, Molt gran o Màxima. Tot creix junt: el text, els botons i el menú. Des de qualsevol pantalla també la canvies amb <kbd>Ctrl</kbd>+<kbd>+</kbd> i <kbd>Ctrl</kbd>+<kbd>−</kbd>, i tornes a la normal amb <kbd>Ctrl</kbd>+<kbd>0</kbd> (en Mac, <kbd>⌘</kbd> en lloc de <kbd>Ctrl</kbd>).
+- **Contrast alt:** text negre sobre blanc (o blanc sobre negre si l'ordinador està en mode fosc), vores més marcades, enllaços subratllats i un marc ben visible en el botó o el camp on estàs. Si el sistema ja demana més contrast, Compàs l'activa sol.
+
+Es guarda en este ordinador per a cada usuari: cada persona que entra el té com l'ha deixat.
+
 ## 3. Com es treballa amb Compàs
 
 ### Llistes
@@ -96,6 +107,12 @@ Els camps amb asterisc (*) són obligatoris. Si falta alguna cosa o no és corre
 Les persones, els socis, els alumnes o els membres que ho deixen **es donen de baixa**, no s'eliminen: canvia l'estat i es posa la data de baixa. Així es conserva l'historial (rebuts, matrícules, càrrecs…) i els números de soci no es tornen a donar. Compàs no deixa eliminar res que tinga historial.
 
 Quan fa anys que una persona no té cap relació amb l'entitat, l'administrador/a la pot **anonimitzar** (Manual d'administració, Protecció de dades).
+
+### Desfer
+
+Després d'eliminar alguna cosa, de donar de baixa un soci o de marcar un rebut com a pagat, anul·lat o retornat, ix un avís amb el botó **Desfés** durant uns segons. Si el prems, tot torna a estar com abans i tornes a la pantalla on estaves.
+
+Només es pot desfer l'última cosa i si encara no has fet cap altre canvi; si ja n'has fet, Compàs ho diu. En eixe cas, i per a coses de fa més temps, hi ha les còpies de seguretat (Manual d'administració).
 
 ## 4. Persones
 

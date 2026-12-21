@@ -76,7 +76,7 @@
   });
 </script>
 
-<div class="cerca" role="search">
+<div class="cerca" role="search" aria-label={t('app.cerca_global')}>
   <input
     bind:this={camp}
     type="search"
@@ -97,11 +97,11 @@
   {#if obert && buscat}
     <ul id="resultats-cerca" role="listbox" class="resultats">
       {#each resultats as r, i}
-        <li id="res-{i}" role="option" aria-selected={i === actiu}>
-          <a href={href(r)} onmousedown={(e) => { e.preventDefault(); obri(r); }} onmouseenter={() => (actiu = i)} class:actiu={i === actiu}>
-            <span class="tipus">{r.tipus}</span>
-            <span class="text"><strong>{r.titol}</strong>{#if r.detall}<small>{r.detall}</small>{/if}</span>
-          </a>
+        <!-- Les opcions no porten enllaços dins (un control dins d'un altre confon els lectors de pantalla): es trien amb el teclat des del camp, o amb un clic -->
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <li id="res-{i}" role="option" aria-selected={i === actiu} class="opcio" class:actiu={i === actiu} onmousedown={(e) => { e.preventDefault(); obri(r); }} onmouseenter={() => (actiu = i)}>
+          <span class="tipus">{r.tipus}</span>
+          <span class="text"><strong>{r.titol}</strong>{#if r.detall}<small>{r.detall}</small>{/if}</span>
         </li>
       {:else}
         <li class="res-buit">{t('app.cerca_res', buscat)}</li>
@@ -122,8 +122,8 @@
     list-style: none; margin: 0; padding: 6px; background: var(--superficie); border: 1px solid var(--linia-forta);
     border-radius: var(--radi); box-shadow: 0 8px 28px #0003;
   }
-  .resultats a { display: flex; gap: 12px; align-items: baseline; padding: 8px 10px; border-radius: var(--radi-petit); color: inherit; text-decoration: none; }
-  .resultats a.actiu { background: var(--paper); outline: 2px solid var(--focus); outline-offset: -2px; }
+  .resultats .opcio { display: flex; gap: 12px; align-items: baseline; padding: 8px 10px; border-radius: var(--radi-petit); color: inherit; cursor: pointer; }
+  .resultats .opcio.actiu { background: var(--paper); outline: 2px solid var(--focus); outline-offset: -2px; }
   .tipus { flex: 0 0 120px; font-size: .8125rem; color: var(--suau); }
   .text { display: grid; min-width: 0; }
   .text small { color: var(--suau); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

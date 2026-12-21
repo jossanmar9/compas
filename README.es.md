@@ -50,6 +50,7 @@ Al instalarlo eliges el tipo de entidad, y Compàs cambia los nombres (socios, f
 - **Junta, documentos y comunicados.** Cargos, actas, certificados, estatutos y pólizas guardados dentro del programa, y listas de correo para enviar en copia oculta.
 - **Protección de datos.** Consentimientos y derechos de imagen, los datos de una persona en un Excel cuando los pide, y anonimizar a quien hace años que no tiene relación con la entidad.
 - **Copias de seguridad** automáticas, también en un USB o una carpeta sincronizada, y cifradas si quieres.
+- **Para todo el mundo:** letra más grande y contraste alto, un modo básico con el menú más corto, el botón **Deshacer** y datos de ejemplo para probarlo antes de empezar.
 
 Compàs hace recibos, no facturas: las facturas se tienen que hacer con un programa de facturación que cumpla Verifactu.
 

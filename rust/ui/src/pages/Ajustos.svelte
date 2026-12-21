@@ -3,13 +3,17 @@
   // Així el menú només té el que es fa cada dia.
   import { t } from '../lib/i18n.svelte';
   import { enllac } from '../lib/rutes.svelte';
-  import { modul, pot } from '../lib/sessio.svelte';
+  import { basic, modul, pot } from '../lib/sessio.svelte';
   import Icona from '../components/Icona.svelte';
 
-  type Entrada = { href: string; clau: string; cap: string; modul?: string };
+  type Entrada = { href: string; clau: string; cap: string; modul?: string; avancat?: boolean };
   const llista = (e: string, cap: string, m?: string): Entrada => ({ href: enllac('llista', { e }), clau: 'ent.' + e, cap, modul: m });
   // peca: el color de la secció, com en el menú (la peça del logotip); icona: per als que no en tenen
   const grups: { titol: string; peca?: number; icona?: string; entrades: Entrada[] }[] = [
+    {
+      titol: 'app.perfil', icona: 'compte',
+      entrades: [{ href: enllac('compte'), clau: 'ajustos.vista', cap: '' }],
+    },
     {
       titol: 'ajustos.entitat', peca: 4,
       entrades: [
@@ -21,13 +25,13 @@
     {
       titol: 'ajustos.diners', peca: 3,
       entrades: [
-        { href: enllac('config-economia'), clau: 'ajustos.config_economia', cap: 'economia.edit', modul: 'economia' },
+        { href: enllac('config-economia'), clau: 'ajustos.config_economia', cap: 'economia.edit', modul: 'economia', avancat: true },
         llista('tarifes', 'economia.view', 'economia'),
         llista('formes_pagament', 'economia.view', 'loteria'),
         llista('categories_caixa', 'economia.view', 'caixa'),
         llista('moviments', 'economia.view', 'caixa'),
-        llista('organismes', 'economia.view', 'subvencions'),
-        llista('requisits_justificacio', 'economia.view', 'subvencions'),
+        { ...llista('organismes', 'economia.view', 'subvencions'), avancat: true },
+        { ...llista('requisits_justificacio', 'economia.view', 'subvencions'), avancat: true },
       ],
     },
     {
@@ -48,11 +52,11 @@
       entrades: [
         { href: enllac('usuaris'), clau: 'menu.usuaris', cap: 'usuaris.manage' },
         { href: enllac('copies'), clau: 'menu.copia', cap: 'copia.manage' },
-        { href: enllac('proteccio-dades'), clau: 'menu.proteccio', cap: 'config.manage' },
+        { href: enllac('proteccio-dades'), clau: 'menu.proteccio', cap: 'config.manage', avancat: true },
       ],
     },
   ];
-  const visible = (e: Entrada) => pot(e.cap) && (!e.modul || modul(e.modul));
+  const visible = (e: Entrada) => (!e.cap || pot(e.cap)) && (!e.modul || modul(e.modul)) && !(e.avancat && basic());
 </script>
 
 <div class="cap-pagina"><h1>{t('menu.ajustos')}</h1></div>

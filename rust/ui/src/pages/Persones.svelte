@@ -35,7 +35,7 @@
   {/if}
 </div>
 
-<div class="barra-filtres" role="search">
+<div class="barra-filtres" role="search" aria-label={t('cerca.filtres')}>
   <input type="search" bind:value={cerca} oninput={() => (pagina = 1)} placeholder={t('app.cerca_persona')} aria-label={t('app.cerca_persona')} />
   <select bind:value={filtre} onchange={() => (pagina = 1)} aria-label={t('camp.estat')}>
     {#each filtres as [v, clau]}<option value={v}>{t(clau)}</option>{/each}

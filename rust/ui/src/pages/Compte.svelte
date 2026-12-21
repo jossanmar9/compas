@@ -3,6 +3,7 @@
   import { carregaTextos, t, textos } from '../lib/i18n.svelte';
   import { app, avisa } from '../lib/sessio.svelte';
   import Camp from '../components/Camp.svelte';
+  import { MIDES, triaContrast, triaMida, vista } from '../lib/vista.svelte';
 
   let actual = $state('');
   let nova = $state('');
@@ -42,6 +43,21 @@
   </div>
 </section>
 
+<section class="superficie bloc" id="vista">
+  <h2>{t('vista.titol')}</h2>
+  <p class="suau">{t('vista.intro')}</p>
+  <fieldset>
+    <legend>{t('vista.mida')}</legend>
+    <div class="mides">
+      {#each MIDES as m, i}
+        <button class={vista.mida === m ? '' : 'secundari'} aria-pressed={vista.mida === m} onclick={() => triaMida(m)} style="font-size: {m}rem">{t('vista.mida_' + (i + 1))}</button>
+      {/each}
+    </div>
+    <p class="suau drecera">{t('vista.drecera')}</p>
+  </fieldset>
+  <label class="check"><input type="checkbox" checked={vista.contrast} onchange={(e) => triaContrast(e.currentTarget.checked)} /> <span><b>{t('vista.contrast')}</b><br /><small>{t('vista.contrast_ajuda')}</small></span></label>
+</section>
+
 <section class="superficie bloc">
   <h2>{t('app.canvia_contrasenya')}</h2>
   {#if error && !error.camp}<div class="avis error" role="alert">{error.missatge}</div>{/if}
@@ -64,4 +80,8 @@
 <style>
   .bloc { max-width: 560px; margin-bottom: 20px; }
   .idiomes { display: flex; gap: 10px; }
+  legend { font-weight: 700; margin-bottom: 8px; }
+  .mides { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .drecera { margin: 8px 0 0; font-size: .9375rem; }
+  fieldset { margin-bottom: 16px; }
 </style>

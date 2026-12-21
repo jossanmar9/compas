@@ -163,6 +163,18 @@ impl Compas {
         self.audita("modifica", Some("config"), None, Some("moduls"))
     }
 
+    /// Marca les dades com a dades d'exemple («Prova-ho amb dades d'exemple»): l'app ho diu i deixa esborrar-les
+    pub fn marca_exemple(&mut self) -> Result<()> {
+        db::desa_config(&self.conn, "dades_exemple", Some("1"))
+    }
+
+    /// Mode bàsic: per a tota l'entitat (el menú amaga el que és avançat; es pot tornar a activar quan es vulga)
+    pub fn desa_mode_basic(&mut self, actiu: bool) -> Result<()> {
+        self.requereix("config.manage")?;
+        db::desa_config(&self.conn, "mode_basic", if actiu { Some("1") } else { None })?;
+        self.audita("modifica", Some("config"), None, Some("mode_basic"))
+    }
+
     pub(crate) fn fitxer_logo(&self) -> Option<std::path::PathBuf> {
         let d = self.dades().ok()?;
         LOGOS.iter().map(|(e, _)| d.join(format!("logo.{e}"))).find(|f| f.is_file())

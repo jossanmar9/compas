@@ -5,7 +5,7 @@
   import { t } from '../lib/i18n.svelte';
   import { enllac } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
-  import { avisa, pot } from '../lib/sessio.svelte';
+  import { avisa, avisaDesfer, pot } from '../lib/sessio.svelte';
   import { descarrega } from '../lib/descarrega';
   import { vesA } from '../lib/rutes.svelte';
 
@@ -56,7 +56,7 @@
   async function accio(a: string, pregunta?: string) {
     if (pregunta && !(await confirma(pregunta))) return;
     try {
-      avisa(await api.accioRebut(id, a, a === 'pagat' ? forma : null, a === 'pagat' ? data : null));
+      avisaDesfer(await api.accioRebut(id, a, a === 'pagat' ? forma : null, a === 'pagat' ? data : null));
       pagant = false;
       recarrega();
     } catch (x) {

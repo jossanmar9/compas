@@ -3,7 +3,7 @@
   import { api, comError, type ResumEconomia } from '../../lib/api';
   import { euros, t } from '../../lib/i18n.svelte';
   import { enllac } from '../../lib/rutes.svelte';
-  import { modul, pot } from '../../lib/sessio.svelte';
+  import { basic, modul, pot } from '../../lib/sessio.svelte';
   import Grafica from '../../components/Grafica.svelte';
   import type { Evolucio } from '../../lib/api';
 
@@ -20,8 +20,8 @@
   <h1>{t('menu.economia')}</h1>
   <div class="accions">
     {#if pot('economia.edit')}<a class="boto" href={enllac('genera-rebuts')}>{t('genera.titol')}</a>{/if}
-    <a class="boto secundari" href={enllac('remeses')}>{t('menu.remeses')}</a>
-    {#if pot('config.manage')}<a class="boto secundari" href={enllac('config-economia')}>{t('economia.config')}</a>{/if}
+    {#if !basic()}<a class="boto secundari" href={enllac('remeses')}>{t('menu.remeses')}</a>{/if}
+    {#if pot('config.manage') && !basic()}<a class="boto secundari" href={enllac('config-economia')}>{t('economia.config')}</a>{/if}
   </div>
 </div>
 {#if error}<div class="avis error" role="alert">{error}</div>{/if}
@@ -39,7 +39,7 @@
       <span>{t('economia.per_cobrar', r.per_cobrar[0])}</span><strong>{euros(r.per_cobrar[1])}</strong>
     </a>
     <div class="xifra"><span>{t('economia.cobrat', String(r.any))}</span><strong>{euros(r.cobrat)}</strong></div>
-    <a class="xifra" href={enllac('remeses')}><span>{t('economia.per_remesa')}</span><strong>{r.per_remesa}</strong></a>
+    {#if !basic()}<a class="xifra" href={enllac('remeses')}><span>{t('economia.per_remesa')}</span><strong>{r.per_remesa}</strong></a>{/if}
     <a class="xifra" class:alerta={r.retornats > 0} href={enllac('llista', { e: 'rebuts', filtre: 'retornats' })}><span>{t('economia.retornats')}</span><strong>{r.retornats}</strong></a>
   </div>
 
@@ -87,7 +87,7 @@
     <section class="superficie evolucio">
       <div class="cap-seccio">
         <h2>{t('graf.economia_titol')}</h2>
-        <a class="boto secundari" href={enllac('pressupost')}>{t('menu.pressupost')}</a>
+        {#if !basic()}<a class="boto secundari" href={enllac('pressupost')}>{t('menu.pressupost')}</a>{/if}
       </div>
       <Grafica
         titol={t('graf.economia')}

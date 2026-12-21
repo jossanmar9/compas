@@ -9,10 +9,11 @@ pub mod associacio;
 pub mod banc;
 pub mod caixa;
 pub mod cerca;
-pub mod documents;
 pub mod configuracio;
 pub mod copies;
 pub mod db;
+pub mod desfer;
+pub mod documents;
 pub mod economia;
 pub mod entitats;
 pub mod error;
@@ -79,6 +80,10 @@ pub struct Estat {
     pub idioma: String,
     pub usuari: Option<Usuari>,
     pub versio: String,
+    /// Mode bàsic: el menú amaga el que una entitat menuda no fa servir (remeses, mandats, pressupost…)
+    pub basic: bool,
+    /// Són les dades d'exemple («Prova-ho amb dades d'exemple»)
+    pub exemple: bool,
 }
 
 pub struct Compas {
@@ -87,6 +92,8 @@ pub struct Compas {
     idioma_triat: Option<String>,
     /// On és la base de dades (None: en memòria, per a les proves). La carpeta de dades és la que la conté.
     fitxer: Option<PathBuf>,
+    /// Per a desfer l'última cosa esborrada o donada de baixa (vegeu desfer.rs)
+    pub(crate) desfer: Option<desfer::PuntDesfer>,
 }
 
 impl Compas {
@@ -99,6 +106,7 @@ impl Compas {
             usuari: None,
             idioma_triat: None,
             fitxer: Some(fitxer.to_path_buf()),
+            desfer: None,
         })
     }
 
@@ -108,6 +116,7 @@ impl Compas {
             usuari: None,
             idioma_triat: None,
             fitxer: None,
+            desfer: None,
         })
     }
 
@@ -177,6 +186,8 @@ impl Compas {
             idioma: self.idioma().to_string(),
             usuari: self.usuari.clone(),
             versio: VERSIO.to_string(),
+            basic: self.config("mode_basic")?.is_some_and(|v| v == "1"),
+            exemple: self.config("dades_exemple")?.is_some_and(|v| v == "1"),
         })
     }
 

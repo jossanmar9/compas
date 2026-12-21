@@ -49,6 +49,17 @@
     }
   }
 
+  // Mode bàsic: es desa en el moment i el menú canvia de seguida
+  async function canviaBasic(actiu: boolean) {
+    try {
+      await api.desaModeBasic(actiu);
+      app.estat = await api.estat();
+      avisa(t(actiu ? 'basic.activat' : 'basic.desactivat'));
+    } catch (err) {
+      error = comError(err);
+    }
+  }
+
   async function triaLogo() {
     try {
       const f = await triaFitxer([{ name: 'Imatge', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }]);
@@ -138,6 +149,12 @@
     </section>
     <button>{t('desa')}</button>
   </form>
+
+  <section class="superficie bloc" aria-labelledby="titol-basic">
+    <h2 id="titol-basic">{t('basic.titol')}</h2>
+    <p class="suau">{t('basic.intro')}</p>
+    <label class="check"><input type="checkbox" checked={!!app.estat?.basic} onchange={(e) => canviaBasic(e.currentTarget.checked)} /> <span><b>{t('basic.activa')}</b><br /><small>{t('basic.amaga')}</small></span></label>
+  </section>
 
   <form class="superficie bloc moduls" onsubmit={desaModuls}>
     <h2>{t('moduls.titol')}</h2>

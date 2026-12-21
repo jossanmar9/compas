@@ -82,7 +82,7 @@
     {/if}
   </div>
 
-  <div class="barra-filtres" role="search">
+  <div class="barra-filtres" role="search" aria-label={t('cerca.filtres')}>
     <input type="search" bind:value={cerca} oninput={() => (pagina = 1)} placeholder={t('app.cerca')} aria-label={t('app.cerca')} />
     {#if esquema.filtres.length}
       <select bind:value={filtre} onchange={() => (pagina = 1)} aria-label={t('filtrar')}>

@@ -24,7 +24,8 @@
   --avis-tinta: #5e4100;
   --radi: 10px;
   --radi-petit: 6px;
-  --rail: 236px;
+  --escala: 1;
+  --rail: calc(236px * var(--escala));
   --lletra: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   /* Els sis colors del logotip, un per secció (en les icones) */
   --c-blau: #1d4f9c;
@@ -64,9 +65,52 @@
   }
 }
 
+/* ---------- Contrast alt (El meu perfil, o automàtic si el sistema el demana) ----------
+   Text negre sobre blanc (o blanc sobre negre), vores fortes, enllaços subratllats i un focus que es veu de lluny */
+html[data-contrast] {
+  --paper: #ffffff;
+  --superficie: #ffffff;
+  --tinta: #000000;
+  --suau: #262f3d;
+  --linia: #5b6778;
+  --linia-forta: #000000;
+  --focus: #0b3d91;
+  --llauto: #6b4500;
+  --llauto-clar: #fff1cf;
+  --ok: #0d5a33;
+  --alerta: #8f1208;
+  --avis-tinta: #3a2700;
+  --c-groc: #9a6a00;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-contrast] {
+    --nit: #000000;
+    --nit-2: #1f2a3a;
+    --paper: #000000;
+    --superficie: #000000;
+    --tinta: #ffffff;
+    --suau: #e3e8ef;
+    --linia: #a7b2c2;
+    --linia-forta: #ffffff;
+    --focus: #ffd23f;
+    --llauto: #ffc857;
+    --llauto-clar: #2b2000;
+    --ok: #7dffb6;
+    --alerta: #ffb3ab;
+    --avis-tinta: #ffe39c;
+  }
+}
+html[data-contrast] :focus-visible { outline-width: 4px; outline-offset: 3px; }
+html[data-contrast] input, html[data-contrast] select, html[data-contrast] textarea,
+html[data-contrast] .taula, html[data-contrast] .superficie, html[data-contrast] button.secundari, html[data-contrast] .boto.secundari { border-width: 2px; }
+html[data-contrast] .taula a, html[data-contrast] main a { text-decoration: underline; }
+html[data-contrast] .taula th { color: var(--tinta); }
+html[data-contrast] .rail a[aria-current='page'] { outline: 2px solid #fff; outline-offset: -2px; }
+
 * { box-sizing: border-box; }
 
-html { font-size: 100%; }
+/* La mida de la lletra (Ajustos → El meu perfil, o Ctrl + / Ctrl −): tot va en rem, i creix junt */
+html { font-size: calc(100% * var(--escala, 1)); }
 
 body {
   margin: 0;

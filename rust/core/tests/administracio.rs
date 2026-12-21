@@ -262,3 +262,29 @@ fn configuracio_moduls_i_logo() {
     c.entra("consulta", "una-contrasenya").unwrap();
     assert!(matches!(c.configuracio(), Err(Error::NoPermes(_))));
 }
+
+#[test]
+fn desfer_l_ultima_cosa_esborrada() {
+    let d = tempfile::tempdir().unwrap();
+    let (mut c, _) = nou(d.path());
+    c.entra("admin", "contrasenya-llarga").unwrap();
+    let a = c.desa_persona(&persona("Anna")).unwrap();
+    let b = c.desa_persona(&persona("Bernat")).unwrap();
+
+    // S'esborra i es desfà: torna a estar, i la sessió continua
+    c.amb_desfer(|c| c.elimina_persona(a)).unwrap();
+    assert!(c.persona(a).is_err());
+    c.desfes().unwrap();
+    assert_eq!(c.persona(a).unwrap().persona.nom.as_deref(), Some("Anna"));
+    assert!(c.usuari().is_some());
+    // No es pot desfer dues vegades
+    assert!(c.desfes().is_err());
+
+    // Si després d'esborrar es fa un altre canvi, ja no es desfà (no es perd el canvi)
+    c.amb_desfer(|c| c.elimina_persona(b)).unwrap();
+    c.desa_persona(&persona("Carme")).unwrap();
+    assert!(c.desfes().is_err());
+    // (Carme pot haver pres el mateix número que tenia Bernat: es mira pel nom)
+    assert!(c.persona(b).map(|p| p.persona.nom != Some("Bernat".into())).unwrap_or(true));
+    assert!(!d.path().join("desfer.db").exists());
+}

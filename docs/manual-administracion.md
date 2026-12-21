@@ -10,7 +10,7 @@ Este manual es para el administrador/a de Compàs: la persona que lo pone en mar
 
 ### La primera vez
 
-La primera vez que se abre Compàs sale la pantalla de bienvenida. Hay tres caminos:
+La primera vez que se abre Compàs sale la pantalla de bienvenida. Hay cuatro caminos:
 
 **A. Ya usabas Compàs 2 en este ordenador.** Compàs encuentra los datos de la versión anterior y lo dice arriba del todo. Pulsa **Continúa con mis datos**: los datos y el logotipo se copian a la versión nueva y la carpeta de la versión anterior no se toca. Entra con el mismo usuario y contraseña de siempre.
 
@@ -33,6 +33,8 @@ A continuación, Compàs muestra el **código de recuperación**. Sirve para pon
 
 En el inicio tienes los **Primeros pasos**: lo que conviene hacer para dejar Compàs a punto. Cada paso se marca solo cuando está hecho.
 
+**D. Solo quieres probarlo.** En **¿Quieres probarlo antes?**, elige una sociedad musical, un club deportivo o una falla. Compàs se abre con una entidad inventada, llena de socios, recibos, actividades y clases, y entra solo. Arriba del todo siempre sale un aviso que lo recuerda. Si sales, para volver a entrar el usuario es **admin** y la contraseña **contrasenya1**. Cuando acabes, pulsa **Bórralos y empieza con tu entidad**: se borran los datos de ejemplo y sus copias, y vuelves a la pantalla de bienvenida.
+
 ## 2. Configuración de la entidad
 
 **Listas y opciones → Configuración** (solo el administrador/a).
@@ -54,6 +56,10 @@ El **idioma por defecto** es el de la entidad; cada usuario puede elegir el suyo
 ### Módulos
 
 Cada entidad elige los apartados que usa: escuela, agrupaciones, repertorio, instrumentos, uniformes, cuotas y recibos, lotería, libro de caja, subvenciones, junta, actividades, documentos, comunicados, licencias, cargos de fiesta, entidades federadas… Un módulo desactivado desaparece del menú, del inicio, de los listados y de las fichas, pero **no se borra ningún dato**: si se vuelve a activar, todo está como estaba. Personas, socios, listados, importación y administración siempre están activos.
+
+### Modo básico
+
+Para una entidad pequeña, o mientras empezáis, marca **Usar el modo básico**. El menú solo muestra lo que se hace cada día y se ocultan las remesas al banco, los mandatos SEPA, el presupuesto, cuadrar con el banco, la importación desde Excel, la protección de datos avanzada y la configuración de cobros y de subvenciones. Es para toda la entidad. No se borra nada y se puede desactivar cuando se quiera.
 
 ### Certificados y hojas de consentimiento
 

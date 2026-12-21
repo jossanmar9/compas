@@ -66,6 +66,20 @@
     }
   }
 
+  // «Prova-ho amb dades d'exemple»: una entitat inventada de cada un d'estos tipus
+  const TIPUS_EXEMPLE = ['societat_musical', 'club_esportiu', 'falla'];
+  async function provaExemple(tp: string) {
+    error = null;
+    enviant = true;
+    try {
+      await api.carregaExemple(tp);
+      onfet();
+    } catch (err) {
+      error = comError(err);
+    }
+    enviant = false;
+  }
+
   const err = (camp: string) => (error?.camp === camp ? error.missatge : '');
 </script>
 
@@ -98,6 +112,17 @@
       </section>
     {/if}
 
+    <section class="exemple" aria-labelledby="titol-exemple">
+      <h2 id="titol-exemple">{t('exemple.titol')}</h2>
+      <p>{t('exemple.text')}</p>
+      <div class="botons-exemple">
+        {#each tipus.filter((tp) => TIPUS_EXEMPLE.includes(tp.clau)) as tp}
+          <button class="secundari" onclick={() => provaExemple(tp.clau)} disabled={enviant}>{tp.nom}</button>
+        {/each}
+      </div>
+    </section>
+
+    <h2 class="comenca">{t('exemple.de_veritat')}</h2>
     <form onsubmit={envia} novalidate>
       <Camp id="entitat" etiqueta={t('camp.societat_nom')} error={err('entitat')} obligatori>
         <input id="entitat" bind:value={d.entitat} placeholder={t('setup.exemple_nom')} autocomplete="organization" aria-invalid={!!err('entitat')} />
@@ -166,6 +191,10 @@
   .anteriors { padding: 20px 22px; margin-bottom: 32px; border: 2px solid var(--llauto); border-radius: var(--radi); background: var(--llauto-clar); }
   .anteriors h2 { margin-top: 0; }
   .anteriors .cami { font-size: .875rem; word-break: break-all; }
+  .exemple { padding: 18px 22px; margin-bottom: 32px; border: 1.5px dashed var(--linia-forta); border-radius: var(--radi); background: var(--superficie); }
+  .exemple h2 { margin-top: 0; }
+  .botons-exemple { display: flex; flex-wrap: wrap; gap: 10px; }
+  .comenca { margin-bottom: 16px; }
   .ja-tinc { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--linia); }
   .codi { font-size: 2rem; font-weight: 700; letter-spacing: .08em; font-variant-numeric: tabular-nums; padding: 18px 22px; border: 2px dashed var(--llauto); border-radius: var(--radi); display: inline-block; background: var(--superficie); }
 </style>

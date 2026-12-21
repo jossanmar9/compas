@@ -154,7 +154,7 @@
               <th>{t('press.total')}</th>
               <th class="num">{euros(total(ls, previst))}</th>
               <th class="num">{euros(total(ls, (l) => l.real))}</th>
-              <th class="amaga-mobil"></th>
+              <td class="amaga-mobil"></td>
             </tr>
           </tfoot>
         </table>

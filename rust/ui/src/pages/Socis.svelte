@@ -36,7 +36,7 @@
   {/if}
 </div>
 
-<div class="barra-filtres" role="search">
+<div class="barra-filtres" role="search" aria-label={t('cerca.filtres')}>
   <input type="search" bind:value={cerca} oninput={() => (pagina = 1)} placeholder={t('cerca.placeholder')} aria-label={t('cerca.placeholder')} />
   <select bind:value={estat} onchange={() => (pagina = 1)} aria-label={t('camp.estat')}>
     <option value="">{t('app.actius')}</option>

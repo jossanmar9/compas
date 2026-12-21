@@ -102,14 +102,15 @@
 <section class="cerca" aria-labelledby="titol-cerca">
   <p class="entitat">{app.estat?.entitat}</p>
   <h1 id="titol-cerca">{t('inici.que_busques')}</h1>
-  <form onsubmit={envia} role="search">
+  <form onsubmit={envia} role="search" aria-labelledby="titol-cerca">
     <input
       bind:this={campCerca}
       type="search"
       bind:value={cerca}
       oninput={busca}
+      aria-labelledby="titol-cerca"
       aria-describedby="ajuda-cerca"
-      aria-controls="trobades"
+      aria-controls={buscat && cerca.trim() ? 'trobades' : undefined}
       autocomplete="off"
       spellcheck="false"
     />

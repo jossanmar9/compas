@@ -34,6 +34,7 @@
   <p class="entitat">{app.estat?.entitat}</p>
   <h1>{t('app.entra_titol')}</h1>
   {#if error}<div class="avis error" role="alert">{error}</div>{/if}
+  {#if app.estat?.exemple}<div class="avis pendent" role="note">{t('exemple.avis')}</div>{/if}
   <form onsubmit={envia}>
     <Camp id="usuari" etiqueta={t('camp.usuari')}>
       <!-- svelte-ignore a11y_autofocus -->

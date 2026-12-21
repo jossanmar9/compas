@@ -55,7 +55,7 @@
 {#if error}<div class="avis error" role="alert">{error}</div>{/if}
 
 {#if r}
-  <form class="filtres superficie" role="search" onsubmit={(e) => { e.preventDefault(); canvia('q', cerca.trim()); }}>
+  <form class="filtres superficie" role="search" aria-label={t('cerca.filtres')} onsubmit={(e) => { e.preventDefault(); canvia('q', cerca.trim()); }}>
     <input type="search" bind:value={cerca} oninput={busca} placeholder={t('rep.cerca')} aria-label={t('rep.cerca')} />
     <select value={filtre.tipus} onchange={(e) => canvia('tipus', e.currentTarget.value)} aria-label={t('rep.tots_tipus')}>
       <option value="">{t('rep.tots_tipus')}</option>{#each r.tipus as [k, v]}<option value={k}>{v}</option>{/each}

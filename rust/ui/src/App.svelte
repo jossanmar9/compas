@@ -3,7 +3,7 @@
   import { api, comError } from './lib/api';
   import { carregaTextos, t } from './lib/i18n.svelte';
   import { ruta, enllac, vesA } from './lib/rutes.svelte';
-  import { app, carregaModuls, modul } from './lib/sessio.svelte';
+  import { app, avisa, basic, carregaModuls, modul } from './lib/sessio.svelte';
   import Configuracio from './pages/Configuracio.svelte';
   import Entrada from './pages/Entrada.svelte';
   import Inici from './pages/Inici.svelte';
@@ -47,6 +47,8 @@
   import CercaGlobal from './components/CercaGlobal.svelte';
   import Ajuda from './components/Ajuda.svelte';
   import Icona from './components/Icona.svelte';
+  import { carregaVista, dreceraMida } from './lib/vista.svelte';
+  import { confirma } from './lib/dialeg';
 
   let error = $state('');
   let menuObert = $state(false);
@@ -55,6 +57,7 @@
   async function refresca() {
     try {
       app.estat = await api.estat();
+      carregaVista(app.estat.usuari?.usuari);
       await carregaTextos(app.estat.idioma);
       if (app.estat.usuari) await carregaModuls();
     } catch (e) {
@@ -63,6 +66,30 @@
   }
   refresca();
 
+  // Les dades d'exemple: s'esborren per a començar de veritat (torna a la primera pantalla)
+  async function esborraExemple() {
+    if (!(await confirma(t('exemple.confirma')))) return;
+    try {
+      app.estat = await api.esborraExemple();
+      vesA('inici');
+    } catch (e) {
+      error = comError(e).missatge;
+    }
+  }
+
+  // «Desfés»: torna les dades com estaven i la pàgina on s'estava
+  async function desfes() {
+    const torna = app.avis?.desfer;
+    try {
+      await api.desfes();
+      if (torna && location.hash !== torna) location.hash = torna.replace(/^#/, '');
+      app.versio++;
+      avisa(t('desfer.fet'));
+    } catch (e) {
+      avisa(comError(e).missatge, 'error');
+    }
+  }
+
   async function ix() {
     await api.surt();
     await refresca();
@@ -70,7 +97,8 @@
   }
 
   // El menú, com el de PHP: entrades soltes i grups que es pleguen. [ruta, text, capacitat, mòdul]
-  type Entrada = { ruta: string; clau: string; cap: string; modul?: string; icona?: string };
+  // avancat: s'amaga en el mode bàsic
+  type Entrada = { ruta: string; clau: string; cap: string; modul?: string; icona?: string; avancat?: boolean };
   // Cada grup té el color d'una peça del logotip (blau, verd, groc, taronja, roig i lila), i les seues icones també
   // Al menú, només el que es fa sovint; el que es prepara una vegada (quotes, tipus, cursos…) és a «Llistes i opcions»
   const menu: (Entrada | { grup: string; peca: number; entrades: Entrada[] })[] = [
@@ -107,10 +135,10 @@
       entrades: [
         { ruta: 'economia', clau: 'menu.resum_economic', cap: 'economia.view', modul: 'economia', icona: 'resum_economic' },
         { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia', icona: 'rebuts' },
-        { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia', icona: 'remeses' },
-        { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia', icona: 'mandats' },
+        { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia', icona: 'remeses', avancat: true },
+        { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia', icona: 'mandats', avancat: true },
         { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa', icona: 'caixa' },
-        { ruta: 'pressupost', clau: 'menu.pressupost', cap: 'economia.view', modul: 'caixa', icona: 'pressupost' },
+        { ruta: 'pressupost', clau: 'menu.pressupost', cap: 'economia.view', modul: 'caixa', icona: 'pressupost', avancat: true },
         { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria', icona: 'loteries' },
         { ruta: 'llista:subvencions', clau: 'ent.subvencions', cap: 'economia.view', modul: 'subvencions', icona: 'subvencions' },
       ],
@@ -134,13 +162,13 @@
       peca: 5,
       entrades: [
         { ruta: 'llistats', clau: 'menu.llistats', cap: '', icona: 'llistats' },
-        { ruta: 'importa', clau: 'menu.importa', cap: 'persones.edit', icona: 'importa' },
+        { ruta: 'importa', clau: 'menu.importa', cap: 'persones.edit', icona: 'importa', avancat: true },
       ],
     },
     { ruta: 'ajustos', clau: 'menu.ajustos', cap: '', icona: 'ajustos' },
   ];
   const COLORS = ['blau', 'verd', 'groc', 'taronja', 'roig', 'lila'];
-  const visible = (m: Entrada) => (!m.cap || !!app.estat?.usuari?.capacitats.includes(m.cap)) && (!m.modul || modul(m.modul));
+  const visible = (m: Entrada) => (!m.cap || !!app.estat?.usuari?.capacitats.includes(m.cap)) && (!m.modul || modul(m.modul)) && !(m.avancat && basic());
   // Grups plegats (es recorda en este equip)
   let plegats = $state<string[]>((() => {
     try {
@@ -196,9 +224,12 @@
     // Si s'han canviat els mòduls a Configuració, el menú ho ha de saber
     if (ruta.nom === 'inici' && app.estat?.usuari) carregaModuls();
   });
-  // Escape tanca el menú del mòbil
+  // Escape tanca el menú del mòbil; Ctrl + / Ctrl − / Ctrl 0 canvien la mida de la lletra
   $effect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && (menuObert = false);
+    const tecla = (e: KeyboardEvent) => {
+      if (dreceraMida(e)) return;
+      if (e.key === 'Escape') menuObert = false;
+    };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   });
@@ -260,9 +291,19 @@
           <Ajuda clau={clauAjuda} />
         </div>
       {/if}
-      {#if app.avis}
-        <div class="avis {app.avis.tipus}" role="status">{app.avis.text}</div>
+      {#if app.estat.exemple}
+        <div class="avis pendent exemple no-imprimeix" role="note">
+          <p>{t('exemple.avis')}</p>
+          <button class="secundari" onclick={esborraExemple}>{t('exemple.esborra')}</button>
+        </div>
       {/if}
+      {#if app.avis}
+        <div class="avis {app.avis.tipus}" class:amb-desfer={app.avis.desfer !== undefined} role="status">
+          <span>{app.avis.text}</span>
+          {#if app.avis.desfer !== undefined}<button class="secundari" onclick={desfes}><Icona nom="arrere" mida={18} />{t('desfer.boto')}</button>{/if}
+        </div>
+      {/if}
+      {#key app.versio}
       {#if ruta.nom === 'persones'}<Persones />
       {:else if ruta.nom === 'persona'}<Persona id={Number(ruta.params.id)} />
       {:else if ruta.nom === 'persona-form'}<PersonaForm id={ruta.params.id ? Number(ruta.params.id) : null} />
@@ -299,6 +340,7 @@
       {:else if ruta.nom === 'importa'}<Importa />
       {:else if ruta.nom === 'ajustos'}<Ajustos />
       {:else}<Inici />{/if}
+      {/key}
     </main>
   </div>
 {/if}
@@ -340,6 +382,9 @@
   .barra-dalt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; margin: -12px 0 24px; }
   .arrere { color: var(--suau); text-decoration: none; padding: 8px 4px; margin-right: auto; display: inline-flex; align-items: center; gap: 6px; }
   .arrere:hover { color: var(--tinta); }
+  .exemple { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+  .exemple p { margin: 0; }
+  .amb-desfer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 
   @media (max-width: 760px) {
     .marc { grid-template-columns: minmax(0, 1fr); }

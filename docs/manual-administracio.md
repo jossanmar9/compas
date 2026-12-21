@@ -10,7 +10,7 @@ Este manual és per a l'administrador/a de Compàs: la persona que el posa en ma
 
 ### La primera vegada
 
-La primera vegada que s'obri Compàs ix la pantalla de benvinguda. Hi ha tres camins:
+La primera vegada que s'obri Compàs ix la pantalla de benvinguda. Hi ha quatre camins:
 
 **A. Ja feies servir Compàs 2 en este ordinador.** Compàs troba les dades de la versió anterior i ho diu dalt de tot. Prem **Continua amb les meues dades**: les dades i el logotip es copien a la versió nova i la carpeta de la versió anterior no es toca. Entra amb el mateix usuari i contrasenya de sempre.
 
@@ -33,6 +33,8 @@ Tot seguit, Compàs mostra el **codi de recuperació**. Serveix per a posar una 
 
 A l'inici tens els **Primers passos**: el que convé fer per a deixar Compàs a punt. Cada pas es marca sol quan està fet.
 
+**D. Només vols provar-lo.** A **Vols provar-lo abans?**, tria una societat musical, un club esportiu o una falla. Compàs s'obri amb una entitat inventada, plena de socis, rebuts, activitats i classes, i hi entra sol. Dalt de tot sempre ix un avís que ho recorda. Si ixes, per a tornar a entrar l'usuari és **admin** i la contrasenya **contrasenya1**. Quan acabes, prem **Esborra-les i comença amb la teua entitat**: s'esborren les dades d'exemple i les seues còpies, i tornes a la pantalla de benvinguda.
+
 ## 2. Configuració de l'entitat
 
 **Llistes i opcions → Configuració** (només l'administrador/a).
@@ -54,6 +56,10 @@ L'**idioma per defecte** és el de l'entitat; cada usuari pot triar el seu.
 ### Mòduls
 
 Cada entitat tria els apartats que fa servir: escola, agrupacions, repertori, instruments, uniformes, quotes i rebuts, loteria, llibre de caixa, subvencions, junta, activitats, documents, comunicats, llicències, càrrecs de festa, entitats federades… Un mòdul desactivat desapareix del menú, de l'inici, dels llistats i de les fitxes, però **no s'esborra cap dada**: si es torna a activar, tot està com estava. Persones, socis, llistats, importació i administració sempre estan actius.
+
+### Mode bàsic
+
+Per a una entitat menuda, o mentre comenceu, marca **Fes servir el mode bàsic**. El menú només mostra el que es fa cada dia i s'amaguen les remeses al banc, els mandats SEPA, el pressupost, quadrar amb el banc, la importació des d'Excel, la protecció de dades avançada i la configuració de cobraments i de subvencions. És per a tota l'entitat. No s'esborra res i es pot desactivar quan es vulga.
 
 ### Certificats i fulls de consentiment
 

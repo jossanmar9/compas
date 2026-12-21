@@ -44,6 +44,8 @@ Si olvidas la contraseña, el administrador/a te puede poner una nueva. Si quien
 
 La primera vez que se abre Compàs, el administrador/a crea la entidad y su cuenta, o trae los datos de la versión anterior o de otro ordenador. Lo explica el **Manual de administración**.
 
+Si antes de decidiros lo queréis probar, en la primera pantalla está **¿Quieres probarlo antes?**: abre Compàs con una entidad inventada (una sociedad musical, un club o una falla) para tocar lo que quieras. Cuando acabes, el botón **Bórralos y empieza con tu entidad** lo borra todo y vuelve a la primera pantalla.
+
 ## 2. La pantalla principal
 
 ![Inicio](imatges/es/03-inici.webp)
@@ -75,6 +77,15 @@ En todas las pantallas, menos en el inicio, hay:
 
 ![La ayuda de la pantalla](imatges/es/06-ajuda.webp)
 
+### Letra más grande y contraste alto
+
+Si la letra es pequeña o cuesta leerla, ve a **Listas y opciones → Tamaño de la letra y contraste** (o haz clic en tu nombre, abajo del menú):
+
+- **Tamaño de la letra:** Normal, Grande, Muy grande o Máximo. Todo crece a la vez: el texto, los botones y el menú. Desde cualquier pantalla también lo cambias con <kbd>Ctrl</kbd>+<kbd>+</kbd> y <kbd>Ctrl</kbd>+<kbd>−</kbd>, y vuelves al normal con <kbd>Ctrl</kbd>+<kbd>0</kbd> (en Mac, <kbd>⌘</kbd> en lugar de <kbd>Ctrl</kbd>).
+- **Contraste alto:** texto negro sobre blanco (o blanco sobre negro si el ordenador está en modo oscuro), bordes más marcados, enlaces subrayados y un marco bien visible en el botón o el campo donde estás. Si el sistema ya pide más contraste, Compàs lo activa solo.
+
+Se guarda en este ordenador para cada usuario: cada persona que entra lo tiene como lo dejó.
+
 ## 3. Cómo se trabaja con Compàs
 
 ### Listas
@@ -96,6 +107,12 @@ Los campos con asterisco (*) son obligatorios. Si falta algo o no es correcto, C
 Las personas, los socios, los alumnos o los miembros que lo dejan **se dan de baja**, no se eliminan: cambia el estado y se pone la fecha de baja. Así se conserva el historial (recibos, matrículas, cargos…) y los números de socio no se vuelven a dar. Compàs no deja eliminar nada que tenga historial.
 
 Cuando hace años que una persona no tiene ninguna relación con la entidad, el administrador/a la puede **anonimizar** (Manual de administración, Protección de datos).
+
+### Deshacer
+
+Después de eliminar algo, de dar de baja a un socio o de marcar un recibo como pagado, anulado o devuelto, sale un aviso con el botón **Deshacer** durante unos segundos. Si lo pulsas, todo vuelve a estar como antes y vuelves a la pantalla donde estabas.
+
+Solo se puede deshacer lo último y si todavía no has hecho ningún otro cambio; si ya lo has hecho, Compàs lo dice. En ese caso, y para cosas de hace más tiempo, están las copias de seguridad (Manual de administración).
 
 ## 4. Personas
 

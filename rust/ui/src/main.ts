@@ -7,8 +7,11 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { avisosEnElNostreIdioma } from './lib/validacio';
 import { detectaPlataforma } from './lib/fitxers';
+import { carregaVista } from './lib/vista.svelte';
 
 avisosEnElNostreIdioma();
+// La mida de la lletra i el contrast, des del primer moment
+carregaVista();
 
 // Primer se sap si és un mòbil (canvien uns quants botons), després es mostra
 detectaPlataforma().finally(() => mount(App, { target: document.getElementById('app')! }));

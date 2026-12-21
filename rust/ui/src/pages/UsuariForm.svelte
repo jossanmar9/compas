@@ -3,7 +3,7 @@
   import { confirma } from '../lib/dialeg';
   import { t } from '../lib/i18n.svelte';
   import { enllac, vesA } from '../lib/rutes.svelte';
-  import { app, avisa } from '../lib/sessio.svelte';
+  import { app, avisa, avisaDesfer } from '../lib/sessio.svelte';
   import Camp from '../components/Camp.svelte';
 
   let { id }: { id: number | null } = $props();
@@ -36,7 +36,7 @@
     if (!id || !(await confirma(t('app.confirma_elimina_usuari')))) return;
     try {
       await api.eliminaUsuari(id);
-      avisa(t('eliminat'));
+      avisaDesfer(t('eliminat'));
       vesA('usuaris');
     } catch (err) {
       error = comError(err);

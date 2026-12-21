@@ -301,7 +301,8 @@ def executa(dades: Path, passos: list, idioma: str, entra: bool = True, entorn_e
     entorn = dict(os.environ, DISPLAY=PANTALLA, COMPAS_DADES=str(dades), COMPAS_CAPTURES=str(fitxer_pla), GDK_SCALE=str(ESCALA),
                   WEBKIT_DISABLE_COMPOSITING_MODE='1', LIBGL_ALWAYS_SOFTWARE='1', **locales(),
                   LANG='ca_ES.UTF-8' if idioma == 'ca' else 'es_ES.UTF-8', LC_ALL='ca_ES.UTF-8' if idioma == 'ca' else 'es_ES.UTF-8',
-                  **(entorn_extra or {}))
+                  # La memòria de la finestra (mida de la lletra, contrast, menú plegat…), nova cada vegada
+                  **{'XDG_DATA_HOME': str(tmp / 'xdg'), **(entorn_extra or {})})
     app = subprocess.Popen([str(APP)], env=entorn, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         app.wait(timeout=60 + 12 * len(passos))

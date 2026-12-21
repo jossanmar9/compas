@@ -23,6 +23,8 @@ export interface Estat {
   idioma: string;
   usuari: Usuari | null;
   versio: string;
+  basic: boolean;
+  exemple: boolean;
 }
 
 export interface Persona {
@@ -433,6 +435,10 @@ export const api = {
   desaConfiguracio: (config: Configuracio) => invoke<Estat>('desa_configuracio', { config }),
   moduls: () => invoke<Modul[]>('moduls'),
   desaModuls: (actius: string[]) => invoke<void>('desa_moduls', { actius }),
+  desaModeBasic: (actiu: boolean) => invoke<void>('desa_mode_basic', { actiu }),
+  carregaExemple: (tipus: string) => invoke<Estat>('carrega_exemple', { tipus }),
+  esborraExemple: () => invoke<Estat>('esborra_exemple'),
+  desfes: () => invoke<void>('desfes'),
   logo: () => invoke<string | null>('logo'),
   desaLogo: (fitxer: string) => invoke<void>('desa_logo', { fitxer }),
   esborraLogo: () => invoke<void>('esborra_logo'),

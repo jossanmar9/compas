@@ -5,7 +5,7 @@
   import { enllacFitxa, pareDe } from '../lib/molles';
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { confirma } from '../lib/dialeg';
-  import { avisa, pot } from '../lib/sessio.svelte';
+  import { avisa, avisaDesfer, pot } from '../lib/sessio.svelte';
   import AccionsFila from '../components/AccionsFila.svelte';
   import SeccioFila from '../components/SeccioFila.svelte';
 
@@ -48,7 +48,7 @@
     const pareFila = esquema && fila ? pareDe(esquema, fila) : null;
     try {
       await api.eliminaFila(entitat, id);
-      avisa(t('eliminat'));
+      avisaDesfer(t('eliminat'));
       if (pareFila) location.hash = pareFila.href.replace(/^#/, '');
       else vesA('llista', { e: entitat });
     } catch (x) {
@@ -60,7 +60,7 @@
     if (!(await confirma(t('app.confirma_elimina')))) return;
     try {
       await api.eliminaFila(fe, fid);
-      avisa(t('eliminat'));
+      avisaDesfer(t('eliminat'));
       carrega();
     } catch (x) {
       error = comError(x).missatge;
