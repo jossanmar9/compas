@@ -8,7 +8,7 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
-## [Sense publicar]
+## [3.1.1] - 2026-12-21
 
 ### Millores
 - **Icones en el menú**, fetes com el logotip: peces planes separades i una peça de color. Cada secció té el color d'una peça del logotip (persones en blau, escola en verd, agrupacions en groc, economia en taronja, entitat en roig, documents en lila), i el grup del menú ho mostra amb el logotip i la seua peça encesa. També ixen en les accions de l'inici i en «Llistes i opcions».
