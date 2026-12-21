@@ -8,8 +8,8 @@
     "titol": "Compàs: gestió lliure per a associacions",
     "descripcio": "Programa lliure i gratuït per a portar una associació: socis, quotes, rebuts, escola i caixa. Sense núvol, per a Windows, Linux, macOS i Android.",
     "lema": "Gestió lliure per a associacions",
-    "hero": "Per a portar l'associació sense fulls de càlcul.",
-    "hero_text": "Compàs és un programa per a la secretaria i la tresoreria: socis i quotes, remeses al banc, escola, agrupacions, loteria, caixa i junta. S'instal·la en l'ordinador de l'entitat o en el mòbil, funciona sense Internet i és gratuït.",
+    "hero": "Sis peces. Una associació.",
+    "hero_text": "Persones, quotes, economia, activitats, junta i escola: cada peça de Compàs fa una feina, i juntes porten la secretaria i la tresoreria de l'entitat. S'instal·la en l'ordinador o en el mòbil, funciona sense Internet i és gratuït.",
     "nav_tipus": "Per a qui",
     "tipus": [
       [
@@ -445,7 +445,7 @@
     "versio_hero": "Versió %s per a Windows, Linux i macOS.",
     "versio_hero_android": "Versió %s per a Windows, Linux, macOS i Android.",
     "nav_filo": "Per què",
-    "tipus_frase": "Per a",
+    "tipus_frase": "Per a tota mena d'entitats",
     "tipus_peu": "En instal·lar-lo tries el tipus d'entitat i Compàs s'hi adapta: els noms de cada pantalla, els apartats que necessites i quan comença l'exercici.",
     "filo_titol": "Per què el vaig fer",
     "filo_fets": "Com està fet",
@@ -612,7 +612,26 @@
       ]
     ],
     "galeries_nom": "Tipus d'entitat",
-    "android_tots": "Per a qualsevol Android, també els més vells"
+    "android_tots": "Per a qualsevol Android, també els més vells",
+    "any_titol": "Un any a l'entitat",
+    "any": [
+      [
+        "Setembre",
+        "Matrícules de l'escola i socis nous. Compàs calcula la quota de cadascú."
+      ],
+      [
+        "Octubre",
+        "La remesa al banc: un fitxer SEPA i tots els rebuts cobrats d'una vegada."
+      ],
+      [
+        "Desembre",
+        "La loteria de Nadal: qui s'ha endut participacions i qui encara deu."
+      ],
+      [
+        "Abril",
+        "Assemblea, acta i tancament de comptes amb el llibre de caixa."
+      ]
+    ]
   },
   "es": {
     "lang": "es",
@@ -623,8 +642,8 @@
     "titol": "Compàs: gestión libre para asociaciones",
     "descripcio": "Programa libre y gratuito para llevar una asociación: socios, cuotas, recibos, escuela y caja. Sin nube, para Windows, Linux, macOS y Android.",
     "lema": "Gestión libre para asociaciones",
-    "hero": "Para llevar la asociación sin hojas de cálculo.",
-    "hero_text": "Compàs es un programa para la secretaría y la tesorería: socios y cuotas, remesas al banco, escuela, agrupaciones, lotería, caja y junta. Se instala en el ordenador de la entidad o en el móvil, funciona sin Internet y es gratuito.",
+    "hero": "Seis piezas. Una asociación.",
+    "hero_text": "Personas, cuotas, economía, actividades, junta y escuela: cada pieza de Compàs hace un trabajo, y juntas llevan la secretaría y la tesorería de la entidad. Se instala en el ordenador o en el móvil, funciona sin Internet y es gratuito.",
     "nav_tipus": "Para quién",
     "tipus": [
       [
@@ -1060,7 +1079,7 @@
     "versio_hero": "Versión %s para Windows, Linux y macOS.",
     "versio_hero_android": "Versión %s para Windows, Linux, macOS y Android.",
     "nav_filo": "Por qué",
-    "tipus_frase": "Para",
+    "tipus_frase": "Para todo tipo de entidades",
     "tipus_peu": "Al instalarlo eliges el tipo de entidad y Compàs se adapta: los nombres de cada pantalla, los apartados que necesitas y cuándo empieza el ejercicio.",
     "filo_titol": "Por qué lo hice",
     "filo_fets": "Cómo está hecho",
@@ -1227,6 +1246,25 @@
       ]
     ],
     "galeries_nom": "Tipo de entidad",
-    "android_tots": "Para cualquier Android, también los más viejos"
+    "android_tots": "Para cualquier Android, también los más viejos",
+    "any_titol": "Un año en la entidad",
+    "any": [
+      [
+        "Septiembre",
+        "Matrículas de la escuela y socios nuevos. Compàs calcula la cuota de cada uno."
+      ],
+      [
+        "Octubre",
+        "La remesa al banco: un fichero SEPA y todos los recibos cobrados de una vez."
+      ],
+      [
+        "Diciembre",
+        "La lotería de Navidad: quién se ha llevado participaciones y quién aún debe."
+      ],
+      [
+        "Abril",
+        "Asamblea, acta y cierre de cuentas con el libro de caja."
+      ]
+    ]
   }
 }

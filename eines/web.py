@@ -61,7 +61,7 @@ PLANTILLA = """<!doctype html>
 <link rel="alternate" hreflang="es" href="{web}es/">
 <link rel="alternate" hreflang="x-default" href="{web}">
 <link rel="preload" href="{base}fonts/atkinson-hyperlegible-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="{base}fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}estil.css">
 </head>
 <body>
@@ -82,7 +82,6 @@ PLANTILLA = """<!doctype html>
 <main id="principal">
 <section class="hero">
   <div class="hero-text">
-    <p class="hero-marca"><img src="{base}img/simbol.png" alt="" width="72" height="72"><span><b>Compàs</b> {t[lema]}</span></p>
     <h1>{t[hero]}</h1>
     <p class="entrada">{t[hero_text]}</p>
     <div class="accions">
@@ -91,15 +90,20 @@ PLANTILLA = """<!doctype html>
     </div>
     <p class="versio">{versioHero}</p>
   </div>
-  <figure class="pantalla-hero"><img src="{base}img/{l}/web-club-inici.webp" alt="{t[captures][web-club-inici]}" width="1920" height="1200" fetchpriority="high"></figure>
+  <div class="hexagon" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i><i class="p6"></i></div>
 </section>
 
 <section id="entitats" class="entitats" aria-labelledby="entitats-titol">
   <div class="dins">
-    <h2 id="entitats-titol" class="per-a">{t[tipus_frase]}</h2>
+    <h2 id="entitats-titol">{t[tipus_frase]}</h2>
     <ul class="tipus-entitats">{tipus}</ul>
     <p class="peu-entitats">{t[tipus_peu]}</p>
   </div>
+</section>
+
+<section class="seccio any" aria-labelledby="any-titol">
+  <h2 id="any-titol">{t[any_titol]}</h2>
+  <ol class="mesos">{mesos}</ol>
 </section>
 
 <section id="filosofia" class="historia-sec" aria-labelledby="filo-titol">
@@ -264,7 +268,9 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
     enllac_correu = f'<a href="mailto:{e(CORREU)}">{e(CORREU)}</a>'
     contacte = e(t['qui_contacte']).replace('%s', enllac_correu, 1) + (f' <a href="{e(FORMULARI)}">{e(t["qui_formulari"])}</a>' if FORMULARI else '')
     # Cada tipus d'entitat amb un dels colors dels cercles del logotip
-    tipus = ''.join(f'<li class="c{i % 6 + 1}" title="{e(x[2])}"><span class="punt" aria-hidden="true"></span>{e(x[1])}</li>' for i, x in enumerate(t['tipus']))
+    # Cada tipus d'entitat, un hexàgon amb un dels colors de les peces del logotip
+    tipus = ''.join(f'<li class="c{i % 7 + 1}" title="{e(x[2])}"><span>{e(x[1])}</span></li>' for i, x in enumerate(t['tipus']))
+    mesos = ''.join(f'<li class="c{i + 1}"><h3>{e(m)}</h3><p>{e(x)}</p></li>' for i, (m, x) in enumerate(t['any']))
     filo = ''.join(f'<li>{e(x)}</li>' for x in t['filo'])
     arees = ''.join(f'<article class="area"><h3>{e(x[0])}</h3><p>{e(x[1])}</p></article>' for x in t['areas'])
     moduls = ''.join(f'<div class="modul"><dt>{e(x[0])}</dt><dd>{e(x[1])}</dd></div>' for x in t['moduls'])
@@ -309,7 +315,7 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
     return PLANTILLA.format(
         t=t, l=l, base=base, web=WEB, repo=REPO, correu=CORREU, descarrega=descarrega, qui=qui, contacte=contacte, tipus=tipus, filo=filo,
         arees=arees, moduls=moduls, downloads=downloads, compartir=compartir, urlPagina=url_pagina, passos=passos, req=req,
-        comptesCap=comptes_cap, comptes=comptes, faq=faq, guia=guia, docs=docs, pestanyes=pestanyes, miniatures=miniatures,
+        comptesCap=comptes_cap, mesos=mesos, comptes=comptes, faq=faq, guia=guia, docs=docs, pestanyes=pestanyes, miniatures=miniatures,
         primera=primera, peu_primera=t['captures'][primera], versioText=versio_text, versioHero=versio_hero, any=datetime.date.today().year)
 
 
