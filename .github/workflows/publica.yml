@@ -207,3 +207,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run web.yml --ref main
+
+  # Windows: avisa winget (el gestor de paquets de Windows) de la versió nova.
+  # Només quan Compàs ja és a winget i hi ha el secret WINGET_TOKEN (vegeu eines/winget/LLEGIX.md); si no, no fa res.
+  winget:
+    needs: publica
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Comprova si hi ha el secret
+        id: secret
+        shell: bash
+        run: echo "hi_ha=$([ -n "$WINGET_TOKEN" ] && echo si || echo no)" >> "$GITHUB_OUTPUT"
+      - uses: vedantmgoyal9/winget-releaser@main
+        if: steps.secret.outputs.hi_ha == 'si'
+        with:
+          identifier: jossanmar9.Compas
+          installers-regex: '-windows\.exe$'
+          release-tag: ${{ github.ref_name }}
+          token: ${{ secrets.WINGET_TOKEN }}

@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.9.0.schema.json
+
+PackageIdentifier: jossanmar9.Compas
+PackageVersion: 3.2.0
+Publisher: José Vicente Sanjuan
+PublisherUrl: https://github.com/jossanmar9
+PublisherSupportUrl: https://github.com/jossanmar9/compas/issues
+PackageName: Compàs
+PackageUrl: https://jossanmar9.github.io/compas/
+License: AGPL-3.0-or-later
+LicenseUrl: https://github.com/jossanmar9/compas/blob/main/LICENSE
+Copyright: Copyright (C) 2026 José Vicente Sanjuan
+ReleaseNotesUrl: https://github.com/jossanmar9/compas/releases/tag/v3.2.0
+Tags:
+- associacions
+- asociaciones
+- socis
+- socios
+- sepa
+- nonprofit
+- offline
+ShortDescription: Gestión libre para asociaciones, sin nube.
+Description: |-
+  Programa libre y gratuito para llevar una asociación: personas y socios, cuotas y recibos con remesas SEPA,
+  escuela, libro de caja, junta y documentos. Los datos se quedan en el ordenador de la entidad.
+  En valenciano y castellano.
+ManifestType: locale
+ManifestVersion: 1.9.0

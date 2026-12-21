@@ -6,7 +6,6 @@ data/
 
 # Construcció
 dist/
-php.zip
 
 # Sistema i editors
 .DS_Store
@@ -25,9 +24,7 @@ __pycache__/
 _site/
 docs/pdf/
 
-# Materials generats i entorn de prova dels PDF (pot contindre claus temporals)
-tmp/pdfs/
-output/pdf/
+# Rust i la interfície
 rust/target/
 rust/ui/node_modules/
 rust/ui/dist/
