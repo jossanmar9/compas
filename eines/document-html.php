@@ -74,7 +74,10 @@ body { margin: 0; color: #1d2433; font-family: "Segoe UI", system-ui, Arial, san
 h2 { color: #1f5aa6; font-size: 15pt; margin: 9mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid #e8a33d; page-break-after: avoid; }
 h3 { color: #14284b; font-size: 12pt; margin: 6mm 0 2mm; page-break-after: avoid; }
 h4 { font-size: 11pt; margin: 5mm 0 2mm; }
-p, li { orphans: 3; widows: 3; }
+/* Un títol no es queda sol al final d'una pàgina: si no hi caben uns 3 cm de text davall, passa a la següent */
+h2, h3, h4 { break-inside: avoid; }
+h2::after, h3::after, h4::after { content: ""; display: block; height: 32mm; margin-bottom: -32mm; }
+p, li { orphans: 3; widows: 3; text-align: justify; hyphens: auto; }
 ul, ol { padding-left: 6mm; }
 li { margin: 1mm 0; }
 kbd { border: 0.3mm solid #9aa5b5; border-bottom-width: 0.6mm; border-radius: 1mm; padding: 0 1mm; font-family: inherit; font-size: 9pt; background: #fff; }
@@ -89,8 +92,9 @@ td.permis.no { color: #888; font-weight: 400; }
 th { background: #e8f0fa; font-size: 9.5pt; }
 a { color: #1f5aa6; text-decoration: none; }
 .taula-wrap { overflow: visible; }
-figure.captura { margin: 3mm 0 5mm; page-break-inside: avoid; text-align: center; }
-figure.captura img { max-width: 100%; max-height: 120mm; border: 1px solid #c9d2df; border-radius: 1.5mm; box-shadow: 0 1mm 3mm rgba(20,40,75,.12); }
+/* Captures més menudes: si una no cap al final de la pàgina, passa a la següent i deixa un buit; com més menuda, menys buit */
+figure.captura { margin: 3mm 0 4mm; break-inside: avoid; text-align: center; }
+figure.captura img { max-width: 100%; max-height: 86mm; border: 1px solid #c9d2df; border-radius: 1.5mm; box-shadow: 0 1mm 3mm rgba(20,40,75,.12); }
 figure.captura figcaption { font-size: 8.5pt; color: #5d6778; margin-top: 1.5mm; font-style: italic; }
 </style>
 </head>

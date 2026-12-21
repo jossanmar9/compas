@@ -53,8 +53,8 @@ PANTALLA = ':79'
 USUARI, CONTRASENYA = 'admin', 'contrasenya1'
 
 TEXTOS = {
-    'ca': dict(carpeta='E:\\Còpies Compàs', dades='C:\\Users\\Secretaria\\AppData\\Roaming\\io.github.jossanmar9.compas'),
-    'es': dict(carpeta='E:\\Copias Compàs', dades='C:\\Users\\Secretaria\\AppData\\Roaming\\io.github.jossanmar9.compas'),
+    'ca': dict(carpeta='E:\\Còpies Compàs', dades='C:\\Users\\Secretaria\\AppData\\Roaming\\Compas'),
+    'es': dict(carpeta='E:\\Copias Compàs', dades='C:\\Users\\Secretaria\\AppData\\Roaming\\Compas'),
 }
 NOMS_TIPUS = {'club_esportiu': ('Club Esportiu La Plana', 'Club Deportivo La Plana'), 'falla': ('Falla Plaça Major', 'Falla Plaza Mayor')}
 
