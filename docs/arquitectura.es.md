@@ -14,7 +14,7 @@ rust/
     tests/     pruebas del núcleo
   app/         la app de Tauri (compas-app): solo pasa las órdenes de la interfaz al núcleo
   ui/          la interfaz (Svelte 5 + TypeScript + Vite)
-eines/         capturas de los manuales (captures.py, con las entidades de prueba de dades-prova/), PDF (pdf.sh), web (web.php) y logotipo (logo/)
+eines/         capturas de los manuales (captures.py, con las entidades de prueba de dades-prova/), PDF (pdf.sh), web (web.py y web-textos.json) y logotipo (logo/)
 docs/          manuales, guías y capturas (imatges/)
 ```
 

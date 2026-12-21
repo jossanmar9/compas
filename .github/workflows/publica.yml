@@ -117,11 +117,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/setup-python@v6
         with:
-          php-version: '8.3'
-          extensions: mbstring
-          coverage: none
+          python-version: '3.12'
+      - run: pip install pillow
       - uses: browser-actions/setup-chrome@v1
         id: chrome
       - name: Genera els PDF

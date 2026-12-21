@@ -26,7 +26,7 @@ Compàs 3 està fet en Rust (el nucli) i Svelte (la interfície) dins de Tauri. 
 
 - Git, [Rust](https://rustup.rs) estable i Node 22.
 - A Linux, les biblioteques de Tauri: `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev`.
-- Per a la web i els manuals en PDF: PHP 8.3 amb `mbstring` i `gd`, i Chrome o Chromium. Per a les captures: Python 3.10 o posterior amb Pillow.
+- Per a la web, els manuals en PDF i les captures: Python 3.10 o posterior amb Pillow, i Chrome o Chromium per als PDF.
 
 Fes un *fork* del repositori, clona'l i crea una branca:
 
@@ -48,7 +48,7 @@ cd .. && cargo clippy --all-targets -- -D warnings           # avisos del nucli 
 cargo test -p compas-core                                    # proves del nucli
 ```
 
-Si canvies pantalles, torna a fer les captures dels manuals amb `python3 eines/captures.py` (només a Linux, amb Xvfb; vegeu les instruccions del fitxer). Si canvies la web, genera-la amb `php eines/web.php _site` i comprova les dues llengües i les pantalles menudes. La web i els PDF generats no es guarden a Git.
+Si canvies pantalles, torna a fer les captures dels manuals amb `python3 eines/captures.py` (només a Linux, amb Xvfb; vegeu les instruccions del fitxer). Si canvies la web, genera-la amb `python3 eines/web.py _site` (els textos són a `eines/web-textos.json`) i comprova les dues llengües i les pantalles menudes. La web i els PDF generats no es guarden a Git.
 
 ## Enviar una pull request
 
@@ -90,7 +90,7 @@ Compàs 3 está hecho en Rust (el núcleo) y Svelte (la interfaz) dentro de Taur
 
 - Git, [Rust](https://rustup.rs) estable y Node 22.
 - En Linux, las bibliotecas de Tauri: `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev`.
-- Para la web y los manuales en PDF: PHP 8.3 con `mbstring` y `gd`, y Chrome o Chromium. Para las capturas: Python 3.10 o posterior con Pillow.
+- Para la web, los manuales en PDF y las capturas: Python 3.10 o posterior con Pillow, y Chrome o Chromium para los PDF.
 
 Haz un *fork* del repositorio, clónalo y crea una rama:
 
@@ -112,7 +112,7 @@ cd .. && cargo clippy --all-targets -- -D warnings           # avisos del núcle
 cargo test -p compas-core                                    # pruebas del núcleo
 ```
 
-Si cambias pantallas, vuelve a hacer las capturas de los manuales con `python3 eines/captures.py` (solo en Linux, con Xvfb; ver las instrucciones del archivo). Si cambias la web, genérala con `php eines/web.php _site` y comprueba las dos lenguas y las pantallas pequeñas. La web y los PDF generados no se guardan en Git.
+Si cambias pantallas, vuelve a hacer las capturas de los manuales con `python3 eines/captures.py` (solo en Linux, con Xvfb; ver las instrucciones del archivo). Si cambias la web, genérala con `python3 eines/web.py _site` (los textos están en `eines/web-textos.json`) y comprueba las dos lenguas y las pantallas pequeñas. La web y los PDF generados no se guardan en Git.
 
 ### Enviar una pull request
 

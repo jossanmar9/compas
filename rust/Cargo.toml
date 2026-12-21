@@ -1,5 +1,4 @@
-# Compàs en Rust (en construcció): el nucli (compas-core) i l'app d'escriptori i mòbil amb Tauri (compas-app).
-# La versió oficial continua sent la de PHP fins que esta ho faça tot.
+# Compàs: el nucli (compas-core) i l'app d'escriptori i mòbil amb Tauri (compas-app).
 [workspace]
 resolver = "2"
 members = ["core", "app"]

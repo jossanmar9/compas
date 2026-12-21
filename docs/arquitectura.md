@@ -14,7 +14,7 @@ rust/
     tests/     proves del nucli
   app/         l'app de Tauri (compas-app): només passa les ordres de la interfície al nucli
   ui/          la interfície (Svelte 5 + TypeScript + Vite)
-eines/         captures dels manuals (captures.py, amb les entitats de prova de dades-prova/), PDF (pdf.sh), web (web.php) i logotip (logo/)
+eines/         captures dels manuals (captures.py, amb les entitats de prova de dades-prova/), PDF (pdf.sh), web (web.py i web-textos.json) i logotip (logo/)
 docs/          manuals, guies i captures (imatges/)
 ```
 

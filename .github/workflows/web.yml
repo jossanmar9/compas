@@ -24,11 +24,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/setup-python@v6
         with:
-          php-version: '8.3'
-          extensions: gd, mbstring
-          coverage: none
+          python-version: '3.12'
       - name: Versió disponible per a descarregar
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,11 +37,9 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.assets[].name' | grep -q -- '-android.apk$'; then
             echo "COMPAS_ANDROID=1" >> "$GITHUB_ENV"
           fi
-      # Els PDF dels manuals no es guarden al repositori: es fan ací, amb el Chrome del servidor de GitHub
-      - name: Genera els manuals en PDF
-        run: bash eines/pdf.sh
+      # Els manuals en PDF no van en la web: s'enllacen els de l'última versió publicada
       - name: Genera la web
-        run: php eines/web.php _site
+        run: python3 eines/web.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
