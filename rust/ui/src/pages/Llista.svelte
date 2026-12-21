@@ -98,7 +98,7 @@
         <thead>
           <tr>
             {#if esquema.persona}<th>{t('camp.nom')}</th>{/if}
-            {#each columnes as c, i}<th class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:num={c.euros}>{c.etiqueta}</th>{/each}
+            {#each columnes as c, i}<th class={{ 'amaga-mobil': i > (esquema.persona ? 0 : 1), num: c.euros }}>{c.etiqueta}</th>{/each}
             {#each esquema.extres as [, et]}<th class="amaga-mobil">{et}</th>{/each}
           </tr>
         </thead>
@@ -107,13 +107,13 @@
             <tr onclick={() => (location.hash = enllacFitxa(entitat, Number(f.id)).replace(/^#/, ''))}>
               {#if esquema.persona}<td><a href={enllacFitxa(entitat, Number(f.id))}>{f._persona}</a></td>{/if}
               {#each columnes as c, i}
-                <td class:amaga-mobil={i > (esquema.persona ? 0 : 1)} class:secundaria={i === (esquema.persona ? 0 : 1)} class:num={c.euros}>
+                <td class={{ 'amaga-mobil': i > (esquema.persona ? 0 : 1), secundaria: i === (esquema.persona ? 0 : 1), num: c.euros }}>
                   {#if i === 0 && !esquema.persona}
                     <a href={enllacFitxa(entitat, Number(f.id))}>{valorLlegible(f, c) || '—'}</a>
                   {:else}{valorLlegible(f, c)}{/if}
                 </td>
               {/each}
-              {#each esquema.extres as [n]}<td class="amaga-mobil" class:avis-fila={n === '_avis'}>{f[n] ?? ''}</td>{/each}
+              {#each esquema.extres as [n]}<td class={['amaga-mobil', { 'avis-fila': n === '_avis' }]}>{f[n] ?? ''}</td>{/each}
             </tr>
           {/each}
         </tbody>

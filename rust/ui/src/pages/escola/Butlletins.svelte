@@ -132,14 +132,14 @@
         </dl>
         <table class="qualificacions">
           <thead>
-            <tr><th>{t('camp.assignatura_id')}</th><th>{t('camp.professor_id')}</th>{#each fets.periodes as p, i}<th class="n" class:actual={i === fets.actual}>{p}</th>{/each}</tr>
+            <tr><th>{t('camp.assignatura_id')}</th><th>{t('camp.professor_id')}</th>{#each fets.periodes as p, i}<th class={['n', { actual: i === fets.actual }]}>{p}</th>{/each}</tr>
           </thead>
           <tbody>
             {#each b.files as f}
               <tr>
                 <td>{f.assignatura} <small>{f.grup}</small></td>
                 <td>{f.professor ?? ''}</td>
-                {#each f.notes as n, i}<td class="n" class:actual={i === fets.actual}>{n ?? ''}</td>{/each}
+                {#each f.notes as n, i}<td class={['n', { actual: i === fets.actual }]}>{n ?? ''}</td>{/each}
               </tr>
             {:else}
               <tr><td colspan={fets.periodes.length + 2}>{t('butlleti.sense_grups')}</td></tr>

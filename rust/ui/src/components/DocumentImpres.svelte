@@ -21,9 +21,7 @@
   {#if full.classe === 'etiquetes'}
     {#each full.blocs as b}
       {#if b.t === 'etiquetes'}
-        <section
-          class="full-etiquetes"
-          class:vores={b.vores}
+        <section class={['full-etiquetes', { vores: b.vores }]}
           style="grid-template-columns: repeat({b.cols}, {b.amplada}mm); grid-auto-rows: {b.alcada}mm; padding: {b.dalt}mm 0 0 {b.esquerra}mm;"
         >
           {#each b.caselles as c}
@@ -59,16 +57,16 @@
         {:else if b.t === 'taula'}
           <table class={b.forma}>
             {#if b.cap.length}
-              <thead><tr>{#each b.cap as c, i}<th class:num={esNum(b, i)}>{c}</th>{/each}</tr></thead>
+              <thead><tr>{#each b.cap as c, i}<th class={{ num: esNum(b, i) }}>{c}</th>{/each}</tr></thead>
             {/if}
             <tbody>
               {#each b.files as f, j}
-                <tr class:destacat={b.destacats.includes(j)}>
+                <tr class={{ destacat: b.destacats.includes(j) }}>
                   {#each f as c, i}
                     {#if c.th}
                       <th colspan={c.colspan ?? 1}>{c.text}</th>
                     {:else}
-                      <td colspan={c.colspan ?? 1} class:num={esNum(b, i)} class:negreta={c.negreta}>{#if c.text === null}<span class="linia"></span>{:else}{c.text}{/if}</td>
+                      <td colspan={c.colspan ?? 1} class={{ num: esNum(b, i), negreta: c.negreta }}>{#if c.text === null}<span class="linia"></span>{:else}{c.text}{/if}</td>
                     {/if}
                   {/each}
                 </tr>
@@ -77,7 +75,7 @@
               {/each}
             </tbody>
             {#if b.peu.length}
-              <tfoot><tr>{#each b.peu as c, i}<td class:num={esNum(b, i)}>{c}</td>{/each}</tr></tfoot>
+              <tfoot><tr>{#each b.peu as c, i}<td class={{ num: esNum(b, i) }}>{c}</td>{/each}</tr></tfoot>
             {/if}
           </table>
         {:else if b.t === 'caselles'}
@@ -100,7 +98,7 @@
         {:else if b.t === 'signatures'}
           <footer class="signes">
             {#if b.lloc}<p class="lloc">{b.lloc}</p>{/if}
-            <div class="signatures" class:una={b.signes.length === 1}>
+            <div class={['signatures', { una: b.signes.length === 1 }]}>
               {#each b.signes as s}
                 <div>{#if s.rol}<span class="rol">{s.rol}</span>{/if}{s.nom}{#if s.carrec}<br /><small>{s.carrec}</small>{/if}</div>
               {/each}

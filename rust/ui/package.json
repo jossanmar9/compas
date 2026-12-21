@@ -10,13 +10,13 @@
   },
   "license": "AGPL-3.0-or-later",
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.1",
     "@tsconfig/svelte": "^5.0.9",
-    "svelte": "^5.61.1",
+    "svelte": "^5.63.0",
     "svelte-check": "^4.8.1",
     "typescript": "^6.0.3",
-    "vite": "^6.4.6"
+    "vite": "^8.4.5"
   },
   "private": true,
   "type": "module",

@@ -102,17 +102,17 @@
     {/if}
   </div>
 
-  {@const pi = total(p.ingressos, previst)}
-  {@const pd = total(p.despeses, previst)}
+  {const pi = $derived(total(p.ingressos, previst))}
+  {const pd = $derived(total(p.despeses, previst))}
   <div class="xifres">
     <div><span>{t('press.ingressos_previstos')}</span><strong>{euros(pi)}</strong><small>{t('press.ja_ingressat', euros(p.real_ingressos))}</small></div>
     <div><span>{t('press.despeses_previstes')}</span><strong>{euros(pd)}</strong><small>{t('press.ja_gastat', euros(p.real_despeses))}</small></div>
-    <div><span>{t('press.resultat_previst')}</span><strong class:menys={pi - pd < 0}>{euros(pi - pd)}</strong><small>{t('press.resultat_real', euros(p.real_ingressos - p.real_despeses))}</small></div>
+    <div><span>{t('press.resultat_previst')}</span><strong class={{ menys: pi - pd < 0 }}>{euros(pi - pd)}</strong><small>{t('press.resultat_real', euros(p.real_ingressos - p.real_despeses))}</small></div>
   </div>
 
   <form onsubmit={desa} oninput={() => (canviat = true)}>
     {#each [['ingres', p.ingressos], ['despesa', p.despeses]] as [tipus, linies]}
-      {@const ls = linies as LiniaPressupost[]}
+      {const ls = $derived(linies as LiniaPressupost[])}
       <section class="superficie bloc">
         <h2>{tipus === 'ingres' ? t('press.ingressos') : t('press.despeses')}</h2>
         <table class="taula pressupost">
@@ -126,8 +126,8 @@
           </thead>
           <tbody>
             {#each ls as l}
-              {@const pr = previst(l)}
-              {@const pc = percent(l.real, pr)}
+              {const pr = $derived(previst(l))}
+              {const pc = $derived(percent(l.real, pr))}
               <tr>
                 <td>{l.nom}</td>
                 <td class="num">
@@ -139,9 +139,9 @@
                 <td class="amaga-mobil">
                   {#if pc !== null}
                     <div class="barra" title={`${pc} %`}>
-                      <span class:passat={tipus === 'despesa' && pc > 100} style="width: {Math.min(100, pc)}%"></span>
+                      <span class={{ passat: tipus === 'despesa' && pc > 100 }} style="width: {Math.min(100, pc)}%"></span>
                     </div>
-                    <small class:menys={tipus === 'despesa' && pc > 100}>{pc} %</small>
+                    <small class={{ menys: tipus === 'despesa' && pc > 100 }}>{pc} %</small>
                   {:else if l.real}
                     <small class="suau">{t('press.sense_previsio')}</small>
                   {/if}

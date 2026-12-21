@@ -66,24 +66,24 @@
     <fieldset class="camp">
       <legend>{t('genera.titol')}</legend>
       <div class="tipus">
-        <label class="opcio" class:triada={d.tipus === 'socis'}>
+        <label class={['opcio', { triada: d.tipus === 'socis' }]}>
           <input type="radio" bind:group={d.tipus} value="socis" onchange={carrega} />
           <span><strong>{t('genera.quotes')}</strong><small>{t('genera.quotes_ajuda')}</small></span>
         </label>
         {#if op.escola}
-          <label class="opcio" class:triada={d.tipus === 'escola'}>
+          <label class={['opcio', { triada: d.tipus === 'escola' }]}>
             <input type="radio" bind:group={d.tipus} value="escola" onchange={carrega} />
             <span><strong>{t('genera.escola')}</strong><small>{t('genera.escola_ajuda')}</small></span>
           </label>
         {/if}
         {#if op.activitats}
-          <label class="opcio" class:triada={d.tipus === 'activitat'}>
+          <label class={['opcio', { triada: d.tipus === 'activitat' }]}>
             <input type="radio" bind:group={d.tipus} value="activitat" onchange={carrega} />
             <span><strong>{t('genera.activitat')}</strong><small>{t('genera.activitat_ajuda')}</small></span>
           </label>
         {/if}
         {#if op.federades}
-          <label class="opcio" class:triada={d.tipus === 'federades'}>
+          <label class={['opcio', { triada: d.tipus === 'federades' }]}>
             <input type="radio" bind:group={d.tipus} value="federades" onchange={carrega} />
             <span><strong>{t('genera.federades')}</strong><small>{t('genera.federades_ajuda')}</small></span>
           </label>
@@ -143,7 +143,7 @@
           <thead><tr><th>{t('genera.pagador')}</th><th>{t('camp.forma_pagament')}</th><th class="num">{t('camp.import')}</th><th></th></tr></thead>
           <tbody>
             {#each prev.rebuts as r}
-              <tr class:ja={r.existeix || r.total <= 0}>
+              <tr class={{ ja: r.existeix || r.total <= 0 }}>
                 <td>
                   <button type="button" class="enllac" aria-expanded={obert === r.clau} onclick={() => (obert = obert === r.clau ? null : r.clau)}>{r.nom}</button>
                   {#if obert === r.clau}

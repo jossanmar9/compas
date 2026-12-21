@@ -48,7 +48,7 @@
       {#if full.periodes.length}
         <div class="periodes" role="group" aria-label={t('butlleti.periode')}>
           {#each full.periodes as p}
-            <a class="boto" class:secundari={p.id !== full.periode} aria-current={p.id === full.periode ? 'true' : undefined} href={enllac('notes', { grup: full.grup ?? undefined, periode: p.id })}>{p.nom}</a>
+            <a class={['boto', { secundari: p.id !== full.periode }]} aria-current={p.id === full.periode ? 'true' : undefined} href={enllac('notes', { grup: full.grup ?? undefined, periode: p.id })}>{p.nom}</a>
           {/each}
         </div>
       {/if}

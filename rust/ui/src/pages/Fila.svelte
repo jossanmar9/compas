@@ -116,10 +116,10 @@
           {#if fila[n] !== null && fila[n] !== ''}<dt>{et}</dt><dd>{fila[n]}</dd>{/if}
         {/each}
         {#each camps as c}
-          {@const v = valorLlegible(fila, c)}
+          {const v = $derived(valorLlegible(fila, c))}
           {#if v || c.req}
             <dt>{c.etiqueta}</dt>
-            <dd class:llarg={c.tipus.tipus === 'textarea'}>
+            <dd class={{ llarg: c.tipus.tipus === 'textarea' }}>
               {#if c.tipus.tipus === 'ref' && fila[c.nom] !== null && fila[c.nom] !== undefined}
                 <a href={enllacFitxa(c.tipus.valor, Number(fila[c.nom]))}>{v}</a>
               {:else}{v || '—'}{/if}
@@ -141,13 +141,13 @@
         </div>
         {#if f.files.length}
           <table class="taula">
-            <thead><tr>{#if f.esquema.persona}<th>{t('camp.nom')}</th>{/if}{#each columnesFill(f) as c}<th class:num={c.euros}>{c.etiqueta}</th>{/each}{#each f.esquema.extres as [, et]}<th>{et}</th>{/each}{#if f.esquema.pot_editar && entitat !== 'remeses'}<th><span class="amagat">{t('app.accions')}</span></th>{/if}</tr></thead>
+            <thead><tr>{#if f.esquema.persona}<th>{t('camp.nom')}</th>{/if}{#each columnesFill(f) as c}<th class={{ num: c.euros }}>{c.etiqueta}</th>{/each}{#each f.esquema.extres as [, et]}<th>{et}</th>{/each}{#if f.esquema.pot_editar && entitat !== 'remeses'}<th><span class="amagat">{t('app.accions')}</span></th>{/if}</tr></thead>
             <tbody>
               {#each f.files as r}
                 <tr onclick={() => vesA('fila', { e: f.entitat, id: Number(r.id) })}>
                   {#if f.esquema.persona}<td><a href={enllac('fila', { e: f.entitat, id: Number(r.id) })}>{r._persona}</a></td>{/if}
                   {#each columnesFill(f) as c, i}
-                    <td class:num={c.euros}>{#if i === 0 && !f.esquema.persona}<a href={enllac('fila', { e: f.entitat, id: Number(r.id) })}>{valorLlegible(r, c) || '—'}</a>{:else}{valorLlegible(r, c)}{/if}</td>
+                    <td class={{ num: c.euros }}>{#if i === 0 && !f.esquema.persona}<a href={enllac('fila', { e: f.entitat, id: Number(r.id) })}>{valorLlegible(r, c) || '—'}</a>{:else}{valorLlegible(r, c)}{/if}</td>
                   {/each}
                   {#each f.esquema.extres as [n]}<td>{r[n] ?? ''}</td>{/each}
                   {#if f.esquema.pot_editar && entitat !== 'remeses'}

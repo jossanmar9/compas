@@ -107,8 +107,7 @@
         {id}
         type={tipus === 'date' ? 'date' : tipus === 'time' ? 'time' : tipus === 'email' ? 'email' : tipus === 'tel' ? 'tel' : 'text'}
         list={camp.suggeriments.length ? 'l-' + camp.nom : undefined}
-        inputmode={tipus === 'number' ? 'numeric' : tipus === 'decimal' ? 'decimal' : undefined}
-        class:iban={tipus === 'iban'}
+        inputmode={tipus === 'number' ? 'numeric' : tipus === 'decimal' ? 'decimal' : undefined} class={{ iban: tipus === 'iban' }}
         autocomplete="off"
         value={valor === null || valor === undefined ? '' : String(valor)}
         oninput={(e) => (valor = e.currentTarget.value)}

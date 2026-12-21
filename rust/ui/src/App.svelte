@@ -247,7 +247,7 @@
   <Entrada onfet={refresca} onoblit={() => (recuperant = true)} />
 {:else}
   <a class="salta" href="#contingut">{t('app.salta')}</a>
-  <div class="marc" class:menu-obert={menuObert}>
+  <div class={['marc', { 'menu-obert': menuObert }]}>
     <header class="barra-mobil">
       <button class="secundari" aria-expanded={menuObert} aria-controls="rail" onclick={() => (menuObert = !menuObert)}><Icona nom="menu" />{t('app.menu')}</button>
       <span class="entitat-mobil">{app.estat.entitat}</span>
@@ -259,9 +259,9 @@
       </div>
       {#each menu as m}
         {#if 'grup' in m}
-          {@const entrades = m.entrades.filter(visible)}
+          {const entrades = $derived(m.entrades.filter(visible))}
           {#if entrades.length}
-            {@const obert = !plegats.includes(m.grup) || entrades.some((x) => x.ruta === seccio)}
+            {const obert = $derived(!plegats.includes(m.grup) || entrades.some((x) => x.ruta === seccio))}
             <button class="grup" aria-expanded={obert} onclick={() => plega(m.grup)}><Icona peca={m.peca} mida={18} /><span>{t(m.grup)}</span></button>
             {#if obert}
               <ul>
@@ -298,7 +298,7 @@
         </div>
       {/if}
       {#if app.avis}
-        <div class="avis {app.avis.tipus}" class:amb-desfer={app.avis.desfer !== undefined} role="status">
+        <div class={[`avis ${app.avis.tipus}`, { 'amb-desfer': app.avis.desfer !== undefined }]} role="status">
           <span>{app.avis.text}</span>
           {#if app.avis.desfer !== undefined}<button class="secundari" onclick={desfes}><Icona nom="arrere" mida={18} />{t('desfer.boto')}</button>{/if}
         </div>

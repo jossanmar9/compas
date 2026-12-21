@@ -122,7 +122,7 @@
   {#if !pagina.informe}
     <p class="buit">{pagina.falta}</p>
   {:else}
-    {@const inf = pagina.informe}
+    {const inf = $derived(pagina.informe)}
     <div class="accions">
       <a class="boto" href={enllac('imprimeix', ambParams({ doc: 'informe', clau }))}>{t('llist.imprimeix')}</a>
       <button class="secundari" onclick={() => descarrega((d) => api.csvInforme(clau, params, d))}>{t('exporta_csv')}</button>
@@ -138,15 +138,15 @@
       {#if s.titol}<h3>{s.titol}</h3>{/if}
       <div class="taula-wrap">
         <table class="taula compacta">
-          <thead><tr>{#each s.cols as c, i}<th class:num={s.num.includes(i)}>{c}</th>{/each}</tr></thead>
+          <thead><tr>{#each s.cols as c, i}<th class={{ num: s.num.includes(i) }}>{c}</th>{/each}</tr></thead>
           <tbody>
             {#each s.files as f, j}
-              <tr class:destacat={s.destacats.includes(j)}>{#each f as v, i}<td class:num={s.num.includes(i)}>{v}</td>{/each}</tr>
+              <tr class={{ destacat: s.destacats.includes(j) }}>{#each f as v, i}<td class={{ num: s.num.includes(i) }}>{v}</td>{/each}</tr>
             {:else}
               <tr><td colspan={s.cols.length}>{t('cap_element')}</td></tr>
             {/each}
           </tbody>
-          {#if s.peu.length}<tfoot><tr>{#each s.peu as v, i}<td class:num={s.num.includes(i)}>{v}</td>{/each}</tr></tfoot>{/if}
+          {#if s.peu.length}<tfoot><tr>{#each s.peu as v, i}<td class={{ num: s.num.includes(i) }}>{v}</td>{/each}</tr></tfoot>{/if}
         </table>
       </div>
     {/each}

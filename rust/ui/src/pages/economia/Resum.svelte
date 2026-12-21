@@ -40,7 +40,7 @@
     </a>
     <div class="xifra"><span>{t('economia.cobrat', String(r.any))}</span><strong>{euros(r.cobrat)}</strong></div>
     {#if !basic()}<a class="xifra" href={enllac('remeses')}><span>{t('economia.per_remesa')}</span><strong>{r.per_remesa}</strong></a>{/if}
-    <a class="xifra" class:alerta={r.retornats > 0} href={enllac('llista', { e: 'rebuts', filtre: 'retornats' })}><span>{t('economia.retornats')}</span><strong>{r.retornats}</strong></a>
+    <a class={['xifra', { alerta: r.retornats > 0 }]} href={enllac('llista', { e: 'rebuts', filtre: 'retornats' })}><span>{t('economia.retornats')}</span><strong>{r.retornats}</strong></a>
   </div>
 
   <div class="dues">
@@ -74,7 +74,7 @@
           <thead><tr><th>{t('genera.periode')}</th><th class="num">{t('economia.emes')}</th><th class="num">{t('economia.cobrat_col')}</th><th class="num">{t('economia.pendent')}</th></tr></thead>
           <tbody>
             {#each r.periodes as p}
-              <tr><td>{p.periode} <small class="suau">({p.rebuts})</small></td><td class="num">{euros(p.emes)}</td><td class="num">{euros(p.cobrat)}</td><td class="num" class:pendent={p.pendent > 0}>{euros(p.pendent)}</td></tr>
+              <tr><td>{p.periode} <small class="suau">({p.rebuts})</small></td><td class="num">{euros(p.emes)}</td><td class="num">{euros(p.cobrat)}</td><td class={['num', { pendent: p.pendent > 0 }]}>{euros(p.pendent)}</td></tr>
             {/each}
           </tbody>
         </table>

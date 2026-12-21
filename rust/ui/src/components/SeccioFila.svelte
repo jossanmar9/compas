@@ -40,7 +40,7 @@
 </script>
 
 {#snippet progres(fet: number, total: number, text: string)}
-  <div class="progres" class:complet={pct(fet, total) >= 100}>
+  <div class={['progres', { complet: pct(fet, total) >= 100 }]}>
     <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct(fet, total)} aria-label={text}><span style="width: {pct(fet, total)}%"></span></div>
     <span>{text}</span>
   </div>
@@ -69,7 +69,7 @@
       <form onsubmit={desaRequisits}>
         <ul class="requisits">
           {#each subv.requisits as r}
-            <li class:fet={r.fet}>
+            <li class={{ fet: r.fet }}>
               <label>
                 <input type="checkbox" bind:group={fets} value={r.id} disabled={!subv.pot_editar} />
                 <span>{r.nom}{#if r.descripcio}<small>{r.descripcio}</small>{/if}</span>
@@ -115,9 +115,9 @@
           {#each existencies as [talla, tot, prest, disp]}
             <tr>
               <td>{talla || t('unif.sense_talla')}</td>
-              <td class="num" class:neg={tot < 0}>{tot}</td>
+              <td class={['num', { neg: tot < 0 }]}>{tot}</td>
               <td class="num">{prest}</td>
-              <td class="num" class:neg={disp < 0} class:esgotat={disp === 0}>{disp}</td>
+              <td class={['num', { neg: disp < 0, esgotat: disp === 0 }]}>{disp}</td>
             </tr>
           {/each}
         </tbody>

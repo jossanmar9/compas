@@ -153,7 +153,7 @@
       <p class="suau">{t('passos.intro')}</p>
       <ol>
         {#each passos.passos as p}
-          <li class:fet={p.fet}>
+          <li class={{ fet: p.fet }}>
             <span class="marca" aria-hidden="true">{p.fet ? '✓' : ''}</span>
             <div>
               {#if p.fet}<strong>{p.titol}</strong> <span class="visually-hidden">({t('passos.fet')})</span>{:else}<a href={enllac(p.ruta, Object.fromEntries(p.params))}><strong>{p.titol}</strong></a>{/if}
@@ -179,7 +179,7 @@
             {#each a.items as i}
               <li>
                 {#if i.e && i.id}<a href={enllac('fila', { e: i.e, id: i.id })}>{i.text}</a>{:else}{i.text}{/if}
-                {#each i.etiquetes as et}{' '}<span class="etiqueta" class:perill={i.perill}>{et}</span>{/each}
+                {#each i.etiquetes as et}{' '}<span class={['etiqueta', { perill: i.perill }]}>{et}</span>{/each}
               </li>
             {/each}
           </ul>

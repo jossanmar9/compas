@@ -101,11 +101,11 @@
       <dl class="xifres">
         <dt>{t('loteria.d_hauriem')} <small>{t('loteria.d_hauriem_n', r.venuts, euros(r.preu))}</small></dt><dd>{euros(r.hauriem)}</dd>
         <dt>{t('loteria.d_cobrat')} {#if r.per_forma.length}<small>{r.per_forma.map(([f, s]) => `${f}: ${euros(s)}`).join(', ')}</small>{/if}</dt><dd>{euros(r.cobrat)}</dd>
-        <dt>{t('loteria.d_falta_cobrar')} <small>{t('loteria.d_falta_cobrar_n')}</small></dt><dd class:alerta={r.falta_cobrar > 0}>{euros(r.falta_cobrar)}</dd>
+        <dt>{t('loteria.d_falta_cobrar')} <small>{t('loteria.d_falta_cobrar_n')}</small></dt><dd class={{ alerta: r.falta_cobrar > 0 }}>{euros(r.falta_cobrar)}</dd>
         <dt>{t('loteria.d_fora')} <small>{t('loteria.d_fora_n', r.fora, r.oberts)}</small></dt><dd>{euros(r.si_venen)}</dd>
         <dt>{t('loteria.d_a_pagar')} <small>{r.amb_decims ? t('loteria.d_decims', r.decims, euros(r.preu_decim)) : t('loteria.d_sense_decims', r.venuts, euros(r.juga))}</small></dt><dd>{euros(r.a_pagar)}</dd>
         <dt>{t('loteria.d_pagat')} {#if r.data_pagament}<small>{dataLlegible(r.data_pagament)}</small>{/if}</dt><dd>{euros(r.pagat)}</dd>
-        <dt>{t('loteria.d_falta_pagar')}</dt><dd class:alerta={r.falta_pagar > 0}>{euros(r.falta_pagar)}</dd>
+        <dt>{t('loteria.d_falta_pagar')}</dt><dd class={{ alerta: r.falta_pagar > 0 }}>{euros(r.falta_pagar)}</dd>
         <dt>{t('loteria.d_tindre')} <small>{t('loteria.d_tindre_n', euros(r.caixa), euros(r.banc))}</small></dt><dd><strong>{euros(r.tindre)}</strong></dd>
         <dt>{t('loteria.d_benefici')} <small>{r.fora ? t('loteria.d_benefici_fora') : t('loteria.d_benefici_n')}</small></dt><dd><strong>{euros(r.benefici)}</strong></dd>
       </dl>

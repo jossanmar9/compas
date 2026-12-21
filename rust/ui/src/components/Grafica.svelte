@@ -75,12 +75,12 @@
         <rect class="focus" x={marge.e + banda * sobre} y={marge.s} width={banda} height={alt} />
       {/if}
       {#if tipus === 'barres'}
-        {@const n = series.length}
-        {@const gruix = Math.min(28, (banda * 0.7) / n)}
+        {const n = $derived(series.length)}
+        {const gruix = $derived(Math.min(28, (banda * 0.7) / n))}
         {#each series as s, k}
           {#each s.valors as v, i}
-            {@const x = xc(i) - (gruix * n + 2 * (n - 1)) / 2 + k * (gruix + 2)}
-            {@const h = Math.max(0, y(0) - y(v))}
+            {const x = $derived(xc(i) - (gruix * n + 2 * (n - 1)) / 2 + k * (gruix + 2))}
+            {const h = $derived(Math.max(0, y(0) - y(v)))}
             {#if h > 0}<path class="s{k + 1}" d="M{x},{y(0)} v{-Math.max(0, h - 4)} q0,-4 4,-4 h{gruix - 8} q4,0 4,4 v{Math.max(0, h - 4)} z" />{/if}
           {/each}
         {/each}

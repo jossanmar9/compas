@@ -37,12 +37,12 @@
     <h2 id="fill-{l.entitat}">{l.esquema.titol} <span class="compte">{l.files.length}</span></h2>
     <div class="taula-wrap">
       <table class="taula">
-        <thead><tr>{#each columnes(l) as c}<th class:num={c.euros}>{c.etiqueta}</th>{/each}</tr></thead>
+        <thead><tr>{#each columnes(l) as c}<th class={{ num: c.euros }}>{c.etiqueta}</th>{/each}</tr></thead>
         <tbody>
           {#each l.files as r}
             <tr onclick={() => vesA('fila', { e: l.entitat, id: Number(r.id) })}>
               {#each columnes(l) as c, i}
-                <td class:num={c.euros}>{#if i === 0}<a href={enllac('fila', { e: l.entitat, id: Number(r.id) })}>{valorLlegible(r, c) || '—'}</a>{:else}{valorLlegible(r, c)}{/if}</td>
+                <td class={{ num: c.euros }}>{#if i === 0}<a href={enllac('fila', { e: l.entitat, id: Number(r.id) })}>{valorLlegible(r, c) || '—'}</a>{:else}{valorLlegible(r, c)}{/if}</td>
               {/each}
             </tr>
           {/each}

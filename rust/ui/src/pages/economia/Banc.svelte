@@ -137,13 +137,13 @@
   {#if f.format === 'n43' || f.format === 'camt053'}
     <div class="xifres">
       <div><span>{t('banc.quadren')}</span><strong>{compta('quadra')}</strong></div>
-      <div><span>{t('banc.falten')}</span><strong class:menys={compta('falta') > 0}>{compta('falta')}</strong></div>
+      <div><span>{t('banc.falten')}</span><strong class={{ menys: compta('falta') > 0 }}>{compta('falta')}</strong></div>
       <div><span>{t('banc.devolucions')}</span><strong>{compta('devolucio')}</strong></div>
       {#if f.saldo_final !== null}
         <div>
           <span>{t('banc.saldo_banc', f.fins ? dataLlegible(f.fins) : '')}</span><strong>{euros(f.saldo_final)}</strong>
           {#if diferencia !== null}
-            <small class:menys={diferencia !== 0} class:ok={diferencia === 0}>
+            <small class={{ menys: diferencia !== 0, ok: diferencia === 0 }}>
               {diferencia === 0 ? t('banc.saldo_quadra') : t('banc.saldo_diferent', euros(f.saldo_compas), euros(diferencia))}
             </small>
           {:else}
@@ -164,7 +164,7 @@
         </thead>
         <tbody>
           {#each f.devolucions as d}
-            {@const fet = d.estat === 'retornat' || d.estat === 'anullat'}
+            {const fet = $derived(d.estat === 'retornat' || d.estat === 'anullat')}
             <tr>
               {#if edita}<td class="marca"><input type="checkbox" aria-label={`${d.numero} ${d.persona}`} disabled={fet} bind:checked={retornar[d.rebut]} /></td>{/if}
               <td><a href={enllac('fila', { e: 'rebuts', id: d.rebut })}>{d.numero}</a></td>
@@ -187,7 +187,7 @@
       <h2>{t('banc.moviments')}</h2>
       <div class="barra-filtres" role="group" aria-label={t('banc.mostra')}>
         {#each [['tot', t('banc.tots', f.linies.length)], ['falta', t('banc.f_falten', compta('falta'))], ['quadra', t('banc.f_quadren', compta('quadra'))], ['devolucio', t('banc.f_devolucions', compta('devolucio'))]] as [v, txt]}
-          <button class="pastilla" class:actiu={filtre === v} aria-pressed={filtre === v} onclick={() => (filtre = v as typeof filtre)}>{txt}</button>
+          <button class={['pastilla', { actiu: filtre === v }]} aria-pressed={filtre === v} onclick={() => (filtre = v as typeof filtre)}>{txt}</button>
         {/each}
       </div>
       <table class="taula moviments">
@@ -199,7 +199,7 @@
             <tr class={l.estat}>
               <td class="data">{dataLlegible(l.data)}</td>
               <td>{l.concepte}</td>
-              <td class="num" class:mes={l.import > 0} class:menys={l.import < 0}>{euros(l.import)}</td>
+              <td class={['num', { mes: l.import > 0, menys: l.import < 0 }]}>{euros(l.import)}</td>
               <td>
                 {#if l.estat === 'quadra' && l.compas}
                   <span class="estat ok">✓</span>

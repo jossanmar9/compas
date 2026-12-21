@@ -103,7 +103,7 @@
       </thead>
       <tbody>
         {#each l.moviments as m}
-          <tr onclick={() => obri(m.enllac)} class:auto={m.enllac[0] !== 'moviments'}>
+          <tr onclick={() => obri(m.enllac)} class={{ auto: m.enllac[0] !== 'moviments' }}>
             <td class="data">{dataLlegible(m.data)}</td>
             <td>{m.concepte}{#if m.justificant && m.enllac[0] === 'moviments'}<small class="suau just">{m.justificant}</small>{/if}</td>
             <td class="amaga-mobil">{m.categoria}</td>

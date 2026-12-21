@@ -99,7 +99,7 @@
       {#each resultats as r, i}
         <!-- Les opcions no porten enllaços dins (un control dins d'un altre confon els lectors de pantalla): es trien amb el teclat des del camp, o amb un clic -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <li id="res-{i}" role="option" aria-selected={i === actiu} class="opcio" class:actiu={i === actiu} onmousedown={(e) => { e.preventDefault(); obri(r); }} onmouseenter={() => (actiu = i)}>
+        <li id="res-{i}" role="option" aria-selected={i === actiu} class={['opcio', { actiu: i === actiu }]} onmousedown={(e) => { e.preventDefault(); obri(r); }} onmouseenter={() => (actiu = i)}>
           <span class="tipus">{r.tipus}</span>
           <span class="text"><strong>{r.titol}</strong>{#if r.detall}<small>{r.detall}</small>{/if}</span>
         </li>

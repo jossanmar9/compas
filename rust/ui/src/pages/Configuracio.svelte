@@ -133,7 +133,7 @@
         <span class="ajuda">{t('app.tria_tipus')}</span>
         <div class="tipus">
           {#each tipus as tp}
-            <label class="opcio" class:triada={d.tipus_entitat === tp.clau}>
+            <label class={['opcio', { triada: d.tipus_entitat === tp.clau }]}>
               <input type="radio" name="tipus" value={tp.clau} bind:group={d.tipus_entitat} />
               <span><b>{tp.nom}</b><small>{tp.descripcio}</small></span>
             </label>
