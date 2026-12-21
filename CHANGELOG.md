@@ -8,6 +8,16 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
+## [3.1.3] - 2026-12-21
+
+### Manuals
+- **Manuals més fàcils de llegir:** el text va justificat, les captures són una mica més menudes i ja no deixen mitges pàgines en blanc, i els títols no es queden sols al final d'una pàgina. El manual d'usuari passa de 49 a 35 pàgines.
+- **Captures noves** amb les icones del menú i la carpeta de dades nova.
+
+El programa no canvia respecte de la 3.1.2.
+
+*Manuales más fáciles de leer (texto justificado, sin medias páginas en blanco) y capturas nuevas con los iconos. El programa no cambia respecto de la 3.1.2.*
+
 ## [3.1.2] - 2026-12-21
 
 ### Millores
