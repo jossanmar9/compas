@@ -16,7 +16,7 @@ pub(crate) fn pla_captures() -> Option<serde_json::Value> {
 
 /// Fa la captura de la pantalla (amb ImageMagick) o, sense fitxer, tanca l'app quan ja s'han fet totes
 #[tauri::command]
-pub(crate) fn captura(fitxer: Option<String>) -> R<()> {
+pub(crate) async fn captura(fitxer: Option<String>) -> R<()> {
     if !cfg!(debug_assertions) || std::env::var("COMPAS_CAPTURES").is_err() {
         return Ok(());
     }
@@ -32,7 +32,7 @@ pub(crate) fn captura(fitxer: Option<String>) -> R<()> {
 /// Revisió d'accessibilitat (només en la versió de desenvolupament, amb COMPAS_AXE=axe.min.js i COMPAS_AXE_EIXIDA=fitxer):
 /// passa axe-core per la pantalla d'ara i en guarda el resultat (eines/revisa-accessibilitat.py)
 #[tauri::command]
-pub(crate) fn revisa_accessibilitat(webview: tauri::Webview) -> R<()> {
+pub(crate) async fn revisa_accessibilitat(webview: tauri::Webview) -> R<()> {
     if !cfg!(debug_assertions) {
         return Ok(());
     }
@@ -48,7 +48,7 @@ pub(crate) fn revisa_accessibilitat(webview: tauri::Webview) -> R<()> {
 }
 
 #[tauri::command]
-pub(crate) fn desa_revisio(ruta: String, json: String) -> R<()> {
+pub(crate) async fn desa_revisio(ruta: String, json: String) -> R<()> {
     if !cfg!(debug_assertions) {
         return Ok(());
     }

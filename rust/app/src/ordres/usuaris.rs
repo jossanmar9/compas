@@ -6,27 +6,27 @@ use crate::*;
 /* ---------------- Usuaris i recuperació ---------------- */
 
 #[tauri::command]
-pub(crate) fn usuaris(app: State<App>) -> R<Vec<UsuariFila>> {
+pub(crate) async fn usuaris(app: State<'_, App>) -> R<Vec<UsuariFila>> {
     bloqueja(&app).usuaris()
 }
 
 #[tauri::command]
-pub(crate) fn desa_usuari(app: State<App>, usuari: DadesUsuari) -> R<i64> {
+pub(crate) async fn desa_usuari(app: State<'_, App>, usuari: DadesUsuari) -> R<i64> {
     bloqueja(&app).desa_usuari(&usuari)
 }
 
 #[tauri::command]
-pub(crate) fn elimina_usuari(app: State<App>, id: i64) -> R<()> {
+pub(crate) async fn elimina_usuari(app: State<'_, App>, id: i64) -> R<()> {
     bloqueja(&app).amb_desfer(|c| c.elimina_usuari(id))
 }
 
 #[tauri::command]
-pub(crate) fn estat_codi(app: State<App>) -> R<EstatCodi> {
+pub(crate) async fn estat_codi(app: State<'_, App>) -> R<EstatCodi> {
     bloqueja(&app).estat_codi()
 }
 
 #[tauri::command]
-pub(crate) fn genera_codi(app: State<App>) -> R<String> {
+pub(crate) async fn genera_codi(app: State<'_, App>) -> R<String> {
     bloqueja(&app).genera_codi()
 }
 
@@ -36,6 +36,6 @@ pub(crate) fn fitxer_recuperacio(app: State<App>) -> bool {
 }
 
 #[tauri::command]
-pub(crate) fn recupera_acces(app: State<App>, dades: Recuperacio) -> R<String> {
+pub(crate) async fn recupera_acces(app: State<'_, App>, dades: Recuperacio) -> R<String> {
     bloqueja(&app).recupera_acces(&dades)
 }

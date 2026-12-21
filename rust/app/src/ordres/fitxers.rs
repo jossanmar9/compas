@@ -20,7 +20,7 @@ pub(crate) fn plataforma() -> &'static str {
 
 /// Un fitxer temporal de l'app amb este nom (per a fer-hi un document abans de desar-lo on vulga la persona)
 #[tauri::command]
-pub(crate) fn temporal(app: tauri::AppHandle, nom: String) -> R<String> {
+pub(crate) async fn temporal(app: tauri::AppHandle, nom: String) -> R<String> {
     let carpeta = app.path().app_cache_dir().map_err(err_es)?.join("fitxers");
     std::fs::create_dir_all(&carpeta).map_err(err_es)?;
     let nom: String = nom.chars().filter(|c| !matches!(c, '/' | '\\' | ':' | '\0')).collect();
@@ -32,7 +32,7 @@ pub(crate) fn temporal(app: tauri::AppHandle, nom: String) -> R<String> {
 
 /// Si és una adreça «content://» (Android), copia el fitxer a un temporal i en torna la ruta; si no, la ruta tal qual
 #[tauri::command]
-pub(crate) fn porta_fitxer(app: tauri::AppHandle, cami: String, nom: String) -> R<String> {
+pub(crate) async fn porta_fitxer(app: tauri::AppHandle, cami: String, nom: String) -> R<String> {
     if !cami.starts_with("content://") {
         return Ok(cami);
     }
@@ -41,7 +41,7 @@ pub(crate) fn porta_fitxer(app: tauri::AppHandle, cami: String, nom: String) -> 
     let mut opcions = OpenOptions::new();
     opcions.read(true);
     let mut origen = app.fs().open(FilePath::Url(url), opcions).map_err(err_es)?;
-    let desti = temporal(app, nom)?;
+    let desti = temporal(app, nom).await?;
     let mut f = std::fs::File::create(&desti).map_err(err_es)?;
     std::io::copy(&mut origen, &mut f).map_err(err_es)?;
     Ok(desti)
@@ -49,7 +49,7 @@ pub(crate) fn porta_fitxer(app: tauri::AppHandle, cami: String, nom: String) -> 
 
 /// Passa el temporal al lloc que ha triat la persona (una adreça «content://» en Android) i l'esborra
 #[tauri::command]
-pub(crate) fn envia_fitxer(app: tauri::AppHandle, temporal: String, desti: String) -> R<()> {
+pub(crate) async fn envia_fitxer(app: tauri::AppHandle, temporal: String, desti: String) -> R<()> {
     if !desti.starts_with("content://") {
         if temporal != desti {
             std::fs::copy(&temporal, &desti).map_err(err_es)?;
@@ -75,13 +75,13 @@ pub(crate) fn escriu(desti: &str, dades: &[u8]) -> R<()> {
 /* ---------- Documents ---------- */
 
 #[tauri::command]
-pub(crate) fn desa_fitxer_document(app: State<App>, id: i64, cami: String) -> R<()> {
+pub(crate) async fn desa_fitxer_document(app: State<'_, App>, id: i64, cami: String) -> R<()> {
     bloqueja(&app).desa_fitxer_document(id, std::path::Path::new(&cami))
 }
 
 /// Copia el fitxer d'un document on es tria
 #[tauri::command]
-pub(crate) fn baixa_document(app: State<App>, id: i64, desti: Option<String>) -> R<String> {
+pub(crate) async fn baixa_document(app: State<'_, App>, id: i64, desti: Option<String>) -> R<String> {
     let (nom, bytes) = bloqueja(&app).fitxer_document(id)?;
     if let Some(d) = desti {
         escriu(&d, &bytes)?;
@@ -91,7 +91,7 @@ pub(crate) fn baixa_document(app: State<App>, id: i64, desti: Option<String>) ->
 
 /// L'obri amb el programa de l'equip (una còpia temporal)
 #[tauri::command]
-pub(crate) fn obri_document(app: State<App>, id: i64) -> R<()> {
+pub(crate) async fn obri_document(app: State<'_, App>, id: i64) -> R<()> {
     let (nom, bytes) = bloqueja(&app).fitxer_document(id)?;
     let carpeta = std::env::temp_dir().join("compas-documents");
     std::fs::create_dir_all(&carpeta).map_err(|e| Error::validacio(None, e.to_string()))?;
@@ -102,7 +102,7 @@ pub(crate) fn obri_document(app: State<App>, id: i64) -> R<()> {
 
 /// Obri el programa de correu amb les adreces en còpia oculta (Compàs no envia res)
 #[tauri::command]
-pub(crate) fn obri_correu(app: tauri::AppHandle, adreces: Vec<String>) -> R<()> {
+pub(crate) async fn obri_correu(app: tauri::AppHandle, adreces: Vec<String>) -> R<()> {
     let bcc: Vec<String> = adreces
         .iter()
         .filter(|a| a.contains('@') && !a.contains([',', '?', '&', '\n', '\r']))
@@ -120,6 +120,6 @@ pub(crate) fn extensions_documents() -> Vec<&'static str> {
 }
 
 #[tauri::command]
-pub(crate) fn existencies(app: State<App>, uniforme: i64) -> R<Vec<(String, i64, i64, i64)>> {
+pub(crate) async fn existencies(app: State<'_, App>, uniforme: i64) -> R<Vec<(String, i64, i64, i64)>> {
     bloqueja(&app).existencies_ordenades(uniforme)
 }

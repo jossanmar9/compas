@@ -12,17 +12,17 @@ pub(crate) struct OpcioTipus {
 
 /// Desfà l'última cosa esborrada o donada de baixa (si no s'ha fet res més després)
 #[tauri::command]
-pub(crate) fn desfes(app: State<App>) -> R<()> {
+pub(crate) async fn desfes(app: State<'_, App>) -> R<()> {
     bloqueja(&app).desfes()
 }
 
 #[tauri::command]
-pub(crate) fn desa_mode_basic(app: State<App>, actiu: bool) -> R<()> {
+pub(crate) async fn desa_mode_basic(app: State<'_, App>, actiu: bool) -> R<()> {
     bloqueja(&app).desa_mode_basic(actiu)
 }
 
 #[tauri::command]
-pub(crate) fn estat(app: State<App>) -> R<Estat> {
+pub(crate) async fn estat(app: State<'_, App>) -> R<Estat> {
     bloqueja(&app).estat()
 }
 
@@ -34,7 +34,7 @@ pub(crate) fn textos(app: State<App>) -> HashMap<String, String> {
 }
 
 #[tauri::command]
-pub(crate) fn tria_idioma(app: State<App>, idioma: String) -> R<Estat> {
+pub(crate) async fn tria_idioma(app: State<'_, App>, idioma: String) -> R<Estat> {
     let mut c = bloqueja(&app);
     c.tria_idioma(&idioma);
     c.estat()
@@ -57,12 +57,12 @@ pub(crate) fn tipus_entitat(app: State<App>) -> Vec<OpcioTipus> {
 }
 
 #[tauri::command]
-pub(crate) fn configura(app: State<App>, dades: ConfiguracioInicial) -> R<String> {
+pub(crate) async fn configura(app: State<'_, App>, dades: ConfiguracioInicial) -> R<String> {
     bloqueja(&app).configura(&dades)
 }
 
 #[tauri::command]
-pub(crate) fn entra(app: State<App>, usuari: String, contrasenya: String) -> R<Usuari> {
+pub(crate) async fn entra(app: State<'_, App>, usuari: String, contrasenya: String) -> R<Usuari> {
     let mut c = bloqueja(&app);
     let u = c.entra(&usuari, &contrasenya)?;
     // La còpia del dia, la primera vegada que s'entra (si falla, ja es veurà a Còpies de seguretat)
@@ -71,11 +71,11 @@ pub(crate) fn entra(app: State<App>, usuari: String, contrasenya: String) -> R<U
 }
 
 #[tauri::command]
-pub(crate) fn surt(app: State<App>) -> R<()> {
+pub(crate) async fn surt(app: State<'_, App>) -> R<()> {
     bloqueja(&app).surt()
 }
 
 #[tauri::command]
-pub(crate) fn canvia_contrasenya(app: State<App>, actual: String, nova: String, nova2: String) -> R<()> {
+pub(crate) async fn canvia_contrasenya(app: State<'_, App>, actual: String, nova: String, nova2: String) -> R<()> {
     bloqueja(&app).canvia_contrasenya(&actual, &nova, &nova2)
 }

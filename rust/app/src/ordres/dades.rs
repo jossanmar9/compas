@@ -6,7 +6,7 @@ use crate::*;
 /// Obri les dades de Compàs (PHP): una còpia de seguretat (.db) o el compas.db de la carpeta de dades.
 /// Només abans de configurar res, o per a l'administrador/a. Les dades d'ara es guarden abans en una còpia.
 #[tauri::command]
-pub(crate) fn importa_dades(app: State<App>, fitxer: String) -> R<Estat> {
+pub(crate) async fn importa_dades(app: State<'_, App>, fitxer: String) -> R<Estat> {
     let mut c = bloqueja(&app);
     if c.installat()? && !c.pot("copia.restaura") {
         return Err(Error::NoPermes(c.t("err.permis")));
@@ -84,7 +84,7 @@ pub(crate) fn tanca_i_esborra(c: &mut Compas, fitxer: &std::path::Path) -> R<()>
 
 /// «Prova-ho amb dades d'exemple»: només abans de configurar res. Obri l'entitat d'exemple i hi entra.
 #[tauri::command]
-pub(crate) fn carrega_exemple(app: State<App>, tipus: String) -> R<Estat> {
+pub(crate) async fn carrega_exemple(app: State<'_, App>, tipus: String) -> R<Estat> {
     let mut c = bloqueja(&app);
     if c.installat()? {
         return Err(Error::validacio(None, c.t("err.ja_installat")));
@@ -106,7 +106,7 @@ pub(crate) fn carrega_exemple(app: State<App>, tipus: String) -> R<Estat> {
 
 /// Esborra les dades d'exemple (i les seues còpies) per a començar de veritat: torna a la primera pantalla
 #[tauri::command]
-pub(crate) fn esborra_exemple(app: State<App>) -> R<Estat> {
+pub(crate) async fn esborra_exemple(app: State<'_, App>) -> R<Estat> {
     let mut c = bloqueja(&app);
     if !c.estat()?.exemple {
         return Err(Error::NoPermes(c.t("err.permis")));

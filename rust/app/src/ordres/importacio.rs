@@ -16,22 +16,22 @@ pub(crate) fn camps_importacio(app: State<App>, tipus: String) -> Vec<(String, S
 }
 
 #[tauri::command]
-pub(crate) fn llegeix_importacio(app: State<App>, cami: String, tipus: String, capcalera: bool) -> R<Importacio> {
+pub(crate) async fn llegeix_importacio(app: State<'_, App>, cami: String, tipus: String, capcalera: bool) -> R<Importacio> {
     bloqueja(&app).llegeix_importacio(std::path::Path::new(&cami), &tipus, capcalera)
 }
 
 #[tauri::command]
-pub(crate) fn revisa_importacio(app: State<App>, imp: Importacio) -> R<Revisio> {
+pub(crate) async fn revisa_importacio(app: State<'_, App>, imp: Importacio) -> R<Revisio> {
     bloqueja(&app).revisa_importacio(&imp)
 }
 
 #[tauri::command]
-pub(crate) fn executa_importacio(app: State<App>, imp: Importacio, mateixa: Vec<usize>) -> R<ResultatImportacio> {
+pub(crate) async fn executa_importacio(app: State<'_, App>, imp: Importacio, mateixa: Vec<usize>) -> R<ResultatImportacio> {
     bloqueja(&app).executa_importacio(&imp, &mateixa)
 }
 
 #[tauri::command]
-pub(crate) fn plantilla_importacio(app: State<App>, tipus: String, desti: Option<String>) -> R<String> {
+pub(crate) async fn plantilla_importacio(app: State<'_, App>, tipus: String, desti: Option<String>) -> R<String> {
     let (nom, csv) = bloqueja(&app).plantilla_importacio(&tipus)?;
     if let Some(d) = desti {
         escriu(&d, csv.as_bytes())?;
