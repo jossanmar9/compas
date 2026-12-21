@@ -6,6 +6,7 @@
   import { enllac, vesA } from '../lib/rutes.svelte';
   import { app, modul, pot } from '../lib/sessio.svelte';
   import Grafica from '../components/Grafica.svelte';
+  import Icona from '../components/Icona.svelte';
   import type { Evolucio } from '../lib/api';
 
   let cerca = $state('');
@@ -20,14 +21,14 @@
   // Les accions més habituals, segons el que pot fer cadascú i els mòduls que hi ha
   const accions = $derived(
     [
-      { href: enllac('persona-form'), clau: 'app.nova_persona', si: pot('persones.edit') },
-      { href: enllac('soci-form'), clau: 'app.nou_soci', si: pot('socis.edit') },
-      { href: enllac('alta-alumne'), clau: 'inici.accio_alumne', si: pot('escola.edit') && modul('escola') },
-      { href: enllac('llista', { e: 'rebuts', filtre: 'per_cobrar' }), clau: 'inici.accio_cobra', si: pot('economia.edit') && modul('economia') },
-      { href: enllac('genera-rebuts'), clau: 'genera.titol', si: pot('economia.edit') && modul('economia') },
-      { href: enllac('llista', { e: 'loteries' }), clau: 'inici.accio_loteria', si: pot('economia.edit') && modul('loteria') },
-      { href: enllac('comunicats'), clau: 'inici.accio_comunicat', si: pot('societat.view') && modul('comunicats') },
-      { href: enllac('llistats'), clau: 'menu.llistats', si: true },
+      { href: enllac('persona-form'), icona: 'persones', color: 'blau', clau: 'app.nova_persona', si: pot('persones.edit') },
+      { href: enllac('soci-form'), icona: 'socis', color: 'blau', clau: 'app.nou_soci', si: pot('socis.edit') },
+      { href: enllac('alta-alumne'), icona: 'alumnes', color: 'verd', clau: 'inici.accio_alumne', si: pot('escola.edit') && modul('escola') },
+      { href: enllac('llista', { e: 'rebuts', filtre: 'per_cobrar' }), icona: 'rebuts', color: 'taronja', clau: 'inici.accio_cobra', si: pot('economia.edit') && modul('economia') },
+      { href: enllac('genera-rebuts'), icona: 'rebuts', color: 'taronja', clau: 'genera.titol', si: pot('economia.edit') && modul('economia') },
+      { href: enllac('llista', { e: 'loteries' }), icona: 'loteries', color: 'taronja', clau: 'inici.accio_loteria', si: pot('economia.edit') && modul('loteria') },
+      { href: enllac('comunicats'), icona: 'comunicats', color: 'roig', clau: 'inici.accio_comunicat', si: pot('societat.view') && modul('comunicats') },
+      { href: enllac('llistats'), icona: 'llistats', color: 'lila', clau: 'menu.llistats', si: true },
     ].filter((a) => a.si),
   );
   let resum = $state<Resum | null>(null);
@@ -135,7 +136,7 @@
 
 {#if accions.length}
   <nav class="accions-rapides" aria-label={t('inici.accions')}>
-    {#each accions as a}<a class="boto secundari" href={a.href}>{t(a.clau)}</a>{/each}
+    {#each accions as a}<a class="boto secundari" href={a.href}><Icona nom={a.icona} color={a.color} />{t(a.clau)}</a>{/each}
   </nav>
 {/if}
 

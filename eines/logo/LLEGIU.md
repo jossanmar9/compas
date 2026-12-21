@@ -11,6 +11,13 @@
 
   Del resultat es copien al repositori `xarxes/banner-readme-*` (docs/imatges/banner-compas*.png) i
   `xarxes/compartir-*` (docs/imatges/{ca,es}/web-compartir.png).
+- `fes-icones.py`: fa les icones de l'app (menú, inici, «Llistes i opcions») amb peces com les del logotip, i escriu
+  `rust/ui/src/lib/icones.ts`. Amb una carpeta, també hi fa un SVG per icona, en `svg/` (els de `icones/` s'han fet així):
+
+      pip install shapely
+      python3 eines/logo/fes-icones.py /tmp/icones
+
+  Per a canviar o afegir una icona, es toca este fitxer i es torna a executar; no s'edita `icones.ts` a mà.
 - `icona-1024.png`: el símbol amb marge, per a les icones de l'aplicació:
   `cd rust/ui && npx tauri icon ../../eines/logo/icona-1024.png -o ../app/icons`
   (després, refés `icons/android/mipmap-*/ic_launcher_foreground.png` amb el símbol al 56 %, perquè Android no el retalle).

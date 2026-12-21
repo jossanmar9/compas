@@ -46,6 +46,7 @@
   import Ajustos from './pages/Ajustos.svelte';
   import CercaGlobal from './components/CercaGlobal.svelte';
   import Ajuda from './components/Ajuda.svelte';
+  import Icona from './components/Icona.svelte';
 
   let error = $state('');
   let menuObert = $state(false);
@@ -69,69 +70,76 @@
   }
 
   // El menú, com el de PHP: entrades soltes i grups que es pleguen. [ruta, text, capacitat, mòdul]
-  type Entrada = { ruta: string; clau: string; cap: string; modul?: string };
+  type Entrada = { ruta: string; clau: string; cap: string; modul?: string; icona?: string };
+  // Cada grup té el color d'una peça del logotip (blau, verd, groc, taronja, roig i lila), i les seues icones també
   // Al menú, només el que es fa sovint; el que es prepara una vegada (quotes, tipus, cursos…) és a «Llistes i opcions»
-  const menu: (Entrada | { grup: string; entrades: Entrada[] })[] = [
-    { ruta: 'inici', clau: 'menu.inici', cap: '' },
-    { ruta: 'persones', clau: 'ent.persones', cap: 'persones.view' },
-    { ruta: 'socis', clau: 'ent.socis', cap: 'socis.view' },
+  const menu: (Entrada | { grup: string; peca: number; entrades: Entrada[] })[] = [
+    { ruta: 'inici', clau: 'menu.inici', cap: '', icona: 'inici' },
+    { ruta: 'persones', clau: 'ent.persones', cap: 'persones.view', icona: 'persones' },
+    { ruta: 'socis', clau: 'ent.socis', cap: 'socis.view', icona: 'socis' },
     {
       grup: 'menu.escola',
+      peca: 1,
       entrades: [
-        { ruta: 'llista:alumnes', clau: 'ent.alumnes', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'llista:professors', clau: 'ent.professors', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'llista:grups', clau: 'ent.grups', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'horari', clau: 'menu.horari', cap: 'escola.view', modul: 'escola' },
-        { ruta: 'notes', clau: 'menu.notes', cap: 'escola.notes', modul: 'escola' },
-        { ruta: 'butlletins', clau: 'menu.butlletins', cap: 'escola.view', modul: 'escola' },
+        { ruta: 'llista:alumnes', clau: 'ent.alumnes', cap: 'escola.view', modul: 'escola', icona: 'alumnes' },
+        { ruta: 'llista:professors', clau: 'ent.professors', cap: 'escola.view', modul: 'escola', icona: 'professors' },
+        { ruta: 'llista:grups', clau: 'ent.grups', cap: 'escola.view', modul: 'escola', icona: 'grups' },
+        { ruta: 'horari', clau: 'menu.horari', cap: 'escola.view', modul: 'escola', icona: 'horari' },
+        { ruta: 'notes', clau: 'menu.notes', cap: 'escola.notes', modul: 'escola', icona: 'notes' },
+        { ruta: 'butlletins', clau: 'menu.butlletins', cap: 'escola.view', modul: 'escola', icona: 'butlletins' },
       ],
     },
     {
       grup: 'menu.agrupacions',
+      peca: 2,
       entrades: [
-        { ruta: 'llista:agrupacions', clau: 'ent.agrupacions', cap: 'agrupacions.view', modul: 'agrupacions' },
-        { ruta: 'llista:membres', clau: 'ent.membres', cap: 'agrupacions.view', modul: 'agrupacions' },
-        { ruta: 'repertori', clau: 'menu.repertori', cap: 'agrupacions.view', modul: 'repertori' },
-        { ruta: 'llista:instruments', clau: 'ent.instruments', cap: 'instruments.view', modul: 'instruments' },
-        { ruta: 'llista:cessions', clau: 'ent.cessions', cap: 'instruments.view', modul: 'instruments' },
-        { ruta: 'llista:uniformes', clau: 'menu.uniformes', cap: 'instruments.view', modul: 'uniformes' },
+        { ruta: 'llista:agrupacions', clau: 'ent.agrupacions', cap: 'agrupacions.view', modul: 'agrupacions', icona: 'agrupacions' },
+        { ruta: 'llista:membres', clau: 'ent.membres', cap: 'agrupacions.view', modul: 'agrupacions', icona: 'membres' },
+        { ruta: 'repertori', clau: 'menu.repertori', cap: 'agrupacions.view', modul: 'repertori', icona: 'repertori' },
+        { ruta: 'llista:instruments', clau: 'ent.instruments', cap: 'instruments.view', modul: 'instruments', icona: 'instruments' },
+        { ruta: 'llista:cessions', clau: 'ent.cessions', cap: 'instruments.view', modul: 'instruments', icona: 'cessions' },
+        { ruta: 'llista:uniformes', clau: 'menu.uniformes', cap: 'instruments.view', modul: 'uniformes', icona: 'uniformes' },
       ],
     },
     {
       grup: 'menu.economia',
+      peca: 3,
       entrades: [
-        { ruta: 'economia', clau: 'menu.resum_economic', cap: 'economia.view', modul: 'economia' },
-        { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia' },
-        { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia' },
-        { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia' },
-        { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa' },
-        { ruta: 'pressupost', clau: 'menu.pressupost', cap: 'economia.view', modul: 'caixa' },
-        { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria' },
-        { ruta: 'llista:subvencions', clau: 'ent.subvencions', cap: 'economia.view', modul: 'subvencions' },
+        { ruta: 'economia', clau: 'menu.resum_economic', cap: 'economia.view', modul: 'economia', icona: 'resum_economic' },
+        { ruta: 'llista:rebuts', clau: 'ent.rebuts', cap: 'economia.view', modul: 'economia', icona: 'rebuts' },
+        { ruta: 'remeses', clau: 'menu.remeses', cap: 'economia.view', modul: 'economia', icona: 'remeses' },
+        { ruta: 'llista:mandats', clau: 'ent.mandats', cap: 'economia.view', modul: 'economia', icona: 'mandats' },
+        { ruta: 'caixa', clau: 'menu.caixa', cap: 'economia.view', modul: 'caixa', icona: 'caixa' },
+        { ruta: 'pressupost', clau: 'menu.pressupost', cap: 'economia.view', modul: 'caixa', icona: 'pressupost' },
+        { ruta: 'llista:loteries', clau: 'ent.loteries', cap: 'economia.view', modul: 'loteria', icona: 'loteries' },
+        { ruta: 'llista:subvencions', clau: 'ent.subvencions', cap: 'economia.view', modul: 'subvencions', icona: 'subvencions' },
       ],
     },
     {
       grup: 'menu.societat',
+      peca: 4,
       entrades: [
-        { ruta: 'llista:activitats', clau: 'ent.activitats', cap: 'societat.view', modul: 'activitats' },
-        { ruta: 'comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats' },
-        { ruta: 'junta', clau: 'menu.junta', cap: 'societat.view', modul: 'junta' },
-        { ruta: 'llista:reunions', clau: 'ent.reunions', cap: 'societat.view', modul: 'junta' },
-        { ruta: 'llista:documents', clau: 'ent.documents', cap: 'societat.view', modul: 'documents' },
-        { ruta: 'llista:llicencies', clau: 'ent.llicencies', cap: 'socis.view', modul: 'llicencies' },
-        { ruta: 'llista:entitats_federades', clau: 'ent.entitats_federades', cap: 'socis.view', modul: 'entitats' },
-        { ruta: 'llista:carrecs_festa', clau: 'ent.carrecs_festa', cap: 'societat.view', modul: 'carrecs_festa' },
+        { ruta: 'llista:activitats', clau: 'ent.activitats', cap: 'societat.view', modul: 'activitats', icona: 'activitats' },
+        { ruta: 'comunicats', clau: 'menu.comunicats', cap: 'societat.view', modul: 'comunicats', icona: 'comunicats' },
+        { ruta: 'junta', clau: 'menu.junta', cap: 'societat.view', modul: 'junta', icona: 'junta' },
+        { ruta: 'llista:reunions', clau: 'ent.reunions', cap: 'societat.view', modul: 'junta', icona: 'reunions' },
+        { ruta: 'llista:documents', clau: 'ent.documents', cap: 'societat.view', modul: 'documents', icona: 'documents' },
+        { ruta: 'llista:llicencies', clau: 'ent.llicencies', cap: 'socis.view', modul: 'llicencies', icona: 'llicencies' },
+        { ruta: 'llista:entitats_federades', clau: 'ent.entitats_federades', cap: 'socis.view', modul: 'entitats', icona: 'entitats_federades' },
+        { ruta: 'llista:carrecs_festa', clau: 'ent.carrecs_festa', cap: 'societat.view', modul: 'carrecs_festa', icona: 'carrecs_festa' },
       ],
     },
     {
       grup: 'menu.documents',
+      peca: 5,
       entrades: [
-        { ruta: 'llistats', clau: 'menu.llistats', cap: '' },
-        { ruta: 'importa', clau: 'menu.importa', cap: 'persones.edit' },
+        { ruta: 'llistats', clau: 'menu.llistats', cap: '', icona: 'llistats' },
+        { ruta: 'importa', clau: 'menu.importa', cap: 'persones.edit', icona: 'importa' },
       ],
     },
-    { ruta: 'ajustos', clau: 'menu.ajustos', cap: '' },
+    { ruta: 'ajustos', clau: 'menu.ajustos', cap: '', icona: 'ajustos' },
   ];
+  const COLORS = ['blau', 'verd', 'groc', 'taronja', 'roig', 'lila'];
   const visible = (m: Entrada) => (!m.cap || !!app.estat?.usuari?.capacitats.includes(m.cap)) && (!m.modul || modul(m.modul));
   // Grups plegats (es recorda en este equip)
   let plegats = $state<string[]>((() => {
@@ -210,12 +218,12 @@
   <a class="salta" href="#contingut">{t('app.salta')}</a>
   <div class="marc" class:menu-obert={menuObert}>
     <header class="barra-mobil">
-      <button class="secundari" aria-expanded={menuObert} aria-controls="rail" onclick={() => (menuObert = !menuObert)}>{t('app.menu')}</button>
+      <button class="secundari" aria-expanded={menuObert} aria-controls="rail" onclick={() => (menuObert = !menuObert)}><Icona nom="menu" />{t('app.menu')}</button>
       <span class="entitat-mobil">{app.estat.entitat}</span>
     </header>
     <nav class="rail" id="rail" aria-label={t('app.menu')}>
       <div class="entitat">
-        <span class="marca">Compàs</span>
+        <span class="marca"><Icona peca="totes" mida={16} />Compàs</span>
         <strong>{app.estat.entitat}</strong>
       </div>
       {#each menu as m}
@@ -223,22 +231,22 @@
           {@const entrades = m.entrades.filter(visible)}
           {#if entrades.length}
             {@const obert = !plegats.includes(m.grup) || entrades.some((x) => x.ruta === seccio)}
-            <button class="grup" aria-expanded={obert} onclick={() => plega(m.grup)}>{t(m.grup)}</button>
+            <button class="grup" aria-expanded={obert} onclick={() => plega(m.grup)}><Icona peca={m.peca} mida={18} /><span>{t(m.grup)}</span></button>
             {#if obert}
               <ul>
                 {#each entrades as x}
-                  <li><a href={href(x.ruta)} aria-current={seccio === x.ruta ? 'page' : undefined}>{t(x.clau)}</a></li>
+                  <li><a href={href(x.ruta)} aria-current={seccio === x.ruta ? 'page' : undefined}><Icona nom={x.icona} color={COLORS[m.peca]} />{t(x.clau)}</a></li>
                 {/each}
               </ul>
             {/if}
           {/if}
         {:else if visible(m)}
-          <ul><li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{t(m.clau)}</a></li></ul>
+          <ul><li><a href={href(m.ruta)} aria-current={seccio === m.ruta ? 'page' : undefined}>{#if m.ruta === 'inici'}<Icona peca="totes" />{:else}<Icona nom={m.icona} color={m.ruta === 'ajustos' ? '' : 'blau'} />{/if}{t(m.clau)}</a></li></ul>
         {/if}
       {/each}
       <div class="peu-rail">
-        <a href={enllac('compte')} aria-current={seccio === 'compte' ? 'page' : undefined}>{app.estat.usuari.usuari}</a>
-        <button class="enllac" onclick={ix}>{t('app.ix')}</button>
+        <a href={enllac('compte')} aria-current={seccio === 'compte' ? 'page' : undefined}><Icona nom="compte" color="blau" />{app.estat.usuari.usuari}</a>
+        <button class="enllac" onclick={ix}><Icona nom="ix" mida={18} />{t('app.ix')}</button>
       </div>
     </nav>
     {#if menuObert}<button class="tel" aria-label={t('app.tanca_menu')} onclick={() => (menuObert = false)}></button>{/if}
@@ -246,7 +254,7 @@
       {#if ruta.nom !== 'imprimeix'}
         <div class="barra-dalt no-imprimeix">
           {#if ruta.nom !== 'inici'}
-            <button class="enllac arrere" onclick={() => history.back()}><span aria-hidden="true">←</span> {t('app.arrere')}</button>
+            <button class="enllac arrere" onclick={() => history.back()}><Icona nom="arrere" mida={18} />{t('app.arrere')}</button>
           {/if}
           {#if ruta.nom !== 'inici'}<CercaGlobal />{/if}
           <Ajuda clau={clauAjuda} />
@@ -299,6 +307,8 @@
   .sol { max-width: 640px; margin: 10vh auto; padding: 0 20px; }
   .marc { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: 100vh; }
   .rail {
+    /* Damunt del blau fosc, els colors del logotip un poc més clars perquè es vegen */
+    --c-blau: #7aa5ec; --c-verd: #6cc070; --c-groc: #f3bd3a; --c-taronja: #f5814f; --c-roig: #f06373; --c-lila: #b18ae0;
     background: var(--nit);
     color: #e9eef6;
     display: flex; flex-direction: column;
@@ -307,27 +317,28 @@
     overflow-y: auto;
   }
   .entitat { padding: 0 10px 22px; display: flex; flex-direction: column; gap: 4px; }
-  .marca { font-size: .875rem; color: #9fb0c8; }
+  .marca { font-size: .875rem; color: #9fb0c8; display: flex; align-items: center; gap: 7px; }
   .entitat strong { font-size: 1.0625rem; line-height: 1.3; }
   .rail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-  .rail a { display: block; color: inherit; text-decoration: none; padding: 10px 12px; border-radius: var(--radi-petit); border-left: 4px solid transparent; }
+  .rail a { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; padding: 10px 12px; border-radius: var(--radi-petit); border-left: 4px solid transparent; }
   .rail a:hover { background: var(--nit-2); }
   .rail a[aria-current='page'] { background: var(--nit-2); border-left-color: var(--focus); font-weight: 700; }
   .rail ul + ul { margin-top: 2px; }
   .grup {
     margin: 16px 0 4px; padding: 6px 12px; min-height: 36px; width: 100%; display: flex; justify-content: space-between; align-items: center;
-    background: none; border: 0; border-radius: var(--radi-petit); color: #9fb0c8; font-size: .875rem; font-weight: 400; text-align: left;
+    background: none; border: 0; border-radius: var(--radi-petit); color: #9fb0c8; font-size: .875rem; font-weight: 400; text-align: left; gap: 9px;
   }
+  .grup span { flex: 1; }
   .grup:hover { background: var(--nit-2); color: #fff; }
   .grup::after { content: '−'; font-size: 1rem; }
   .grup[aria-expanded='false']::after { content: '+'; }
   .peu-rail { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 0 0; border-top: 1px solid #ffffff22; }
   .peu-rail a { padding: 8px 10px; border-left: 0; }
-  .peu-rail button { color: #c9d4e4; margin-right: 10px; }
+  .peu-rail button { color: #c9d4e4; margin-right: 10px; display: inline-flex; align-items: center; gap: 6px; }
   main#contingut { padding: 32px clamp(16px, 4vw, 48px) 64px; max-width: 1180px; width: 100%; min-width: 0; outline: none; }
   .barra-mobil { display: none; }
   .barra-dalt { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; margin: -12px 0 24px; }
-  .arrere { color: var(--suau); text-decoration: none; padding: 8px 4px; margin-right: auto; }
+  .arrere { color: var(--suau); text-decoration: none; padding: 8px 4px; margin-right: auto; display: inline-flex; align-items: center; gap: 6px; }
   .arrere:hover { color: var(--tinta); }
 
   @media (max-width: 760px) {

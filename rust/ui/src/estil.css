@@ -26,6 +26,13 @@
   --radi-petit: 6px;
   --rail: 236px;
   --lletra: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  /* Els sis colors del logotip, un per secció (en les icones) */
+  --c-blau: #1d4f9c;
+  --c-verd: #2e7d32;
+  --c-groc: #e8a200;
+  --c-taronja: #e9551f;
+  --c-roig: #c41f30;
+  --c-lila: #6a3d9a;
   color-scheme: light;
 }
 
@@ -47,6 +54,12 @@
     --alerta-fons: #3a1614;
     --avis-fons: #33280b;
     --avis-tinta: #f3d58f;
+    --c-blau: #7aa5ec;
+    --c-verd: #6cc070;
+    --c-groc: #f3bd3a;
+    --c-taronja: #f5814f;
+    --c-roig: #f06373;
+    --c-lila: #b18ae0;
     color-scheme: dark;
   }
 }

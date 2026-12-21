@@ -4,12 +4,14 @@
   import { t } from '../lib/i18n.svelte';
   import { enllac } from '../lib/rutes.svelte';
   import { modul, pot } from '../lib/sessio.svelte';
+  import Icona from '../components/Icona.svelte';
 
   type Entrada = { href: string; clau: string; cap: string; modul?: string };
   const llista = (e: string, cap: string, m?: string): Entrada => ({ href: enllac('llista', { e }), clau: 'ent.' + e, cap, modul: m });
-  const grups: { titol: string; entrades: Entrada[] }[] = [
+  // peca: el color de la secció, com en el menú (la peça del logotip); icona: per als que no en tenen
+  const grups: { titol: string; peca?: number; icona?: string; entrades: Entrada[] }[] = [
     {
-      titol: 'ajustos.entitat',
+      titol: 'ajustos.entitat', peca: 4,
       entrades: [
         { href: enllac('configuracio'), clau: 'menu.configuracio', cap: 'config.manage' },
         llista('tipus_socis', 'socis.view'),
@@ -17,7 +19,7 @@
       ],
     },
     {
-      titol: 'ajustos.diners',
+      titol: 'ajustos.diners', peca: 3,
       entrades: [
         { href: enllac('config-economia'), clau: 'ajustos.config_economia', cap: 'economia.edit', modul: 'economia' },
         llista('tarifes', 'economia.view', 'economia'),
@@ -29,7 +31,7 @@
       ],
     },
     {
-      titol: 'menu.escola',
+      titol: 'menu.escola', peca: 1,
       entrades: [
         llista('cursos', 'escola.view', 'escola'),
         llista('assignatures', 'escola.view', 'escola'),
@@ -38,11 +40,11 @@
       ],
     },
     {
-      titol: 'ajustos.musica',
+      titol: 'ajustos.musica', peca: 2,
       entrades: [llista('tipus_obres', 'agrupacions.view', 'repertori')],
     },
     {
-      titol: 'app.administracio',
+      titol: 'app.administracio', icona: 'ajustos',
       entrades: [
         { href: enllac('usuaris'), clau: 'menu.usuaris', cap: 'usuaris.manage' },
         { href: enllac('copies'), clau: 'menu.copia', cap: 'copia.manage' },
@@ -61,7 +63,7 @@
     {@const es = g.entrades.filter(visible)}
     {#if es.length}
       <section class="superficie">
-        <h2>{t(g.titol)}</h2>
+        <h2>{#if g.peca !== undefined}<Icona peca={g.peca} />{:else}<Icona nom={g.icona} />{/if}{t(g.titol)}</h2>
         <ul>
           {#each es as e}<li><a href={e.href}>{t(e.clau)}</a><small>{t('ajustos.desc.' + e.clau.replace(/^(ent|menu|ajustos)\./, ''))}</small></li>{/each}
         </ul>
@@ -73,7 +75,7 @@
 <style>
   .intro { max-width: 70ch; }
   .grups { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 18px; align-items: start; }
-  h2 { margin: 0 0 10px; font-size: 1.125rem; }
+  h2 { margin: 0 0 10px; font-size: 1.125rem; display: flex; align-items: center; gap: 9px; }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   li { display: grid; gap: 1px; }
   li a { font-weight: 700; }
