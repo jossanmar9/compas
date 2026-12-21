@@ -8,6 +8,22 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
+## [3.2.1] - 2026-12-21
+
+### Millores
+- **La finestra ja no es queda parada** mentre Compàs treballa (generar rebuts, fer una còpia, obrir un llistat llarg…): les operacions es fan apart i la finestra continua responent.
+- **Android: un APK molt més menut** (`Compas-3.2.1-android-arm64.apk`) per a la majoria de mòbils i tauletes. L'APK de sempre continua disponible per als mòbils més vells.
+- **Seguretat:** SQLite actualitzat per una vulnerabilitat publicada (RUSTSEC-2026-0459).
+
+### Per a desenvolupar
+- El codi de l'app i de l'economia, dividit en fitxers més menuts per temes.
+- Svelte, Vite i el seu connector, actualitzats.
+- La web i els manuals en PDF es fan amb Python: el projecte ja no necessita PHP.
+- Les proves automàtiques comproven també el format del codi, les vulnerabilitats conegudes de les dependències, i obrin l'app i en recorren totes les pantalles amb el verificador d'accessibilitat.
+- Manifest per a publicar Compàs a winget (`eines/winget/`).
+
+*La ventana ya no se queda parada mientras Compàs trabaja, un APK de Android mucho más pequeño para la mayoría de móviles y SQLite actualizado por una vulnerabilidad publicada.*
+
 ## [3.2.0] - 2026-12-21
 
 ### Més fàcil i més accessible

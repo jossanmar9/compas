@@ -3,7 +3,8 @@
 que les captures dels manuals i passa axe-core (https://github.com/dequelabs/axe-core) per cada una.
 Ús: python3 eines/revisa-accessibilitat.py camí/a/axe.min.js [ca|es]
      (axe.min.js: npm pack axe-core i descomprimir-lo; cal l'app de desenvolupament, com per a captures.py)
-Escriu un resum per pantalla i torna 1 si hi ha errors greus o crítics.
+Escriu un resum per pantalla i torna 1 si hi ha errors greus o crítics, o si l'app no ha arribat a alguna pantalla
+(així també serveix de prova de fum: l'app s'obri amb dades i es pot recórrer sencera).
 Copyright (C) 2026 José Vicente Sanjuan. SPDX-License-Identifier: AGPL-3.0-or-later
 """
 import json
@@ -42,6 +43,7 @@ def main():
     shutil.rmtree(dades, ignore_errors=True)
     shutil.rmtree(buida, ignore_errors=True)
 
+    esperades = len(passos) + 2
     regles = defaultdict(lambda: {'impacte': '', 'ajuda': '', 'pantalles': [], 'llocs': set()})
     pantalles = 0
     for linia in eixida.read_text().splitlines() if eixida.exists() else []:
@@ -52,13 +54,16 @@ def main():
             g['impacte'], g['ajuda'] = e['impacte'], e['ajuda']
             g['pantalles'].append(r['ruta'] or '#/')
             g['llocs'].update(e['llocs'])
-    print(f'{pantalles} pantalles revisades')
+    print(f'{pantalles} pantalles revisades de {esperades}')
     for id_, g in sorted(regles.items(), key=lambda x: ['critical', 'serious', 'moderate', 'minor'].index(x[1]['impacte'] or 'minor')):
         print(f"\n[{g['impacte']}] {id_}: {g['ajuda']}  ({len(g['pantalles'])} pantalles)")
         for l in sorted(g['llocs'])[:12]:
             print('   ', l)
     greus = [k for k, g in regles.items() if g['impacte'] in ('critical', 'serious')]
-    sys.exit(1 if greus or not pantalles else 0)
+    falten = esperades - pantalles
+    if falten > 0:
+        print(f"\nL'app no ha arribat a {falten} de les {esperades} pantalles")
+    sys.exit(1 if greus or falten > 0 else 0)
 
 
 if __name__ == '__main__':

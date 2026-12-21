@@ -4,7 +4,7 @@ name: Rust
 on:
   push:
     branches: ['main', 'rust']
-    paths: ['rust/**', '.github/workflows/rust.yml']
+    paths: ['rust/**', 'eines/captures.py', 'eines/revisa-accessibilitat.py', 'eines/dades-prova/**', '.github/workflows/rust.yml']
   pull_request:
     paths: ['rust/**']
   workflow_dispatch:
@@ -46,6 +46,42 @@ jobs:
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
+
+  # Prova de fum i accessibilitat: obri l'app (de desenvolupament) en una pantalla virtual amb les entitats de prova,
+  # recorre totes les pantalles dels manuals i hi passa axe-core. Falla si l'app no arriba a alguna pantalla
+  # o si hi ha errors d'accessibilitat greus.
+  accessibilitat:
+    name: Prova de l'app i accessibilitat
+    needs: proves
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+          key: desenvolupament
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dependències
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev xvfb imagemagick locales
+          pip install --quiet pillow
+      - name: App de desenvolupament
+        run: |
+          cd rust/ui && npm ci && npm run build && cd ..
+          cargo build -p compas-app --features tauri/custom-protocol
+      - name: axe-core
+        run: |
+          cd "$RUNNER_TEMP" && npm pack --silent axe-core && tar xzf axe-core-*.tgz
+          echo "AXE=$RUNNER_TEMP/package/axe.min.js" >> "$GITHUB_ENV"
+      - name: Revisa en valencià
+        run: python3 eines/revisa-accessibilitat.py "$AXE" ca
+      - name: Revisa en castellà
+        run: python3 eines/revisa-accessibilitat.py "$AXE" es
 
   app:
     name: App (${{ matrix.nom }})
