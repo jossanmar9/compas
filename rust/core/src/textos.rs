@@ -1,4 +1,4 @@
-// Textos en valencià i castellà: els mateixos que la versió PHP (lang/*.json, fets amb eines/textos-rust.php)
+// Textos en valencià i castellà (lang/*.json: els comuns, que venen de la versió 2, i app-*.json, els de l'app)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use serde::Deserialize;
 use std::collections::HashMap;

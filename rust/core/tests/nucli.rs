@@ -251,7 +251,7 @@ fn permisos() {
 
 #[test]
 fn contrasenyes_compatibles_amb_php() {
-    // El resum comença per $2y$10$, com password_hash() de PHP (la prova amb PHP de veres és a rust/proves/compatibilitat.py)
+    // El resum comença per $2y$10$, com password_hash() de PHP
     let h = compas_core::hash_contrasenya("compas-prova").unwrap();
     assert!(h.starts_with("$2y$10$"));
     assert!(compas_core::verifica_contrasenya("compas-prova", &h));

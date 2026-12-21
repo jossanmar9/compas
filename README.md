@@ -171,13 +171,12 @@ Cada versió publicada porta els manuals en PDF.
 
 ## Per a desenvolupar
 
-Compàs 3 està fet en Rust (el nucli, amb SQLite) i Svelte (la interfície), dins d'una finestra de Tauri. El codi és a la carpeta [`rust/`](rust/); la versió 2 (PHP) es conserva a `app/`, `src/` i `launcher/` com a referència i per a les proves de compatibilitat de dades.
+Compàs 3 està fet en Rust (el nucli, amb SQLite) i Svelte (la interfície), dins d'una finestra de Tauri. El codi és a la carpeta [`rust/`](rust/). La versió 2 (PHP) està arxivada en la branca [`versio-2`](../../tree/versio-2).
 
 ```
 cd rust/ui && npm ci && npm run build        # la interfície
 cd .. && cargo run -p compas-app             # l'app
 cargo test -p compas-core                    # les proves del nucli
-python3 rust/proves/compatibilitat.py        # (des de l'arrel) les dades són les mateixes que les de la versió 2
 ```
 
 Més detalls a [arquitectura](docs/arquitectura.md) i a la [guia de contribució](CONTRIBUTING.md).

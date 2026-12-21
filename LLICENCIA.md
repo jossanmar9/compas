@@ -26,7 +26,7 @@ Compàs es distribueix **tal com és, sense cap garantia** (apartats 15 i 16 de 
 
 ## Components d'altres
 
-Compàs inclou o utilitza components d'altres, cadascun amb la seua llicència: PHP i SQLite (lliures), les tipografies de la web (llicència SIL Open Font) i, a Windows, el component WebView2 de Microsoft, que es redistribuïx amb la llicència de Microsoft.
+Compàs inclou o utilitza components d'altres, cadascun amb la seua llicència: Tauri, Svelte, SQLite i les biblioteques de Rust (lliures), les tipografies de la web (llicència SIL Open Font) i, a Windows, el component WebView2 de Microsoft, que es redistribuïx amb la llicència de Microsoft.
 
 ---
 
@@ -56,4 +56,4 @@ Compàs se distribuye **tal cual, sin ninguna garantía** (apartados 15 y 16 de 
 
 ## Componentes de terceros
 
-Compàs incluye o utiliza componentes de terceros, cada uno con su licencia: PHP y SQLite (libres), las tipografías de la web (licencia SIL Open Font) y, en Windows, el componente WebView2 de Microsoft, que se redistribuye con la licencia de Microsoft.
+Compàs incluye o utiliza componentes de terceros, cada uno con su licencia: Tauri, Svelte, SQLite y las bibliotecas de Rust (libres), las tipografías de la web (licencia SIL Open Font) y, en Windows, el componente WebView2 de Microsoft, que se redistribuye con la licencia de Microsoft.

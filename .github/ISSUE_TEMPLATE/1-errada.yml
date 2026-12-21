@@ -70,7 +70,7 @@ body:
         - "Linux (.rpm)"
         - "Linux (AppImage)"
         - "macOS (.dmg)"
-        - "Versió 2 (anterior / anterior)"
+        - "Android (.apk)"
         - "Codi font / Código fuente"
         - "No ho sé / No lo sé"
   - type: input

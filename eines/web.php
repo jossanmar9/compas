@@ -16,7 +16,7 @@ $formulari = 'https://forms.gle/qFcmkXbef3sCvywT8'; // enllaç al formulari de c
 $versio = getenv('COMPAS_VERSIO') ?: (preg_match('/^version = "([^"]+)"/m', file_get_contents($arrel . '/rust/Cargo.toml'), $m) ? $m[1] : '');
 
 $web = 'https://jossanmar9.github.io/compas/'; // adreça pública de la web (per a la imatge que es veu en compartir l'enllaç)
-// Captures de la galeria (eines/captures.py web, amb entitats grans inventades amb eines/entitat-gran.php: una societat musical, un club i una falla)
+// Captures de la galeria (eines/captures.py web, amb les entitats grans inventades de eines/dades-prova: una societat musical, un club i una falla)
 $captures = ['web-inici', 'web-persona', 'web-socis', 'web-alumne', 'web-horari', 'web-notes', 'web-agrupacio', 'web-repertori', 'web-economia',
     'web-rebuts', 'web-remesa', 'web-banc', 'web-pressupost', 'web-loteria', 'web-junta', 'web-llistat', 'web-copies',
     'web-club-inici', 'web-club', 'web-club-equip', 'web-activitat', 'web-club-socis', 'web-club-horari',
@@ -874,8 +874,8 @@ foreach (['', '/es', '/img/ca', '/img/es', '/pdf'] as $d) {
         mkdir($eixida . $d, 0775, true);
     }
 }
-copy($arrel . '/launcher/installador.png', $eixida . '/img/simbol.png');
-copy($arrel . '/launcher/installador.ico', $eixida . '/img/simbol.ico');
+copy($arrel . '/eines/logo/simbol.png', $eixida . '/img/simbol.png');
+copy($arrel . '/eines/logo/simbol.ico', $eixida . '/img/simbol.ico');
 copy(__DIR__ . '/web.css', $eixida . '/estil.css');
 // Tipografies lliures (SIL OFL) servides des de la mateixa web: cap petició a servidors de tercers
 if (!is_dir($eixida . '/fonts')) {

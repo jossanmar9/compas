@@ -22,10 +22,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: pdo_sqlite, mbstring, sodium
       - name: Dependències de Tauri (Linux)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
       - name: La versió de l'etiqueta és la del programa
@@ -46,8 +42,6 @@ jobs:
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo test --workspace
-      - name: Les dades són les mateixes que les de la versió anterior
-        run: python3 rust/proves/compatibilitat.py
 
   app:
     name: App (${{ matrix.nom }})

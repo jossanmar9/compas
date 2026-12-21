@@ -26,7 +26,7 @@ Compàs 3 està fet en Rust (el nucli) i Svelte (la interfície) dins de Tauri. 
 
 - Git, [Rust](https://rustup.rs) estable i Node 22.
 - A Linux, les biblioteques de Tauri: `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev`.
-- Per a les proves de compatibilitat amb la versió 2: PHP 8.3 amb `pdo_sqlite`, `mbstring` i `sodium`, i Python 3.10 o posterior.
+- Per a la web i els manuals en PDF: PHP 8.3 amb `mbstring` i `gd`, i Chrome o Chromium. Per a les captures: Python 3.10 o posterior amb Pillow.
 
 Fes un *fork* del repositori, clona'l i crea una branca:
 
@@ -38,7 +38,7 @@ cd .. && cargo run -p compas-app
 
 Per a provar-lo amb una carpeta de dades a banda, posa `COMPAS_DADES=/una/carpeta` abans de `cargo run`. Per a treballar en la interfície amb recàrrega automàtica, `npm run dev` a `rust/ui` i, en un altre terminal, `cargo run -p compas-app` a `rust/`.
 
-L'[arquitectura](docs/arquitectura.md) explica l'organització del codi: el nucli és a `rust/core/src`, la interfície a `rust/ui/src`, l'esquema a `src/schema.sql` i els textos propis de la versió 3 a `rust/core/lang/app-ca.json` i `app-es.json`.
+L'[arquitectura](docs/arquitectura.md) explica l'organització del codi: el nucli és a `rust/core/src`, la interfície a `rust/ui/src`, l'esquema a `rust/core/esquema.sql` i els textos propis de la versió 3 a `rust/core/lang/app-ca.json` i `app-es.json`.
 
 ## Executar les comprovacions
 
@@ -46,7 +46,6 @@ L'[arquitectura](docs/arquitectura.md) explica l'organització del codi: el nucl
 cd rust/ui && npm run check                                  # tipus de la interfície
 cd .. && cargo clippy --all-targets -- -D warnings           # avisos del nucli i l'app
 cargo test -p compas-core                                    # proves del nucli
-cd .. && python3 rust/proves/compatibilitat.py               # les dades són les mateixes que les de la versió 2
 ```
 
 Si canvies pantalles, torna a fer les captures dels manuals amb `python3 eines/captures.py` (només a Linux, amb Xvfb; vegeu les instruccions del fitxer). Si canvies la web, genera-la amb `php eines/web.php _site` i comprova les dues llengües i les pantalles menudes. La web i els PDF generats no es guarden a Git.
@@ -91,7 +90,7 @@ Compàs 3 está hecho en Rust (el núcleo) y Svelte (la interfaz) dentro de Taur
 
 - Git, [Rust](https://rustup.rs) estable y Node 22.
 - En Linux, las bibliotecas de Tauri: `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev`.
-- Para las pruebas de compatibilidad con la versión 2: PHP 8.3 con `pdo_sqlite`, `mbstring` y `sodium`, y Python 3.10 o posterior.
+- Para la web y los manuales en PDF: PHP 8.3 con `mbstring` y `gd`, y Chrome o Chromium. Para las capturas: Python 3.10 o posterior con Pillow.
 
 Haz un *fork* del repositorio, clónalo y crea una rama:
 
@@ -103,7 +102,7 @@ cd .. && cargo run -p compas-app
 
 Para probarlo con una carpeta de datos aparte, pon `COMPAS_DADES=/una/carpeta` antes de `cargo run`. Para trabajar en la interfaz con recarga automática, `npm run dev` en `rust/ui` y, en otro terminal, `cargo run -p compas-app` en `rust/`.
 
-La [arquitectura](docs/arquitectura.es.md) explica la organización del código: el núcleo está en `rust/core/src`, la interfaz en `rust/ui/src`, el esquema en `src/schema.sql` y los textos propios de la versión 3 en `rust/core/lang/app-ca.json` y `app-es.json`.
+La [arquitectura](docs/arquitectura.es.md) explica la organización del código: el núcleo está en `rust/core/src`, la interfaz en `rust/ui/src`, el esquema en `rust/core/esquema.sql` y los textos propios de la versión 3 en `rust/core/lang/app-ca.json` y `app-es.json`.
 
 ### Ejecutar las comprobaciones
 
@@ -111,7 +110,6 @@ La [arquitectura](docs/arquitectura.es.md) explica la organización del código:
 cd rust/ui && npm run check                                  # tipos de la interfaz
 cd .. && cargo clippy --all-targets -- -D warnings           # avisos del núcleo y la app
 cargo test -p compas-core                                    # pruebas del núcleo
-cd .. && python3 rust/proves/compatibilitat.py               # los datos son los mismos que los de la versión 2
 ```
 
 Si cambias pantallas, vuelve a hacer las capturas de los manuales con `python3 eines/captures.py` (solo en Linux, con Xvfb; ver las instrucciones del archivo). Si cambias la web, genérala con `php eines/web.php _site` y comprueba las dos lenguas y las pantallas pequeñas. La web y los PDF generados no se guardan en Git.

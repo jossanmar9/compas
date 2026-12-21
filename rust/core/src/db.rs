@@ -1,4 +1,4 @@
-// Base de dades: la mateixa SQLite que la versió PHP (src/schema.sql), perquè les dades es puguen passar d'una a l'altra
+// Base de dades SQLite: l'esquema és a esquema.sql (és el mateix de la versió 2, i per això les seues dades s'obrin sense convertir-les)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 use crate::error::Result;
 use regex::Regex;
@@ -8,7 +8,7 @@ use std::collections::HashSet;
 use std::path::Path;
 
 /// L'esquema és el de la versió PHP: les dues versions treballen amb la mateixa base de dades
-pub const ESQUEMA: &str = include_str!("../../../src/schema.sql");
+pub const ESQUEMA: &str = include_str!("../esquema.sql");
 
 pub fn obri(fitxer: &Path) -> Result<Connection> {
     let conn = Connection::open(fitxer)?;
@@ -65,7 +65,7 @@ fn actualitza_esquema(conn: &Connection) -> Result<()> {
     }
 }
 
-/// Les columnes de cada taula segons schema.sql: (taula, [(columna, definició)])
+/// Les columnes de cada taula segons esquema.sql: (taula, [(columna, definició)])
 pub fn columnes_esquema() -> Vec<(String, Vec<(String, String)>)> {
     let sense_comentaris: String = ESQUEMA
         .lines()

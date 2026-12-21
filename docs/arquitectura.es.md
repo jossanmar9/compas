@@ -9,15 +9,13 @@ Compàs 3 es un programa de escritorio hecho en **Rust** y **Svelte** dentro de 
 ```text
 rust/
   core/        el núcleo (compas-core): base de datos, reglas, permisos, documentos y textos. Sin interfaz.
-    lang/      ca.json y es.json (los textos, exportados de la versión 2 con eines/textos-rust.php) y app-*.json (los propios de la 3)
+    esquema.sql  el esquema de la base de datos
+    lang/      ca.json y es.json (los textos comunes, que vienen de la versión 2) y app-*.json (los de la app)
     tests/     pruebas del núcleo
   app/         la app de Tauri (compas-app): solo pasa las órdenes de la interfaz al núcleo
   ui/          la interfaz (Svelte 5 + TypeScript + Vite)
-  proves/      compatibilitat.py: la versión 2 (PHP) y la 3 abren los mismos datos y las mismas copias cifradas
-src/schema.sql el esquema de la base de datos, compartido con la versión 2
-eines/         capturas de los manuales (captures.py), PDF (pdf.sh), web (web.php) y entidad grande de prueba
+eines/         capturas de los manuales (captures.py, con las entidades de prueba de dades-prova/), PDF (pdf.sh), web (web.php) y logotipo (logo/)
 docs/          manuales, guías y capturas (imatges/)
-app/ src/ launcher/  la versión 2 (PHP), que se conserva para las pruebas de compatibilidad
 ```
 
 ## El núcleo (`rust/core`)
@@ -62,7 +60,7 @@ Cada orden de Tauri (`#[tauri::command]`) bloquea el `Compas` (un `Mutex`), llam
 
 ## Modelo de datos
 
-SQLite, en un solo archivo `compas.db`. El esquema es `src/schema.sql`, el mismo de la versión 2, así que las dos versiones abren los mismos datos; la 3 añade lo que necesita (por ejemplo, la tabla `pressupostos`).
+SQLite, en un solo archivo `compas.db`. El esquema es `rust/core/esquema.sql`, el mismo de la versión 2 (archivada en la rama `versio-2`), así que los datos de la 2 se abren sin convertirlos; la 3 añade lo que necesita (por ejemplo, la tabla `pressupostos`).
 
 - **Personas** es la tabla central: socios, alumnos, profesores, miembros, tutorías, mandatos, recibos, cesiones… apuntan a ella con `persona_id`.
 - Nada con historial se borra: las bajas cambian el estado y ponen la fecha.
@@ -81,13 +79,12 @@ SQLite, en un solo archivo `compas.db`. El esquema es `src/schema.sql`, el mismo
 ## Pruebas
 
 - `cargo test -p compas-core`: pruebas del núcleo (personas, socios, escuela, economía, remesas, banco, presupuesto, protección de datos, importación, documentos…).
-- `python3 rust/proves/compatibilitat.py`: la versión 2 y la 3 abren los mismos datos, hacen los mismos documentos y CSV y leen las mismas copias cifradas.
 - `npm run check` en `rust/ui`: tipos de la interfaz.
 - GitHub Actions (`rust.yml`) lo pasa todo y compila la app para Windows, Linux y macOS; `publica.yml` hace los paquetes cuando se sube una etiqueta.
 
 ## Añadir una entidad sencilla
 
-1. La tabla en `src/schema.sql`.
+1. La tabla en `rust/core/esquema.sql`.
 2. La definición en `rust/core/src/` (con `Entitat::nova` y `camp(...)`) y añadirla a `entitats()`.
 3. La entrada en el menú (`rust/ui/src/App.svelte`) o en Listas y opciones (`Ajustos.svelte`).
 4. Los textos en `rust/core/lang/app-ca.json` y `app-es.json` (`ent.*`, `ent1.*`, `camp.*`) y la ayuda de la pantalla (`ajuda_pant.e.<entitat>`).

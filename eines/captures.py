@@ -2,12 +2,12 @@
 """
 Genera les captures de pantalla dels manuals i de la web (docs/imatges/ca i docs/imatges/es) amb l'app de Compàs 3.
 
-Prepara unes entitats grans inventades (eines/entitat-gran.php, amb PHP), obri l'app de desenvolupament en una
+Agafa unes entitats grans inventades (eines/dades-prova), obri l'app de desenvolupament en una
 pantalla virtual (Xvfb) i li passa la llista de pantalles (COMPAS_CAPTURES): l'app hi va una per una, fa el que cal
 (escriure en el cercador, obrir l'ajuda, ressaltar un botó en taronja…) i en guarda la imatge. Després es retallen
 i es guarden en WebP.
 
-Només funciona en Linux. Requisits: PHP 8.1+ (pdo_sqlite, mbstring), Xvfb, ImageMagick (import), Python 3 amb Pillow,
+Només funciona en Linux. Requisits: Xvfb, ImageMagick (import), Python 3 amb Pillow,
 i l'app compilada en mode de desenvolupament:
     cd rust/ui && npm run build && cd .. && cargo build -p compas-app --features tauri/custom-protocol
 Ús (des de l'arrel del repositori):
@@ -22,19 +22,16 @@ perquè el repositori no cresca a cada versió.
 
 © 2026 José Vicente Sanjuan · SPDX-License-Identifier: AGPL-3.0-or-later
 """
-import http.cookiejar
 import json
+import lzma
 import os
 import re
 import shutil
-import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -109,12 +106,6 @@ def retalla_buit(im: Image.Image, marge: int = 40) -> Image.Image:
     return im.crop((0, 0, im.width, baix)) if baix < im.height - 10 else im
 
 
-def port_lliure() -> int:
-    with socket.socket() as s:
-        s.bind(('127.0.0.1', 0))
-        return s.getsockname()[1]
-
-
 def logo(desti: Path, inicials: str, fons: str, or_: str) -> None:
     """Un logotip inventat per a l'entitat d'exemple"""
     im = Image.new('RGBA', (400, 400), (0, 0, 0, 0))
@@ -132,30 +123,9 @@ def logo(desti: Path, inicials: str, fons: str, or_: str) -> None:
 
 
 def entitat(idioma: str, tipus: str = 'societat_musical', nom: str = 'Compàs') -> Path:
-    """Una carpeta de dades amb una entitat gran inventada (feta amb la versió PHP i eines/entitat-gran.php)"""
+    """Una carpeta de dades amb una entitat gran inventada (eines/dades-prova: fetes amb la versió 2 i guardades)"""
     dades = Path(tempfile.mkdtemp(prefix=f'compas-captures-{idioma}-'))
-    port = port_lliure()
-    entorn = dict(os.environ, COMPAS_DADES=str(dades), COMPAS_TOKEN='captures')
-    srv = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', '-t', 'app', 'app/index.php'], cwd=ARREL, env=entorn,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        url = f'http://127.0.0.1:{port}/'
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(url, timeout=1).read()
-                break
-            except OSError:
-                time.sleep(0.1)
-        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-        h = op.open(url).read().decode()
-        csrf = re.search(r'name="_csrf" value="([^"]+)"', h).group(1)
-        op.open(url, urllib.parse.urlencode(dict(_csrf=csrf, societat_nom=nom, tipus_entitat=tipus, idioma=idioma, usuari=USUARI,
-                                                 contrasenya=CONTRASENYA, contrasenya2=CONTRASENYA, usuari2='secretaria',
-                                                 contrasenya_b='contrasenya2', contrasenya_b2='contrasenya2', accepta_avis='1')).encode()).read()
-    finally:
-        srv.terminate()
-        srv.wait()
-    subprocess.run(['php', str(ARREL / 'eines' / 'entitat-gran.php')], env=entorn, check=True, stdout=subprocess.DEVNULL)
+    (dades / 'compas.db').write_bytes(lzma.decompress((ARREL / 'eines' / 'dades-prova' / f'{idioma}-{tipus}.db.xz').read_bytes()))
     if tipus == 'societat_musical':
         logo(dades / 'logo.png', 'UM', '#14284b', '#e8a33d')
     externa = dades / 'usb'

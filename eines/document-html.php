@@ -9,7 +9,8 @@ if ($argc < 3) {
     fwrite(STDERR, "Ús: php eines/document-html.php entrada.md eixida.html\n");
     exit(1);
 }
-require dirname(__DIR__) . '/src/bootstrap.php';
+require __DIR__ . '/markdown.php';
+$arrel = dirname(__DIR__);
 
 $md = file_get_contents($argv[1]);
 if ($md === false) {
@@ -39,8 +40,8 @@ $cos = markdown_simple(preg_replace('/^# .*\R/', '', $md, 1), function (string $
 $castella = (bool)preg_match('/usuario|instalacion|administracion|\.es\.md$/', basename($argv[1]));
 $lema = $castella ? 'Gestión libre para asociaciones' : 'Gestió lliure per a associacions';
 $versio = ($castella ? 'Versión ' : 'Versió ') . (getenv('COMPAS_VERSIO')
-    ?: (preg_match('/^version = "([^"]+)"/m', (string)file_get_contents(dirname(__DIR__) . '/rust/Cargo.toml'), $mv) ? $mv[1] : COMPAS_VERSIO));
-$logo = 'data:image/png;base64,' . base64_encode(file_get_contents(ARREL_DIR . '/app/assets/logo.png'));
+    ?: (preg_match('/^version = "([^"]+)"/m', (string)file_get_contents($arrel . '/rust/Cargo.toml'), $mv) ? $mv[1] : ''));
+$logo = 'data:image/png;base64,' . base64_encode(file_get_contents($arrel . '/docs/imatges/logo-compas.png'));
 
 // En imprimir no hi ha desplaçament: les imatges no poden tindre càrrega diferida
 $cos = str_replace(' loading="lazy"', '', $cos);
