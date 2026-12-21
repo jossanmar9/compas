@@ -1,0 +1,31 @@
+// Les ordres que la interfície demana al nucli, per temes
+// SPDX-License-Identifier: AGPL-3.0-or-later
+pub(crate) mod associacio;
+pub(crate) mod configuracio;
+pub(crate) mod copies;
+pub(crate) mod dades;
+pub(crate) mod desenvolupament;
+pub(crate) mod economia;
+pub(crate) mod entitats;
+pub(crate) mod escola;
+pub(crate) mod fitxers;
+pub(crate) mod importacio;
+pub(crate) mod informes;
+pub(crate) mod persones;
+pub(crate) mod sessio;
+pub(crate) mod usuaris;
+
+pub(crate) use associacio::*;
+pub(crate) use configuracio::*;
+pub(crate) use copies::*;
+pub(crate) use dades::*;
+pub(crate) use desenvolupament::*;
+pub(crate) use economia::*;
+pub(crate) use entitats::*;
+pub(crate) use escola::*;
+pub(crate) use fitxers::*;
+pub(crate) use importacio::*;
+pub(crate) use informes::*;
+pub(crate) use persones::*;
+pub(crate) use sessio::*;
+pub(crate) use usuaris::*;
