@@ -37,6 +37,9 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.assets[].name' | grep -q -- '-android.apk$'; then
             echo "COMPAS_ANDROID=1" >> "$GITHUB_ENV"
           fi
+          if gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.assets[].name' | grep -q -- '-android-arm64.apk$'; then
+            echo "COMPAS_ANDROID_ARM64=1" >> "$GITHUB_ENV"
+          fi
       # Els manuals en PDF no van en la web: s'enllacen els de l'última versió publicada
       - name: Genera la web
         run: python3 eines/web.py _site

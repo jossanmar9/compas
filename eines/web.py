@@ -56,7 +56,10 @@ PLANTILLA = """<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{base}img/simbol.ico">
-<link rel="alternate" hreflang="{t[altre]}" href="{t[altre_url]}">
+<link rel="canonical" href="{urlPagina}">
+<link rel="alternate" hreflang="ca" href="{web}">
+<link rel="alternate" hreflang="es" href="{web}es/">
+<link rel="alternate" hreflang="x-default" href="{web}">
 <link rel="preload" href="{base}fonts/atkinson-hyperlegible-regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="{base}fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{base}estil.css">
@@ -163,7 +166,7 @@ PLANTILLA = """<!doctype html>
 </section>
 </main>
 
-<div class="baixa-fixa" hidden><a class="boto" href="#comencar">{t[download]}</a></div>
+<aside class="baixa-fixa" aria-label="{t[download]}" hidden><a class="boto" href="#comencar">{t[download]}</a></aside>
 
 <footer class="peu">
   <div class="peu-dins">
@@ -193,7 +196,7 @@ PLANTILLA = """<!doctype html>
 (() => {{
   const img = document.getElementById('captura');
   const pestanyes = [...document.querySelectorAll('.pestanyes [role="tab"]')];
-  let botons = [...document.querySelector('.miniatures:not([hidden])').querySelectorAll('button')];
+  let botons = [...document.querySelector('.panell-galeria:not([hidden])').querySelectorAll('button')];
   let actual = 0;
   const mostra = i => {{
     actual = (i + botons.length) % botons.length;
@@ -255,6 +258,7 @@ PLANTILLA = """<!doctype html>
 
 def pagina(t: dict, l: str, base: str, versio: str) -> str:
     android = bool(os.environ.get('COMPAS_ANDROID'))
+    arm64 = bool(os.environ.get('COMPAS_ANDROID_ARM64'))
     descarrega = REPO + '/releases/latest'
     qui = ''.join(f'<p>{e(p)}</p>' for p in t['qui'])
     enllac_correu = f'<a href="mailto:{e(CORREU)}">{e(CORREU)}</a>'
@@ -262,13 +266,18 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
     # Cada tipus d'entitat amb un dels colors dels cercles del logotip
     tipus = ''.join(f'<li class="c{i % 6 + 1}" title="{e(x[2])}"><span class="punt" aria-hidden="true"></span>{e(x[1])}</li>' for i, x in enumerate(t['tipus']))
     filo = ''.join(f'<li>{e(x)}</li>' for x in t['filo'])
-    arees = ''.join(f'<article class="area"><h3>{e(x[1])}</h3><p>{e(x[2])}</p></article>' for x in t['areas'])
+    arees = ''.join(f'<article class="area"><h3>{e(x[0])}</h3><p>{e(x[1])}</p></article>' for x in t['areas'])
     moduls = ''.join(f'<div class="modul"><dt>{e(x[0])}</dt><dd>{e(x[1])}</dd></div>' for x in t['moduls'])
     d = lambda f: descarrega + '/download/' + f.replace('%s', e(versio))  # noqa: E731
     downloads = (f'<article><h3>Windows 10 / 11</h3><a href="{d("Compas-%s-windows.exe")}">{e(t["installer"])} <small>{e(t["installer_nota"])}</small></a></article>'
                  f'<article><h3>Linux</h3><a href="{d("compas_%s_amd64.deb")}">.deb <small>{e(t["deb"])}</small></a><a href="{d("compas-%s.x86_64.rpm")}">.rpm <small>{e(t["rpm"])}</small></a><a href="{d("Compas-%s-linux-x86_64.AppImage")}">AppImage <small>{e(t["appimage"])}</small></a></article>'
                  f'<article><h3>macOS</h3><a href="{d("Compas-%s-macos.dmg")}">.dmg <small>{e(t["mac"])}</small></a></article>'
-                 + (f'<article><h3>Android</h3><a href="{d("Compas-%s-android.apk")}">.apk <small>{e(t["android"])}</small></a></article>' if android else ''))
+                 + ('<article><h3>Android</h3>'
+                    # Si la versió té l'APK menut (només arm64), és el principal; l'universal queda per als mòbils vells
+                    + (f'<a href="{d("Compas-%s-android-arm64.apk")}">.apk <small>{e(t["android"])}</small></a>'
+                       f'<a href="{d("Compas-%s-android.apk")}">.apk <small>{e(t["android_tots"])}</small></a>' if arm64
+                       else f'<a href="{d("Compas-%s-android.apk")}">.apk <small>{e(t["android"])}</small></a>')
+                    + '</article>' if android else ''))
     compartir = WEB + ('img/es/' if l == 'es' else 'img/ca/') + 'web-compartir.png'
     url_pagina = WEB + ('es/' if l == 'es' else '')
     passos = ''.join(f'<li><h3>{e(nom)}</h3><p>{text}</p></li>' for nom, text in t['passos'])
@@ -280,8 +289,8 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
         for i, f in enumerate(t['comptes']))
     faq = ''.join(f'<details><summary>{e(f[0])}</summary><p>{e(f[1])}</p></details>' for f in t['faq'])
     guia = REPO + '/blob/main/docs/' + ('guia-instalacion.md#si-windows-avisa' if l == 'es' else 'guia-installacio.md#si-windows-avisa')
-    # Els PDF es generen en publicar la web (web.yml); si no hi són, s'enllacen els de l'última versió de GitHub
-    pdf = lambda f: base + 'pdf/' + f if (ARREL / 'docs' / 'pdf' / f).is_file() else REPO + '/releases/latest/download/' + f  # noqa: E731
+    # Els manuals en PDF no es copien a la web: s'enllacen els de l'última versió publicada
+    pdf = lambda f: REPO + '/releases/latest/download/' + f  # noqa: E731
     docs = ''.join(f'<li><a href="{e(pdf(x[0]))}">{e(x[1])}</a> <span class="pes">PDF</span><p>{e(x[2])}</p></li>' for x in t['docs'])
     # Galeria: una pestanya per tipus d'entitat, cadascuna amb les seues miniatures
     pestanyes, miniatures = '', ''
@@ -289,16 +298,16 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
     for g, (_icona, nom_tipus, fotos) in enumerate(t['galeries']):
         pestanyes += (f'<button type="button" role="tab" id="pest-{g}" aria-controls="mini-{g}" aria-selected="{"true" if g == 0 else "false"}"'
                       + ('' if g == 0 else ' tabindex="-1"') + f'>{e(nom_tipus)}</button>')
-        miniatures += f'<ul class="miniatures" role="tabpanel" id="mini-{g}" aria-labelledby="pest-{g}"' + ('' if g == 0 else ' hidden') + '>'
+        miniatures += f'<div class="panell-galeria" role="tabpanel" id="mini-{g}" aria-labelledby="pest-{g}"' + ('' if g == 0 else ' hidden') + '><ul class="miniatures">'
         for i, (c, etiqueta) in enumerate(fotos):
             src = base + 'img/' + l + '/' + c + '.webp'
             miniatures += (f'<li><button type="button" data-src="{e(src)}" data-peu="{e(t["captures"][c])}"' + (' aria-current="true"' if g == 0 and i == 0 else '')
                            + f' aria-label="{e(etiqueta + ": " + t["captures"][c])}"><img src="{e(src)}" alt="" loading="lazy"><span>{e(etiqueta)}</span></button></li>')
-        miniatures += '</ul>'
+        miniatures += '</ul></div>'
     versio_text = t['versio'].replace('%s', versio) if versio else ''
     versio_hero = t['versio_hero_android' if android else 'versio_hero'].replace('%s', versio) if versio else ''
     return PLANTILLA.format(
-        t=t, l=l, base=base, repo=REPO, correu=CORREU, descarrega=descarrega, qui=qui, contacte=contacte, tipus=tipus, filo=filo,
+        t=t, l=l, base=base, web=WEB, repo=REPO, correu=CORREU, descarrega=descarrega, qui=qui, contacte=contacte, tipus=tipus, filo=filo,
         arees=arees, moduls=moduls, downloads=downloads, compartir=compartir, urlPagina=url_pagina, passos=passos, req=req,
         comptesCap=comptes_cap, comptes=comptes, faq=faq, guia=guia, docs=docs, pestanyes=pestanyes, miniatures=miniatures,
         primera=primera, peu_primera=t['captures'][primera], versioText=versio_text, versioHero=versio_hero, any=datetime.date.today().year)
@@ -319,7 +328,7 @@ def main():
     eixida = Path(sys.argv[1] if len(sys.argv) > 1 else ARREL / '_site')
     textos = json.loads((EINES / 'web-textos.json').read_text())
     versio = versio_programa()
-    for d in ('', 'es', 'img/ca', 'img/es', 'pdf', 'fonts'):
+    for d in ('', 'es', 'img/ca', 'img/es', 'fonts'):
         (eixida / d).mkdir(parents=True, exist_ok=True)
     shutil.copy(EINES / 'logo' / 'simbol.png', eixida / 'img' / 'simbol.png')
     shutil.copy(EINES / 'logo' / 'simbol.ico', eixida / 'img' / 'simbol.ico')
@@ -331,8 +340,6 @@ def main():
         for c in CAPTURES:
             shutil.copy(ARREL / 'docs' / 'imatges' / l / f'{c}.webp', eixida / 'img' / l / f'{c}.webp')
         shutil.copy(ARREL / 'docs' / 'imatges' / l / 'web-compartir.png', eixida / 'img' / l / 'web-compartir.png')
-    for f in sorted((ARREL / 'docs' / 'pdf').glob('*.pdf')) if (ARREL / 'docs' / 'pdf').is_dir() else []:
-        shutil.copy(f, eixida / 'pdf' / f.name)
     (eixida / 'index.html').write_text(pestanya_nova(pagina(textos['ca'], 'ca', '', versio)))
     (eixida / 'es' / 'index.html').write_text(pestanya_nova(pagina(textos['es'], 'es', '../', versio)))
     (eixida / '.nojekyll').write_text('')
