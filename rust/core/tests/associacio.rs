@@ -422,3 +422,16 @@ fn subvencions_activitats_i_llicencies() {
     // Comunicats: només de lectura
     assert!(c.desa_fila("comunicats", None, &v(json!({"assumpte": "x"}))).is_err());
 }
+
+#[test]
+fn altra_associacio_amb_noms_neutres_i_apartats_basics() {
+    let c = nou("altra_associacio");
+    assert_eq!(c.tipus_entitat(), "altra_associacio");
+    // Els noms neutres (com una associació cultural), no els de la societat musical
+    assert_eq!(c.t("menu.instruments"), "Material");
+    let moduls = c.moduls().unwrap();
+    let actiu = |m: &str| moduls.iter().find(|x| x.clau == m).map(|x| x.actiu);
+    assert_eq!(actiu("escola"), Some(false));
+    assert_eq!(actiu("loteria"), Some(false));
+    assert_eq!(actiu("activitats"), Some(true));
+}

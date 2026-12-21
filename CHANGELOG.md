@@ -8,6 +8,16 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
+## [3.2.2] - 2026-12-21
+
+### Novetats
+- **Nou tipus d'entitat: «Altra associació»**, per a les que no són cap de les altres (associacions de veïns, confraries, comissions de festes, de jubilats…). Té els noms neutres i els apartats bàsics; la resta s'activen a Configuració.
+
+### Web
+- Disseny nou: el tauler d'anuncis del local, amb els papers clavats amb xinxetes dels colors del logotip.
+
+*Nuevo tipo de entidad «Otra asociación», para las que no son ninguna de las demás, y diseño nuevo de la web.*
+
 ## [3.2.1] - 2026-12-21
 
 ### Millores

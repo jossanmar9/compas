@@ -24,7 +24,7 @@ Compàs es un programa para llevar una asociación: socios y cuotas, remesas al 
 
 Soy José Vicente Sanjuan. Fui seis años presidente de la Societat Musical de Massalfassar, y en todo ese tiempo eché de menos un programa para llevar la sociedad que fuera sencillo y que no costara dinero: la mayoría de las bandas van muy justas, y los programas de gestión no son baratos.
 
-No sé programar, pero sigo de cerca lo que pasa con la inteligencia artificial, y probé a hacer con ella el programa que me habría gustado tener. Primero fue para sociedades musicales; ahora también lo pueden usar clubes deportivos, collas, muixerangues, colles castelleres, asociaciones culturales, AMPA y AFA, fallas, gaiatas, hogueras, comparsas, peñas y federaciones.
+No sé programar, pero sigo de cerca lo que pasa con la inteligencia artificial, y probé a hacer con ella el programa que me habría gustado tener. Primero fue para sociedades musicales; ahora también lo pueden usar clubes deportivos, collas, muixerangues, colles castelleres, asociaciones culturales, AMPA y AFA, fallas, gaiatas, hogueras, comparsas, peñas, federaciones y cualquier otra asociación.
 
 Hay unas cuantas cosas que he querido desde el principio:
 
@@ -73,6 +73,7 @@ Compàs hace recibos, no facturas: las facturas se tienen que hacer con un progr
 | Comparsa | Escuadras, cargos de fiesta, trajes | Enero |
 | Peña | Cuotas, lotería, salidas | Enero |
 | Federación | Entidades federadas con representante y cuota anual | Enero |
+| Otra asociación | Para cualquier otra entidad (vecinos, cofradías, comisiones de fiestas, jubilados…): los apartados básicos, y activas los que necesites | Enero |
 
 </details>
 

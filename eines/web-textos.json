@@ -76,6 +76,11 @@
         "🏢",
         "Federacions",
         "Entitats federades amb el representant, la quota anual i els seus rebuts."
+      ],
+      [
+        "",
+        "Altres associacions",
+        "Veïns, confraries, comissions de festes, jubilats… amb els apartats que necessiteu."
       ]
     ],
     "versio": "Versió %s. Gratuït i lliure.",
@@ -169,7 +174,7 @@
     "faq": [
       [
         "Serveix per a la nostra entitat?",
-        "Compàs té tipus per a societats musicals, clubs esportius, colles, associacions culturals, AMPA, falles, gaiates, fogueres, comparses, penyes i federacions. Si la vostra no és cap d'estes, trieu la que més s'hi assemble i activeu o desactiveu els apartats que necessiteu."
+        "Compàs té tipus per a societats musicals, clubs esportius, colles, associacions culturals, AMPA, falles, gaiates, fogueres, comparses, penyes i federacions. Si la vostra no és cap d'estes (veïns, confraries, comissions de festes, jubilats…), trieu «Altra associació»: porta els apartats bàsics i activeu els que necessiteu."
       ],
       [
         "Ho podrà fer servir qui no sap d'informàtica?",
@@ -735,6 +740,11 @@
         "🏢",
         "Federaciones",
         "Entidades federadas con el representante, la cuota anual y sus recibos."
+      ],
+      [
+        "",
+        "Otras asociaciones",
+        "Vecinos, cofradías, comisiones de fiestas, jubilados… con los apartados que necesitéis."
       ]
     ],
     "versio": "Versión %s. Gratuito y libre.",
@@ -828,7 +838,7 @@
     "faq": [
       [
         "¿Sirve para nuestra entidad?",
-        "Compàs tiene tipos para sociedades musicales, clubes deportivos, collas, asociaciones culturales, AMPA, fallas, gaiatas, fogueres, comparsas, peñas y federaciones. Si la vuestra no es ninguna de estas, elegid la que más se parezca y activad o desactivad los apartados que necesitéis."
+        "Compàs tiene tipos para sociedades musicales, clubes deportivos, collas, asociaciones culturales, AMPA, fallas, gaiatas, fogueres, comparsas, peñas y federaciones. Si la vuestra no es ninguna de estas (vecinos, cofradías, comisiones de fiestas, jubilados…), elegid «Otra asociación»: trae los apartados básicos y activad los que necesitéis."
       ],
       [
         "¿Lo podrá usar quien no sabe de informática?",

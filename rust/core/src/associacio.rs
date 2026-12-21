@@ -74,7 +74,7 @@ const TIPUS_ACTIVITATS: [&str; 8] = [
 ];
 const ESTATS_ACTIVITAT: [&str; 4] = ["inscripcio_oberta", "inscripcio_tancada", "realitzada", "anullada"];
 /// Tipus d'agrupació de cada tipus d'entitat
-const TIPUS_AGRUPACIO: [(&str, &[&str]); 6] = [
+const TIPUS_AGRUPACIO: [(&str, &[&str]); 7] = [
     (
         "societat_musical",
         &["banda", "banda_juvenil", "coral", "orquestra", "cambra", "altra"],
@@ -84,6 +84,7 @@ const TIPUS_AGRUPACIO: [(&str, &[&str]); 6] = [
     ("associacio_cultural", &["grup", "seccio", "coral", "altra"]),
     ("ampa", &["comissio", "grup", "altra"]),
     ("comparsa", &["esquadra", "seccio", "comissio", "altra"]),
+    ("altra_associacio", &["grup", "seccio", "comissio", "altra"]),
 ];
 
 fn persona() -> crate::entitats::Camp {

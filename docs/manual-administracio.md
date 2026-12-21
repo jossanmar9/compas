@@ -21,7 +21,7 @@ La primera vegada que s'obri Compàs ix la pantalla de benvinguda. Hi ha quatre 
 **C. Començar de zero.**
 
 1. Escriu el **nom de l'entitat**.
-2. Tria el **tipus d'entitat**: societat musical, club esportiu, colla, muixeranga, colla castellera, associació cultural, AMPA, falla, gaiata, foguera, comparsa, penya o federació. Compàs hi adapta els noms (socis, fallers i falleres, esportistes, equips…), els apartats que activa, el mes en què comença l'exercici i les categories d'edat. Tot es pot canviar després.
+2. Tria el **tipus d'entitat**: societat musical, club esportiu, colla, muixeranga, colla castellera, associació cultural, AMPA, falla, gaiata, foguera, comparsa, penya, federació o **altra associació**, si la vostra no és cap d'estes (té els apartats bàsics i activeu els que necessiteu). Compàs hi adapta els noms (socis, fallers i falleres, esportistes, equips…), els apartats que activa, el mes en què comença l'exercici i les categories d'edat. Tot es pot canviar després.
 3. Tria l'**idioma** (dalt a la dreta).
 4. Crea l'**usuari administrador** i la contrasenya (almenys 8 caràcters).
 5. Llig l'**avís de responsabilitat** i marca que l'acceptes.

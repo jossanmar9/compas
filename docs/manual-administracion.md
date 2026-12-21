@@ -21,7 +21,7 @@ La primera vez que se abre Compàs sale la pantalla de bienvenida. Hay cuatro ca
 **C. Empezar de cero.**
 
 1. Escribe el **nombre de la entidad**.
-2. Elige el **tipo de entidad**: sociedad musical, club deportivo, colla, muixeranga, colla castellera, asociación cultural, AMPA, falla, gaiata, hoguera, comparsa, peña o federación. Compàs adapta los nombres (socios, falleros y falleras, deportistas, equipos…), los apartados que activa, el mes en que empieza el ejercicio y las categorías de edad. Todo se puede cambiar después.
+2. Elige el **tipo de entidad**: sociedad musical, club deportivo, colla, muixeranga, colla castellera, asociación cultural, AMPA, falla, gaiata, hoguera, comparsa, peña, federación u **otra asociación**, si la vuestra no es ninguna de estas (tiene los apartados básicos y activáis los que necesitéis). Compàs adapta los nombres (socios, falleros y falleras, deportistas, equipos…), los apartados que activa, el mes en que empieza el ejercicio y las categorías de edad. Todo se puede cambiar después.
 3. Elige el **idioma** (arriba a la derecha).
 4. Crea el **usuario administrador** y la contraseña (al menos 8 caracteres).
 5. Lee el **aviso de responsabilidad** y marca que lo aceptas.

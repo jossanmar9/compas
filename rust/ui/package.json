@@ -1,6 +1,6 @@
 {
   "name": "compas-ui",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "Interfície de Compàs (Tauri)",
   "scripts": {
     "dev": "vite",
