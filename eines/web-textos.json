@@ -8,8 +8,8 @@
     "titol": "Compàs: gestió lliure per a associacions",
     "descripcio": "Programa lliure i gratuït per a portar una associació: socis, quotes, rebuts, escola i caixa. Sense núvol, per a Windows, Linux, macOS i Android.",
     "lema": "Gestió lliure per a associacions",
-    "hero": "Sis peces. Una associació.",
-    "hero_text": "Persones, quotes, economia, activitats, junta i escola: cada peça de Compàs fa una feina, i juntes porten la secretaria i la tresoreria de l'entitat. S'instal·la en l'ordinador o en el mòbil, funciona sense Internet i és gratuït.",
+    "hero": "Tot el que penja del suro, en un sol programa.",
+    "hero_text": "Convocatòries, rebuts, inscripcions i loteria. Compàs porta la secretaria i la tresoreria de qualsevol associació: socis i quotes, remeses al banc, activitats, caixa i junta. S'instal·la en l'ordinador o en el mòbil, funciona sense Internet i és gratuït.",
     "nav_tipus": "Per a qui",
     "tipus": [
       [
@@ -617,7 +617,7 @@
     "any": [
       [
         "Setembre",
-        "Matrícules de l'escola i socis nous. Compàs calcula la quota de cadascú."
+        "Inscripcions i socis nous. Compàs calcula la quota de cadascú."
       ],
       [
         "Octubre",
@@ -631,7 +631,32 @@
         "Abril",
         "Assemblea, acta i tancament de comptes amb el llibre de caixa."
       ]
-    ]
+    ],
+    "porta": "Ho porta Compàs:",
+    "pagat": "Pagat",
+    "suro": [
+      [
+        "Assemblea general ordinària",
+        "Ordre del dia:\n1. Lectura de l'acta anterior\n2. Estat de comptes\n3. Precs i preguntes",
+        "Junta i actes"
+      ],
+      [
+        "Rebut de quota",
+        "Soci núm. ____\nQuota anual ____ €\nDomiciliat al compte ____",
+        "Quotes i rebuts"
+      ],
+      [
+        "Inscripció al taller",
+        "Nom i cognoms ____\nData de naixement ____\nSignatura ____",
+        "Activitats"
+      ],
+      [
+        "Loteria de Nadal",
+        "Participacions a la venda al local.",
+        "Loteria"
+      ]
+    ],
+    "retalla": "Arranca la teua"
   },
   "es": {
     "lang": "es",
@@ -642,8 +667,8 @@
     "titol": "Compàs: gestión libre para asociaciones",
     "descripcio": "Programa libre y gratuito para llevar una asociación: socios, cuotas, recibos, escuela y caja. Sin nube, para Windows, Linux, macOS y Android.",
     "lema": "Gestión libre para asociaciones",
-    "hero": "Seis piezas. Una asociación.",
-    "hero_text": "Personas, cuotas, economía, actividades, junta y escuela: cada pieza de Compàs hace un trabajo, y juntas llevan la secretaría y la tesorería de la entidad. Se instala en el ordenador o en el móvil, funciona sin Internet y es gratuito.",
+    "hero": "Todo lo que cuelga del corcho, en un solo programa.",
+    "hero_text": "Convocatorias, recibos, inscripciones y lotería. Compàs lleva la secretaría y la tesorería de cualquier asociación: socios y cuotas, remesas al banco, actividades, caja y junta. Se instala en el ordenador o en el móvil, funciona sin Internet y es gratuito.",
     "nav_tipus": "Para quién",
     "tipus": [
       [
@@ -1251,7 +1276,7 @@
     "any": [
       [
         "Septiembre",
-        "Matrículas de la escuela y socios nuevos. Compàs calcula la cuota de cada uno."
+        "Inscripciones y socios nuevos. Compàs calcula la cuota de cada uno."
       ],
       [
         "Octubre",
@@ -1265,6 +1290,31 @@
         "Abril",
         "Asamblea, acta y cierre de cuentas con el libro de caja."
       ]
-    ]
+    ],
+    "porta": "Lo lleva Compàs:",
+    "pagat": "Pagado",
+    "suro": [
+      [
+        "Asamblea general ordinaria",
+        "Orden del día:\n1. Lectura del acta anterior\n2. Estado de cuentas\n3. Ruegos y preguntas",
+        "Junta y actas"
+      ],
+      [
+        "Recibo de cuota",
+        "Socio n.º ____\nCuota anual ____ €\nDomiciliado en la cuenta ____",
+        "Cuotas y recibos"
+      ],
+      [
+        "Inscripción al taller",
+        "Nombre y apellidos ____\nFecha de nacimiento ____\nFirma ____",
+        "Actividades"
+      ],
+      [
+        "Lotería de Navidad",
+        "Participaciones a la venta en el local.",
+        "Lotería"
+      ]
+    ],
+    "retalla": "Arranca la tuya"
   }
 }

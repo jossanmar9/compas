@@ -61,7 +61,7 @@ PLANTILLA = """<!doctype html>
 <link rel="alternate" hreflang="es" href="{web}es/">
 <link rel="alternate" hreflang="x-default" href="{web}">
 <link rel="preload" href="{base}fonts/atkinson-hyperlegible-regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="{base}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}fonts/bricolage-grotesque.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="{base}estil.css">
 </head>
 <body>
@@ -90,7 +90,7 @@ PLANTILLA = """<!doctype html>
     </div>
     <p class="versio">{versioHero}</p>
   </div>
-  <div class="hexagon" aria-hidden="true"><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><i class="p5"></i><i class="p6"></i></div>
+  <ul class="suro">{suro}</ul>
 </section>
 
 <section id="entitats" class="entitats" aria-labelledby="entitats-titol">
@@ -107,7 +107,7 @@ PLANTILLA = """<!doctype html>
 </section>
 
 <section id="filosofia" class="historia-sec" aria-labelledby="filo-titol">
-  <div class="dins">
+  <div class="dins"><div class="carta paper">{pin6}
     <div class="historia-cap">
       <h2 id="filo-titol">{t[filo_titol]}</h2>
       <p class="signa">{t[qui_signa]}</p>
@@ -119,7 +119,7 @@ PLANTILLA = """<!doctype html>
       <p class="contacte">{contacte}</p>
       <p><a href="{repo}">{t[filo_codi]}</a></p>
     </div>
-  </div>
+  </div></div>
 </section>
 
 <section id="que" class="seccio">
@@ -138,7 +138,7 @@ PLANTILLA = """<!doctype html>
   </div>
   <div class="pestanyes" role="tablist" aria-label="{t[galeries_nom]}">{pestanyes}</div>
   <figure class="principal">
-    <div class="visor">
+    <div class="visor"><span class="cinta cinta-e" aria-hidden="true"></span><span class="cinta cinta-d" aria-hidden="true"></span>
       <img id="captura" src="{base}img/{l}/{primera}.webp" alt="{peu_primera}">
       <button type="button" class="fletxa ant" aria-label="{t[anterior]}">‹</button>
       <button type="button" class="fletxa seg" aria-label="{t[seguent]}">›</button>
@@ -150,8 +150,10 @@ PLANTILLA = """<!doctype html>
 
 <section id="comencar" class="descarregues">
   <div class="dins">
-    <div class="cap"><h2>{t[com_titol]}</h2><p>{t[free]}</p></div>
-    <div class="paquets">{downloads}</div>
+    <div class="cartell paper">{pin1}
+      <div class="cap"><h2>{t[com_titol]}</h2><p>{t[free]} {t[retalla]}.</p></div>
+      <div class="paquets">{downloads}</div>
+    </div>
     <p class="nota">{versioText} <a href="{descarrega}">{t[latest]}</a></p>
     <details class="ajuda"><summary>{t[help]}</summary><ol class="passos">{passos}</ol><p><a href="{guia}">{t[avis_mes]}</a></p><ul class="punts">{req}</ul></details>
     <h3>{t[docs_titol]}</h3><ul class="docs">{docs}</ul>
@@ -163,7 +165,7 @@ PLANTILLA = """<!doctype html>
     <h2>{t[faq_titol]}</h2>
     <p>{t[faq_intro]}</p>
   </div>
-  <div class="faq">{faq}</div>
+  <div class="faq paper">{pin3}{faq}</div>
   <details class="ajuda"><summary>{t[accounts]}</summary><h3 class="comp-titol">{t[comptes_titol]}</h3>
   <p class="comptes-intro">{t[comptes_intro]}</p>
   <div class="taula-comp-wrap"><table class="taula-comp taula-comptes"><thead><tr>{comptesCap}</tr></thead><tbody>{comptes}</tbody></table></div></details>
@@ -268,11 +270,16 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
     enllac_correu = f'<a href="mailto:{e(CORREU)}">{e(CORREU)}</a>'
     contacte = e(t['qui_contacte']).replace('%s', enllac_correu, 1) + (f' <a href="{e(FORMULARI)}">{e(t["qui_formulari"])}</a>' if FORMULARI else '')
     # Cada tipus d'entitat amb un dels colors dels cercles del logotip
-    # Cada tipus d'entitat, un hexàgon amb un dels colors de les peces del logotip
-    tipus = ''.join(f'<li class="c{i % 7 + 1}" title="{e(x[2])}"><span>{e(x[1])}</span></li>' for i, x in enumerate(t['tipus']))
-    mesos = ''.join(f'<li class="c{i + 1}"><h3>{e(m)}</h3><p>{e(x)}</p></li>' for i, (m, x) in enumerate(t['any']))
+    # El suro: papers clavats amb xinxetes en forma d'hexàgon, dels colors del logotip i en el mateix ordre
+    # (blau, verd, groc, taronja, roig, lila)
+    pin = lambda i: f'<span class="xinxeta x{i % 6 + 1}" aria-hidden="true"></span>'  # noqa: E731
+    segell = f'<span class="segell" aria-hidden="true">{e(t["pagat"])}</span>'
+    suro = ''.join(f'<li class="paper fulla{i + 1}">{pin(i)}<p class="paper-titol">{e(ti)}</p><p class="paper-cos">{e(cos).replace(chr(10), "<br>")}</p>'
+                   + (segell if i == 1 else '') + f'<p class="porta">{e(t["porta"])} <b>{e(area)}</b></p></li>' for i, (ti, cos, area) in enumerate(t['suro']))
+    tipus = ''.join(f'<li class="paper" title="{e(x[2])}">{pin(i)}{e(x[1])}</li>' for i, x in enumerate(t['tipus']))
+    mesos = ''.join(f'<li class="paper">{pin(i)}<h3>{e(m)}</h3><p>{e(x)}</p></li>' for i, (m, x) in enumerate(t['any']))
     filo = ''.join(f'<li>{e(x)}</li>' for x in t['filo'])
-    arees = ''.join(f'<article class="area"><h3>{e(x[0])}</h3><p>{e(x[1])}</p></article>' for x in t['areas'])
+    arees = ''.join(f'<article class="area paper">{pin(i)}<h3>{e(x[0])}</h3><p>{e(x[1])}</p></article>' for i, x in enumerate(t['areas']))
     moduls = ''.join(f'<div class="modul"><dt>{e(x[0])}</dt><dd>{e(x[1])}</dd></div>' for x in t['moduls'])
     d = lambda f: descarrega + '/download/' + f.replace('%s', e(versio))  # noqa: E731
     downloads = (f'<article><h3>Windows 10 / 11</h3><a href="{d("Compas-%s-windows.exe")}">{e(t["installer"])} <small>{e(t["installer_nota"])}</small></a></article>'
@@ -315,7 +322,7 @@ def pagina(t: dict, l: str, base: str, versio: str) -> str:
     return PLANTILLA.format(
         t=t, l=l, base=base, web=WEB, repo=REPO, correu=CORREU, descarrega=descarrega, qui=qui, contacte=contacte, tipus=tipus, filo=filo,
         arees=arees, moduls=moduls, downloads=downloads, compartir=compartir, urlPagina=url_pagina, passos=passos, req=req,
-        comptesCap=comptes_cap, mesos=mesos, comptes=comptes, faq=faq, guia=guia, docs=docs, pestanyes=pestanyes, miniatures=miniatures,
+        comptesCap=comptes_cap, mesos=mesos, suro=suro, pin1=pin(0), pin3=pin(2), pin6=pin(5), comptes=comptes, faq=faq, guia=guia, docs=docs, pestanyes=pestanyes, miniatures=miniatures,
         primera=primera, peu_primera=t['captures'][primera], versioText=versio_text, versioHero=versio_hero, any=datetime.date.today().year)
 
 
