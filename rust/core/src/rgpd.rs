@@ -56,7 +56,7 @@ impl Compas {
     /// Les columnes i les files d'una consulta, tal com són
     fn files_crues(&self, sql: &str, id: i64) -> Result<(Vec<String>, Vec<Vec<rusqlite::types::Value>>)> {
         let mut st = self.conn.prepare(sql)?;
-        let cols: Vec<String> = st.column_names().iter().map(|c| c.to_string()).collect();
+        let cols: Vec<String> = st.column_names().map(|c| c.to_string()).collect();
         let n = cols.len();
         let files = st
             .query_map([id], |r| {

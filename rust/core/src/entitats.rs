@@ -603,7 +603,12 @@ impl Compas {
                 .collect(),
             pares: entitats()
                 .iter()
-                .flat_map(|p| p.fills.iter().filter(|(f, _)| *f == e.nom).map(move |(_, c)| (p.nom.to_string(), c.to_string())))
+                .flat_map(|p| {
+                    p.fills
+                        .iter()
+                        .filter(|(f, _)| *f == e.nom)
+                        .map(move |(_, c)| (p.nom.to_string(), c.to_string()))
+                })
                 .collect(),
             persona: e.persona,
             pot_editar: self.pot(&format!("{}.edit", e.cap)),
@@ -689,7 +694,7 @@ impl Compas {
 
     fn files(&self, e: &Entitat, sql: &str, vals: &[SqlValue]) -> Result<Vec<Valors>> {
         let mut st = self.conn.prepare(sql)?;
-        let noms: Vec<String> = st.column_names().iter().map(|s| s.to_string()).collect();
+        let noms: Vec<String> = st.column_names().map(|s| s.to_string()).collect();
         let mut files: Vec<Valors> = st
             .query_map(params_from_iter(vals.iter()), |r| {
                 let mut m = Map::new();
@@ -1076,7 +1081,7 @@ impl Compas {
     /// Files d'una consulta qualsevol, com a mapes columna → valor
     pub(crate) fn consulta(&self, sql: &str, p: impl rusqlite::Params) -> Result<Vec<Valors>> {
         let mut st = self.conn.prepare(sql)?;
-        let noms: Vec<String> = st.column_names().iter().map(|s| s.to_string()).collect();
+        let noms: Vec<String> = st.column_names().map(|s| s.to_string()).collect();
         let mut files = st.query(p)?;
         let mut v = vec![];
         while let Some(r) = files.next()? {
