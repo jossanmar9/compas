@@ -968,6 +968,60 @@ fn existencies(app: State<App>, uniforme: i64) -> R<Vec<(String, i64, i64, i64)>
     bloqueja(&app).existencies_ordenades(uniforme)
 }
 
+/// La carpeta de les dades: «Compas» dins de la carpeta de dades de l'usuari
+/// (%APPDATA%\\Compas a Windows, ~/.local/share/compas a Linux, ~/Library/Application Support/Compas a macOS).
+/// Fins a la 3.1.1 eren en una carpeta amb el nom intern de l'app (io.github.jossanmar9.compas):
+/// si les dades encara són allí, es mouen a la carpeta nova la primera vegada.
+/// En Android es queden dins de l'app, com sempre.
+fn carpeta_de_dades(app: &tauri::AppHandle) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    let antiga = app.path().app_data_dir()?;
+    if cfg!(mobile) {
+        return Ok(antiga);
+    }
+    let nom = if cfg!(target_os = "linux") { "compas" } else { "Compas" };
+    let nova = app.path().data_dir()?.join(nom);
+    if !nova.join("compas.db").exists() && antiga.join("compas.db").exists() {
+        mou_dades(&antiga, &nova)?;
+    }
+    Ok(nova)
+}
+
+/// Mou tot el contingut d'una carpeta a una altra (la base de dades, les còpies, els documents…)
+fn mou_dades(de: &std::path::Path, a: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(a)?;
+    for entrada in std::fs::read_dir(de)? {
+        let entrada = entrada?;
+        let desti = a.join(entrada.file_name());
+        if desti.exists() {
+            continue;
+        }
+        if std::fs::rename(entrada.path(), &desti).is_err() {
+            // Si no es pot moure d'una vegada (un altre disc…), es copia i després s'esborra
+            copia_recursiva(&entrada.path(), &desti)?;
+            if entrada.path().is_dir() {
+                std::fs::remove_dir_all(entrada.path())?;
+            } else {
+                std::fs::remove_file(entrada.path())?;
+            }
+        }
+    }
+    let _ = std::fs::remove_dir(de);
+    Ok(())
+}
+
+fn copia_recursiva(de: &std::path::Path, a: &std::path::Path) -> std::io::Result<()> {
+    if de.is_dir() {
+        std::fs::create_dir_all(a)?;
+        for e in std::fs::read_dir(de)? {
+            let e = e?;
+            copia_recursiva(&e.path(), &a.join(e.file_name()))?;
+        }
+        Ok(())
+    } else {
+        std::fs::copy(de, a).map(|_| ())
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -975,10 +1029,11 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            // Les dades, a la carpeta de l'app (COMPAS_DADES la pot canviar, com a la versió PHP)
-            let dir = std::env::var("COMPAS_DADES")
-                .map(PathBuf::from)
-                .unwrap_or(app.path().app_data_dir()?);
+            // Les dades, a la seua carpeta (COMPAS_DADES la pot canviar, com a la versió PHP)
+            let dir = match std::env::var("COMPAS_DADES") {
+                Ok(d) => PathBuf::from(d),
+                Err(_) => carpeta_de_dades(app.handle())?,
+            };
             let fitxer = dir.join("compas.db");
             let compas = Compas::obri(&fitxer).map_err(|e| e.to_string())?;
             app.manage(App {

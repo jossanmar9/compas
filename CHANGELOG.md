@@ -8,6 +8,13 @@ Les versions segueixen el format `MAJOR.MENOR.CORRECCIÓ`: la **correcció** (1.
 
 *Registro de cambios de Compàs: cada versión, de la más nueva a la más antigua.*
 
+## [3.1.2] - 2026-12-21
+
+### Millores
+- **Les dades, en una carpeta amb el nom del programa:** `%APPDATA%\Compas` a Windows, `~/.local/share/compas` a Linux i `~/Library/Application Support/Compas` a macOS, en lloc de la carpeta amb el nom intern (`io.github.jossanmar9.compas`). En obrir la versió nova, les dades que hi havia es mouen soles a la carpeta nova: no cal fer res. La carpeta amb el nom intern pot continuar existint, però només hi queden fitxers temporals de la finestra.
+
+*Los datos pasan a `%APPDATA%\Compas` (Windows), `~/.local/share/compas` (Linux) y `~/Library/Application Support/Compas` (macOS). Al abrir la versión nueva, los datos se mueven solos.*
+
 ## [3.1.1] - 2026-12-21
 
 ### Millores

@@ -101,10 +101,12 @@ Totes les dades són en un sol fitxer, `compas.db`, a la carpeta de dades de l'u
 
 | Sistema | Carpeta |
 |---|---|
-| Windows | `%APPDATA%\io.github.jossanmar9.compas` |
-| Linux | `~/.local/share/io.github.jossanmar9.compas` |
-| macOS | `~/Library/Application Support/io.github.jossanmar9.compas` |
+| Windows | `%APPDATA%\Compas` |
+| Linux | `~/.local/share/compas` |
+| macOS | `~/Library/Application Support/Compas` |
 | Android | Dins de l'app (només s'hi arriba amb les còpies de seguretat) |
+
+Fins a la versió 3.1.1, les dades eren en una carpeta amb el nom intern del programa (`io.github.jossanmar9.compas`). En obrir la 3.1.2 o posterior, es mouen soles a la carpeta nova.
 
 Al costat hi ha el logotip i la carpeta `copies` amb les còpies de seguretat automàtiques. La ruta exacta ix a **Llistes i opcions → Configuració → Sistema**.
 

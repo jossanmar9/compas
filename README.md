@@ -147,7 +147,7 @@ El consultor no veu imports, IBAN ni economia. Les contrasenyes es guarden amb h
 
 ## Dades i còpies de seguretat
 
-- Totes les dades són en un sol fitxer, `compas.db`, a la carpeta de dades de l'usuari: `%APPDATA%\io.github.jossanmar9.compas` a Windows, `~/.local/share/io.github.jossanmar9.compas` a Linux i `~/Library/Application Support/io.github.jossanmar9.compas` a macOS. En Android són dins de l'app, i només se'n trauen amb una còpia de seguretat. La ruta exacta ix a Llistes i opcions → Configuració.
+- Totes les dades són en un sol fitxer, `compas.db`, a la carpeta de dades de l'usuari: `%APPDATA%\Compas` a Windows, `~/.local/share/compas` a Linux i `~/Library/Application Support/Compas` a macOS. En Android són dins de l'app, i només se'n trauen amb una còpia de seguretat. La ruta exacta ix a Llistes i opcions → Configuració.
 - Compàs no obri cap port ni es connecta a Internet: no envia estadístiques, informes d'errors ni comprovacions d'actualitzacions. Vegeu la [declaració de privacitat](PRIVACITAT.md).
 - Còpies automàtiques el primer cop de cada dia i en tancar si hi ha hagut canvis, amb rotació (una setmana sencera, una per setmana de l'últim mes i una per mes de l'últim any).
 - Carpeta externa (un USB o una carpeta sincronitzada) i xifrat amb contrasenya, perquè un USB perdut no expose dades de menors.

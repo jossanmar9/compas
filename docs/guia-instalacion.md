@@ -101,10 +101,12 @@ Todos los datos están en un solo archivo, `compas.db`, en la carpeta de datos d
 
 | Sistema | Carpeta |
 |---|---|
-| Windows | `%APPDATA%\io.github.jossanmar9.compas` |
-| Linux | `~/.local/share/io.github.jossanmar9.compas` |
-| macOS | `~/Library/Application Support/io.github.jossanmar9.compas` |
+| Windows | `%APPDATA%\Compas` |
+| Linux | `~/.local/share/compas` |
+| macOS | `~/Library/Application Support/Compas` |
 | Android | Dentro de la app (solo se llega con las copias de seguridad) |
+
+Hasta la versión 3.1.1, los datos estaban en una carpeta con el nombre interno del programa (`io.github.jossanmar9.compas`). Al abrir la 3.1.2 o posterior, se mueven solos a la carpeta nueva.
 
 Al lado están el logotipo y la carpeta `copies` con las copias de seguridad automáticas. La ruta exacta sale en **Listas y opciones → Configuración → Sistema**.
 

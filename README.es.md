@@ -147,7 +147,7 @@ El consultor no ve importes, IBAN ni economía. Las contraseñas se guardan con 
 
 ## Datos y copias de seguridad
 
-- Todos los datos están en un solo archivo, `compas.db`, en la carpeta de datos del usuario: `%APPDATA%\io.github.jossanmar9.compas` en Windows, `~/.local/share/io.github.jossanmar9.compas` en Linux y `~/Library/Application Support/io.github.jossanmar9.compas` en macOS. En Android están dentro de la app, y solo se sacan con una copia de seguridad. La ruta exacta sale en Listas y opciones → Configuración.
+- Todos los datos están en un solo archivo, `compas.db`, en la carpeta de datos del usuario: `%APPDATA%\Compas` en Windows, `~/.local/share/compas` en Linux y `~/Library/Application Support/Compas` en macOS. En Android están dentro de la app, y solo se sacan con una copia de seguridad. La ruta exacta sale en Listas y opciones → Configuración.
 - Compàs no abre ningún puerto ni se conecta a Internet: no envía estadísticas, informes de errores ni comprobaciones de actualizaciones. Ver la [declaración de privacidad](PRIVACITAT.md#privacidad-de-compàs).
 - Copias automáticas la primera vez de cada día y al cerrar si ha habido cambios, con rotación (una semana entera, una por semana del último mes y una por mes del último año).
 - Carpeta externa (un USB o una carpeta sincronizada) y cifrado con contraseña, para que un USB perdido no exponga datos de menores.

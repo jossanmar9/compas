@@ -213,6 +213,6 @@ Compàs 3 és un programa nou, amb una altra carpeta de dades. Instal·la'l i, l
 
 **Com passe Compàs a un altre ordinador?** A l'ordinador vell, **Desa una còpia en…** (a un USB). A l'ordinador nou, instal·la Compàs i, en la pantalla de benvinguda, **Obri una còpia…**. Si ja estava configurat, **Restaura des d'un fitxer…**.
 
-**On estan les dades?** En `compas.db`, a la carpeta de dades de l'usuari: `%APPDATA%\io.github.jossanmar9.compas` a Windows, `~/.local/share/io.github.jossanmar9.compas` a Linux i `~/Library/Application Support/io.github.jossanmar9.compas` a macOS. La ruta exacta ix a **Configuració → Sistema**.
+**On estan les dades?** En `compas.db`, a la carpeta de dades de l'usuari: `%APPDATA%\Compas` a Windows, `~/.local/share/compas` a Linux i `~/Library/Application Support/Compas` a macOS. La ruta exacta ix a **Configuració → Sistema**.
 
 **Podem fer servir Compàs dos persones alhora?** Compàs treballa en un ordinador. Cada persona pot tindre el seu compte en eixe ordinador, però no es pot obrir el mateix fitxer des de dos ordinadors alhora.
