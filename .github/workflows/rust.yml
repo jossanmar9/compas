@@ -32,6 +32,15 @@ jobs:
           npm ci
           npm run check
           npm run build
+      - name: Format del codi
+        working-directory: rust
+        run: cargo fmt --all --check
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Vulnerabilitats conegudes en les dependències
+        working-directory: rust
+        run: cargo audit
       - name: Nucli
         working-directory: rust
         run: |

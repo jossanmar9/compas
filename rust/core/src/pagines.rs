@@ -244,7 +244,11 @@ impl Compas {
     }
 
     fn avis_actiu(&self, avis: &str) -> bool {
-        !self.cfg("avisos_desactivats").unwrap_or_default().split(',').any(|x| x.trim() == avis)
+        !self
+            .cfg("avisos_desactivats")
+            .unwrap_or_default()
+            .split(',')
+            .any(|x| x.trim() == avis)
     }
 
     /// Quan s'ha de renovar la junta (a partir de l'inici de la presidència actual i dels anys de mandat)
@@ -269,7 +273,13 @@ impl Compas {
             if dies < 0 { "junta.renovacio_passada" } else { "junta.renovacio" },
             &[&dl(&inici), &anys.to_string(), &dl(&limit)],
         );
-        Ok(Some(Renovacio { eleccio: inici, limit, dies, anys, text }))
+        Ok(Some(Renovacio {
+            eleccio: inici,
+            limit,
+            dies,
+            anys,
+            text,
+        }))
     }
 
     pub fn junta(&self) -> Result<Junta> {
@@ -284,7 +294,11 @@ impl Compas {
         )?;
         let mut historial: Vec<(String, Vec<CarrecJunta>)> = vec![];
         for c in &anteriors {
-            let periode = format!("{} – {}", c.s("data_inici").map(|d| dl(&d)).unwrap_or_default(), dl(&c.txt("data_fi")));
+            let periode = format!(
+                "{} – {}",
+                c.s("data_inici").map(|d| dl(&d)).unwrap_or_default(),
+                dl(&c.txt("data_fi"))
+            );
             match historial.iter_mut().find(|(p, _)| *p == periode) {
                 Some(g) => g.1.push(self.carrec_junta(c)),
                 None => historial.push((periode, vec![self.carrec_junta(c)])),
@@ -367,7 +381,10 @@ impl Compas {
                 [curs],
             )
         };
-        let (tipus, id) = grup.split_once(':').map(|(a, b)| (a, b.parse::<i64>().ok())).unwrap_or((grup, None));
+        let (tipus, id) = grup
+            .split_once(':')
+            .map(|(a, b)| (a, b.parse::<i64>().ok()))
+            .unwrap_or((grup, None));
         let files = match tipus {
             "socis" => self.consulta(
                 "SELECT p.id, p.nom, p.cognoms, p.email FROM socis s JOIN persones p ON p.id = s.persona_id WHERE s.estat = 'actiu'",
@@ -444,7 +461,15 @@ impl Compas {
         let usuari = self.usuari().map(|u| u.usuari.clone());
         self.conn.execute(
             "INSERT INTO comunicats(data, destinataris, n_destinataris, adreces, assumpte, cos, usuari) VALUES(?,?,?,?,?,?,?)",
-            rusqlite::params![data, nom_grup, d.adreces.len() as i64, d.adreces.join("; "), assumpte, cos.filter(|c| !c.trim().is_empty()), usuari],
+            rusqlite::params![
+                data,
+                nom_grup,
+                d.adreces.len() as i64,
+                d.adreces.join("; "),
+                assumpte,
+                cos.filter(|c| !c.trim().is_empty()),
+                usuari
+            ],
         )?;
         let id = self.conn.last_insert_rowid();
         self.audita("comunicat", Some("comunicats"), Some(id), Some(assumpte))?;
@@ -507,7 +532,11 @@ impl Compas {
                 "compositor" => (o_tilde(normalitza_text(&o.txt("compositor"))), titol),
                 "numero" => (o.s("numero_arxiu").map(|n| n.to_lowercase()).unwrap_or_else(|| "~".into()), titol),
                 "tipus" => (
-                    format!("{:09}{}", o.i("tipus_ordre").unwrap_or(999_999_999), normalitza_text(&o.txt("tipus_nom"))),
+                    format!(
+                        "{:09}{}",
+                        o.i("tipus_ordre").unwrap_or(999_999_999),
+                        normalitza_text(&o.txt("tipus_nom"))
+                    ),
                     titol,
                 ),
                 "ubicacio" => (o_tilde(o.txt("ubicacio").to_lowercase()), titol),
@@ -540,7 +569,11 @@ impl Compas {
         let n = |sql: &str| -> i64 { self.conn.query_row(sql, [], |r| r.get(0)).unwrap_or(0) };
         let mut tipus = vec![("cap".to_string(), format!("— {} —", self.t("rep.sense_tipus")))];
         tipus.extend(self.opcions_ref("tipus_obres")?.into_iter().map(|(i, n)| (i.to_string(), n)));
-        let mut agrupacions: Vec<(String, String)> = self.opcions_ref("agrupacions")?.into_iter().map(|(i, n)| (i.to_string(), n)).collect();
+        let mut agrupacions: Vec<(String, String)> = self
+            .opcions_ref("agrupacions")?
+            .into_iter()
+            .map(|(i, n)| (i.to_string(), n))
+            .collect();
         agrupacions.push(("cap".into(), format!("— {} —", self.t("rep.sense_agrupacio"))));
         Ok(Repertori {
             obres: self.obres_repertori(f)?,
@@ -549,16 +582,31 @@ impl Compas {
             digitalitzades: n("SELECT COUNT(*) FROM obres WHERE digitalitzada = 1"),
             tipus,
             agrupacions,
-            estats: crate::associacio::ESTATS_OBRA.iter().map(|e| (e.to_string(), self.t(&format!("opt.{e}")))).collect(),
+            estats: crate::associacio::ESTATS_OBRA
+                .iter()
+                .map(|e| (e.to_string(), self.t(&format!("opt.{e}"))))
+                .collect(),
             pot_editar: self.pot("agrupacions.edit"),
         })
     }
 
     fn columnes_repertori(&self) -> Vec<String> {
-        ["camp.numero_arxiu", "camp.titol", "rep.tipus_obra", "camp.compositor", "camp.arranjador", "camp.agrupacions", "camp.ubicacio", "camp.material", "camp.estat", "camp.digitalitzada", "camp.observacions"]
-            .iter()
-            .map(|k| self.t(k))
-            .collect()
+        [
+            "camp.numero_arxiu",
+            "camp.titol",
+            "rep.tipus_obra",
+            "camp.compositor",
+            "camp.arranjador",
+            "camp.agrupacions",
+            "camp.ubicacio",
+            "camp.material",
+            "camp.estat",
+            "camp.digitalitzada",
+            "camp.observacions",
+        ]
+        .iter()
+        .map(|k| self.t(k))
+        .collect()
     }
 
     /// El catàleg (amb els filtres) en CSV. Retorna (nom del fitxer, contingut)
@@ -581,7 +629,10 @@ impl Compas {
             ]);
         }
         self.audita("exporta", Some("obres"), None, Some("csv"))?;
-        Ok((format!("repertori-{}.csv", Local::now().format("%Y%m%d")), crate::informes::csv(&files)))
+        Ok((
+            format!("repertori-{}.csv", Local::now().format("%Y%m%d")),
+            crate::informes::csv(&files),
+        ))
     }
 
     /// El catàleg (amb els filtres) per a imprimir
@@ -597,13 +648,26 @@ impl Compas {
             }
         }
         if f.dig == "1" || f.dig == "0" {
-            descr.push(self.t(if f.dig == "1" { "rep.digitalitzades" } else { "rep.no_digitalitzades" }));
+            descr.push(self.t(if f.dig == "1" {
+                "rep.digitalitzades"
+            } else {
+                "rep.no_digitalitzades"
+            }));
         }
         descr.push(dl(&avui()));
         let titol = self.t("menu.repertori");
-        let cap = ["rep.num", "camp.titol", "rep.tipus_obra", "camp.compositor", "camp.agrupacions", "camp.ubicacio", "camp.estat", "rep.dig"]
-            .map(|k| self.t(k))
-            .to_vec();
+        let cap = [
+            "rep.num",
+            "camp.titol",
+            "rep.tipus_obra",
+            "camp.compositor",
+            "camp.agrupacions",
+            "camp.ubicacio",
+            "camp.estat",
+            "rep.dig",
+        ]
+        .map(|k| self.t(k))
+        .to_vec();
         let files = r
             .obres
             .iter()
@@ -625,9 +689,19 @@ impl Compas {
             })
             .collect();
         let b = vec![
-            Bloc::Apartat { text: format!("{} · {titol}", self.cfg("societat_nom").unwrap_or_else(|| "Compàs".into())) },
+            Bloc::Apartat {
+                text: format!("{} · {titol}", self.cfg("societat_nom").unwrap_or_else(|| "Compàs".into())),
+            },
             Bloc::Subtitol { text: descr.join(" · ") },
-            Bloc::Taula { forma: "llistat", cap, num: vec![], files, destacats: vec![], peu: vec![], buit: Some(self.t("rep.cap_trobada")) },
+            Bloc::Taula {
+                forma: "llistat",
+                cap,
+                num: vec![],
+                files,
+                destacats: vec![],
+                peu: vec![],
+                buit: Some(self.t("rep.cap_trobada")),
+            },
         ];
         self.audita("llistat", Some("obres"), None, None)?;
         Ok(Document {
@@ -635,7 +709,11 @@ impl Compas {
             resum: self.tf("n_resultats", &[&r.obres.len().to_string()]),
             consell: self.t("llist.consell"),
             capcalera: self.capcalera_document(),
-            fulls: vec![Full { classe: "llistat", capcalera: false, blocs: b }],
+            fulls: vec![Full {
+                classe: "llistat",
+                capcalera: false,
+                blocs: b,
+            }],
         })
     }
 
@@ -643,7 +721,9 @@ impl Compas {
         self.requereix("agrupacions.view")?;
         Ok(self
             .conn
-            .query_row("SELECT COUNT(*) FROM obra_agrupacions WHERE agrupacio_id = ?", [agrupacio], |r| r.get(0))?)
+            .query_row("SELECT COUNT(*) FROM obra_agrupacions WHERE agrupacio_id = ?", [agrupacio], |r| {
+                r.get(0)
+            })?)
     }
 
     /* ---------- Fitxa d'una subvenció ---------- */
@@ -660,12 +740,16 @@ impl Compas {
         let id = f.i("id").unwrap_or(0);
         let concedit = f.n("import_concedit").unwrap_or(0.0);
         let justificar = f.n("import_justificar").unwrap_or(concedit);
-        let justificat: f64 =
-            self.conn
-                .query_row("SELECT COALESCE(SUM(import), 0) FROM subvencio_despeses WHERE subvencio_id = ?", [id], |r| r.get(0))?;
-        let cobrat: f64 =
-            self.conn
-                .query_row("SELECT COALESCE(SUM(import), 0) FROM subvencio_cobraments WHERE subvencio_id = ?", [id], |r| r.get(0))?;
+        let justificat: f64 = self.conn.query_row(
+            "SELECT COALESCE(SUM(import), 0) FROM subvencio_despeses WHERE subvencio_id = ?",
+            [id],
+            |r| r.get(0),
+        )?;
+        let cobrat: f64 = self.conn.query_row(
+            "SELECT COALESCE(SUM(import), 0) FROM subvencio_cobraments WHERE subvencio_id = ?",
+            [id],
+            |r| r.get(0),
+        )?;
         Ok((concedit, justificar, justificat, cobrat))
     }
 
@@ -766,7 +850,12 @@ impl Compas {
                 [persona],
             )?
             .iter()
-            .map(|c| (c.i("id").unwrap_or(0), self.tf("cessio.boto_de", &[&format!("{} {}", c.txt("tipus"), c.txt("inventari"))])))
+            .map(|c| {
+                (
+                    c.i("id").unwrap_or(0),
+                    self.tf("cessio.boto_de", &[&format!("{} {}", c.txt("tipus"), c.txt("inventari"))]),
+                )
+            })
             .collect())
     }
 
@@ -780,7 +869,14 @@ impl Compas {
         let curs = self.curs_actual()?;
         let mut avisos = vec![];
         let mut avis = |tipus: &'static str, text: String, r: Option<(String, Vec<(String, String)>)>, enllac: Option<String>| {
-            avisos.push(AvisInici { tipus, titol: None, text: Some(text), ruta: r, enllac, items: vec![] });
+            avisos.push(AvisInici {
+                tipus,
+                titol: None,
+                text: Some(text),
+                ruta: r,
+                enllac,
+                items: vec![],
+            });
         };
 
         if self.pot("socis.edit") {
@@ -797,19 +893,30 @@ impl Compas {
                 if rep.len() > 10 {
                     l += "…";
                 }
-                avis("atencio", self.tf("inici.numeros_repetits", &[&self.t("ent.socis"), &l]), ruta("socis", &[("q", &rep[0])]), Some(veure.clone()));
+                avis(
+                    "atencio",
+                    self.tf("inici.numeros_repetits", &[&self.t("ent.socis"), &l]),
+                    ruta("socis", &[("q", &rep[0])]),
+                    Some(veure.clone()),
+                );
             }
         }
         if self.pot("escola.edit") && es("escola.view", "escola") {
             let rep: Vec<String> = self
-                .consulta("SELECT nia FROM alumnes WHERE nia IS NOT NULL GROUP BY nia HAVING COUNT(*) > 1 ORDER BY nia", [])?
+                .consulta(
+                    "SELECT nia FROM alumnes WHERE nia IS NOT NULL GROUP BY nia HAVING COUNT(*) > 1 ORDER BY nia",
+                    [],
+                )?
                 .iter()
                 .map(|f| f.txt("nia"))
                 .collect();
             if !rep.is_empty() {
                 avis(
                     "atencio",
-                    self.tf("inici.nia_repetits", &[&rep.iter().take(10).cloned().collect::<Vec<_>>().join(", ")]),
+                    self.tf(
+                        "inici.nia_repetits",
+                        &[&rep.iter().take(10).cloned().collect::<Vec<_>>().join(", ")],
+                    ),
                     ruta("llista", &[("e", "alumnes"), ("q", &rep[0])]),
                     Some(veure.clone()),
                 );
@@ -817,17 +924,33 @@ impl Compas {
         }
         if es("societat.view", "junta") && self.avis_actiu("junta_renovacio") {
             if let Some(r) = self.renovacio_junta()?.filter(|r| r.dies <= 120) {
-                avis(if r.dies < 0 { "error" } else { "atencio" }, r.text, ruta("junta", &[]), Some(self.t("menu.junta")));
+                avis(
+                    if r.dies < 0 { "error" } else { "atencio" },
+                    r.text,
+                    ruta("junta", &[]),
+                    Some(self.t("menu.junta")),
+                );
             }
         }
         if es("societat.view", "documents") && self.avis_actiu("documents_caducitat") {
-            let k = n("SELECT COUNT(*) FROM documents WHERE data_caducitat IS NOT NULL AND data_caducitat <= date('now','localtime','+60 days')", &[]);
+            let k = n(
+                "SELECT COUNT(*) FROM documents WHERE data_caducitat IS NOT NULL AND data_caducitat <= date('now','localtime','+60 days')",
+                &[],
+            );
             if k > 0 {
-                avis("atencio", self.tf("inici.documents_caduquen", &[&k.to_string()]), ruta("llista", &[("e", "documents"), ("filtre", "caduquen")]), Some(veure.clone()));
+                avis(
+                    "atencio",
+                    self.tf("inici.documents_caduquen", &[&k.to_string()]),
+                    ruta("llista", &[("e", "documents"), ("filtre", "caduquen")]),
+                    Some(veure.clone()),
+                );
             }
         }
         if es("escola.view", "escola") && self.avis_actiu("certificat_delictes") {
-            let k = n("SELECT COUNT(*) FROM professors WHERE estat = 'actiu' AND certificat_delictes IS NULL", &[]);
+            let k = n(
+                "SELECT COUNT(*) FROM professors WHERE estat = 'actiu' AND certificat_delictes IS NULL",
+                &[],
+            );
             if k > 0 {
                 avis(
                     "atencio",
@@ -869,9 +992,22 @@ impl Compas {
                     if let Some(o) = f.s("organisme") {
                         text += &format!(" — {o}");
                     }
-                    items.push(ItemAvis { text, etiquetes, perill: dies < 0, e: Some("subvencions".into()), id: f.i("id") });
+                    items.push(ItemAvis {
+                        text,
+                        etiquetes,
+                        perill: dies < 0,
+                        e: Some("subvencions".into()),
+                        id: f.i("id"),
+                    });
                 }
-                avisos.push(AvisInici { tipus: "atencio", titol: Some(self.t("subv.inici_titol")), text: None, ruta: None, enllac: None, items });
+                avisos.push(AvisInici {
+                    tipus: "atencio",
+                    titol: Some(self.t("subv.inici_titol")),
+                    text: None,
+                    ruta: None,
+                    enllac: None,
+                    items,
+                });
             }
         }
         if es("socis.view", "llicencies") && self.avis_actiu("llicencies_caducitat") {
@@ -981,7 +1117,10 @@ impl Compas {
             );
         }
         if let (true, Some(c)) = (es("escola.view", "escola"), curs) {
-            let nom: String = self.conn.query_row("SELECT nom FROM cursos WHERE id = ?", [c], |r| r.get(0)).unwrap_or_default();
+            let nom: String = self
+                .conn
+                .query_row("SELECT nom FROM cursos WHERE id = ?", [c], |r| r.get(0))
+                .unwrap_or_default();
             targeta(
                 n("SELECT COUNT(*) FROM matricules WHERE curs_id = ? AND estat = 'actiu'", &[&c]).to_string(),
                 self.tf("inici.matriculats", &[&nom]),
@@ -990,7 +1129,12 @@ impl Compas {
             );
         }
         if es("agrupacions.view", "agrupacions") {
-            targeta(n("SELECT COUNT(*) FROM membres WHERE estat = 'actiu'", &[]).to_string(), self.t("inici.musics"), "llista", &[("e", "membres")]);
+            targeta(
+                n("SELECT COUNT(*) FROM membres WHERE estat = 'actiu'", &[]).to_string(),
+                self.t("inici.musics"),
+                "llista",
+                &[("e", "membres")],
+            );
         }
         if es("instruments.view", "instruments") {
             targeta(
@@ -1005,11 +1149,19 @@ impl Compas {
             if k > 0 {
                 let s: f64 = self
                     .conn
-                    .query_row("SELECT COALESCE(SUM(import), 0) FROM rebuts WHERE estat IN ('per_cobrar', 'retornat')", [], |r| r.get(0))
+                    .query_row(
+                        "SELECT COALESCE(SUM(import), 0) FROM rebuts WHERE estat IN ('per_cobrar', 'retornat')",
+                        [],
+                        |r| r.get(0),
+                    )
                     .unwrap_or(0.0);
                 targeta(euros(s), self.tf("economia.per_cobrar", &[&k.to_string()]), "economia", &[]);
             }
         }
-        Ok(Inici { avisos, activitats, targetes })
+        Ok(Inici {
+            avisos,
+            activitats,
+            targetes,
+        })
     }
 }

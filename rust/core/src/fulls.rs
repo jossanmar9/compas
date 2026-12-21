@@ -45,11 +45,17 @@ pub fn llig_full(dades: &[u8], nom: &str) -> R<Vec<Vec<String>>> {
 /// Windows-1252 (Excel en Windows guarda així el CSV)
 fn de_windows1252(b: &[u8]) -> String {
     const ALTS: [char; 32] = [
-        '€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8d}', 'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•', '–', '—', '˜',
-        '™', 'š', '›', 'œ', '\u{9d}', 'ž', 'Ÿ',
+        '€', '\u{81}', '‚', 'ƒ', '„', '…', '†', '‡', 'ˆ', '‰', 'Š', '‹', 'Œ', '\u{8d}', 'Ž', '\u{8f}', '\u{90}', '‘', '’', '“', '”', '•',
+        '–', '—', '˜', '™', 'š', '›', 'œ', '\u{9d}', 'ž', 'Ÿ',
     ];
     b.iter()
-        .map(|&c| if (0x80..0xA0).contains(&c) { ALTS[(c - 0x80) as usize] } else { c as char })
+        .map(|&c| {
+            if (0x80..0xA0).contains(&c) {
+                ALTS[(c - 0x80) as usize]
+            } else {
+                c as char
+            }
+        })
         .collect()
 }
 
@@ -62,7 +68,11 @@ pub fn llig_csv(dades: &[u8]) -> Vec<Vec<String>> {
             .step_by(2)
             .map(|i| {
                 let c = [dades[i], dades[i + 1]];
-                if le { u16::from_le_bytes(c) } else { u16::from_be_bytes(c) }
+                if le {
+                    u16::from_le_bytes(c)
+                } else {
+                    u16::from_be_bytes(c)
+                }
             })
             .collect();
         String::from_utf16_lossy(&u)
@@ -143,8 +153,16 @@ pub fn llig_csv(dades: &[u8]) -> Vec<Vec<String>> {
 /// Entrades d'un zip: nom → contingut (només les que es demanen)
 pub fn llig_zip(d: &[u8], noms: &[&str]) -> R<HashMap<String, Vec<u8>>> {
     let fi = d.windows(4).rposition(|w| w == b"PK\x05\x06").ok_or_else(err_llegir)?;
-    let u16a = |p: usize| -> R<usize> { d.get(p..p + 2).map(|b| u16::from_le_bytes([b[0], b[1]]) as usize).ok_or_else(err_llegir) };
-    let u32a = |p: usize| -> R<usize> { d.get(p..p + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize).ok_or_else(err_llegir) };
+    let u16a = |p: usize| -> R<usize> {
+        d.get(p..p + 2)
+            .map(|b| u16::from_le_bytes([b[0], b[1]]) as usize)
+            .ok_or_else(err_llegir)
+    };
+    let u32a = |p: usize| -> R<usize> {
+        d.get(p..p + 4)
+            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)
+            .ok_or_else(err_llegir)
+    };
     let total = u16a(fi + 10)?;
     let mut p = u32a(fi + 16)?;
     let mut res = HashMap::new();
@@ -168,7 +186,10 @@ pub fn llig_zip(d: &[u8], noms: &[&str]) -> R<HashMap<String, Vec<u8>>> {
             0 => cru.to_vec(),
             8 => {
                 let mut v = vec![];
-                DeflateDecoder::new(cru).take(200 * 1024 * 1024).read_to_end(&mut v).map_err(|_| err_llegir())?;
+                DeflateDecoder::new(cru)
+                    .take(200 * 1024 * 1024)
+                    .read_to_end(&mut v)
+                    .map_err(|_| err_llegir())?;
                 v
             }
             _ => return Err(err_llegir()),
@@ -181,13 +202,22 @@ pub fn llig_zip(d: &[u8], noms: &[&str]) -> R<HashMap<String, Vec<u8>>> {
 fn es_ods(d: &[u8]) -> bool {
     llig_zip(d, &["mimetype"])
         .ok()
-        .and_then(|m| m.get("mimetype").map(|x| String::from_utf8_lossy(x).trim().starts_with("application/vnd.oasis.opendocument.spreadsheet")))
+        .and_then(|m| {
+            m.get("mimetype").map(|x| {
+                String::from_utf8_lossy(x)
+                    .trim()
+                    .starts_with("application/vnd.oasis.opendocument.spreadsheet")
+            })
+        })
         .unwrap_or(false)
 }
 
 /// «A» → 0, «AB» → 27
 pub fn columna_index(lletres: &str) -> usize {
-    let n = lletres.bytes().filter(u8::is_ascii_alphabetic).fold(0usize, |n, l| n * 26 + (l.to_ascii_uppercase() - b'A' + 1) as usize);
+    let n = lletres
+        .bytes()
+        .filter(u8::is_ascii_alphabetic)
+        .fold(0usize, |n, l| n * 26 + (l.to_ascii_uppercase() - b'A' + 1) as usize);
     n.saturating_sub(1)
 }
 
@@ -326,7 +356,9 @@ pub fn llig_xlsx(d: &[u8]) -> R<Vec<Vec<String>>> {
                     seguent_col = 0;
                 }
                 "c" => {
-                    col = atribut(&e, "r").map(|r| columna_index(&r.chars().filter(|c| c.is_ascii_alphabetic()).collect::<String>())).unwrap_or(seguent_col);
+                    col = atribut(&e, "r")
+                        .map(|r| columna_index(&r.chars().filter(|c| c.is_ascii_alphabetic()).collect::<String>()))
+                        .unwrap_or(seguent_col);
                     tipus = atribut(&e, "t").unwrap_or_default();
                     valor.clear();
                 }
@@ -334,7 +366,9 @@ pub fn llig_xlsx(d: &[u8]) -> R<Vec<Vec<String>>> {
                 _ => {}
             },
             Ok(Event::Empty(e)) if e.local_name().into_inner() == "c" => {
-                col = atribut(&e, "r").map(|r| columna_index(&r.chars().filter(|c| c.is_ascii_alphabetic()).collect::<String>())).unwrap_or(seguent_col);
+                col = atribut(&e, "r")
+                    .map(|r| columna_index(&r.chars().filter(|c| c.is_ascii_alphabetic()).collect::<String>()))
+                    .unwrap_or(seguent_col);
                 seguent_col = col + 1;
             }
             Ok(Event::Text(t)) if dins_v => valor.push_str(&t.xml10_content()),
@@ -343,9 +377,20 @@ pub fn llig_xlsx(d: &[u8]) -> R<Vec<Vec<String>>> {
                 "v" | "t" => dins_v = false,
                 "c" => {
                     let v = match tipus.as_str() {
-                        "s" => valor.trim().parse::<usize>().ok().and_then(|i| compartides.get(i).cloned()).unwrap_or_default(),
+                        "s" => valor
+                            .trim()
+                            .parse::<usize>()
+                            .ok()
+                            .and_then(|i| compartides.get(i).cloned())
+                            .unwrap_or_default(),
                         "inlineStr" | "str" => valor.clone(),
-                        "b" => if valor.trim() == "1" { "1".into() } else { "0".into() },
+                        "b" => {
+                            if valor.trim() == "1" {
+                                "1".into()
+                            } else {
+                                "0".into()
+                            }
+                        }
                         _ => numero_net(valor.trim()),
                     };
                     fila.insert(col, v.trim().to_string());
@@ -404,7 +449,10 @@ pub fn llig_ods(d: &[u8]) -> R<Vec<Vec<String>>> {
                         }
                     }
                     "table-cell" | "covered-table-cell" if dins_taula => {
-                        rep_col = atribut(e, "number-columns-repeated").and_then(|x| x.parse().ok()).unwrap_or(1).clamp(1, 1000);
+                        rep_col = atribut(e, "number-columns-repeated")
+                            .and_then(|x| x.parse().ok())
+                            .unwrap_or(1)
+                            .clamp(1, 1000);
                         let tipus = atribut(e, "value-type").unwrap_or_default();
                         cela_valor = match tipus.as_str() {
                             "date" => atribut(e, "date-value").map(|v| v.chars().take(10).collect()),
@@ -585,7 +633,10 @@ mod proves {
     #[test]
     fn xlsx_fet_per_compas() {
         // Un llibre fet amb el nostre xlsx es llig bé (zip, textos en línia i números)
-        let mut f = crate::xlsx::FullXlsx { nom: "Full".into(), ..Default::default() };
+        let mut f = crate::xlsx::FullXlsx {
+            nom: "Full".into(),
+            ..Default::default()
+        };
         f.posa(1, 1, crate::xlsx::Valor::Text("Nom".into()), 0);
         f.posa(1, 2, crate::xlsx::Valor::Text("Telèfon".into()), 0);
         f.posa(2, 1, crate::xlsx::Valor::Text("Anna".into()), 0);

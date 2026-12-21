@@ -53,13 +53,27 @@ pub struct Casella {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "t", rename_all = "snake_case")]
 pub enum Bloc {
-    Titol { text: String },
-    Subtitol { text: String },
-    Apartat { text: String },
+    Titol {
+        text: String,
+    },
+    Subtitol {
+        text: String,
+    },
+    Apartat {
+        text: String,
+    },
     /// estil: justificat, certifica, legal, lloc o buit
-    P { trossos: Vec<Tros>, estil: &'static str },
-    Llista { ordenada: bool, items: Vec<String> },
-    Cita { text: String },
+    P {
+        trossos: Vec<Tros>,
+        estil: &'static str,
+    },
+    Llista {
+        ordenada: bool,
+        items: Vec<String>,
+    },
+    Cita {
+        text: String,
+    },
     /// forma: paper (formulari amb capçalera a l'esquerra) o llistat (taula amb capçalera a dalt)
     Taula {
         forma: &'static str,
@@ -70,12 +84,33 @@ pub enum Bloc {
         peu: Vec<String>,
         buit: Option<String>,
     },
-    Caselles { items: Vec<Casella> },
+    Caselles {
+        items: Vec<Casella>,
+    },
     /// Requadre de l'IBAN amb caixetes per a escriure'l a mà
-    Iban { titol: String, detall: String, titular: String, legal: String },
-    Signatures { signes: Vec<Signa>, lloc: Option<String> },
-    Requadre { titol: String, linies: Vec<String> },
-    Etiquetes { cols: u32, amplada: f64, alcada: f64, dalt: f64, esquerra: f64, vores: bool, caselles: Vec<Option<Vec<String>>> },
+    Iban {
+        titol: String,
+        detall: String,
+        titular: String,
+        legal: String,
+    },
+    Signatures {
+        signes: Vec<Signa>,
+        lloc: Option<String>,
+    },
+    Requadre {
+        titol: String,
+        linies: Vec<String>,
+    },
+    Etiquetes {
+        cols: u32,
+        amplada: f64,
+        alcada: f64,
+        dalt: f64,
+        esquerra: f64,
+        vores: bool,
+        caselles: Vec<Option<Vec<String>>>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -114,26 +149,53 @@ pub struct DemandaDocument {
 /* ---------- Peces petites ---------- */
 
 pub(crate) fn tx(t: impl Into<String>) -> Tros {
-    Tros { text: Some(t.into()), negreta: false }
+    Tros {
+        text: Some(t.into()),
+        negreta: false,
+    }
 }
 pub(crate) fn negreta(t: impl Into<String>) -> Tros {
-    Tros { text: Some(t.into()), negreta: true }
+    Tros {
+        text: Some(t.into()),
+        negreta: true,
+    }
 }
 pub(crate) fn linia() -> Tros {
-    Tros { text: None, negreta: false }
+    Tros {
+        text: None,
+        negreta: false,
+    }
 }
 pub(crate) fn p(estil: &'static str, t: impl Into<String>) -> Bloc {
-    Bloc::P { trossos: vec![tx(t)], estil }
+    Bloc::P {
+        trossos: vec![tx(t)],
+        estil,
+    }
 }
 pub(crate) fn th(t: impl Into<String>) -> Cela {
-    Cela { text: Some(t.into()), th: true, colspan: 1, negreta: false }
+    Cela {
+        text: Some(t.into()),
+        th: true,
+        colspan: 1,
+        negreta: false,
+    }
 }
 pub(crate) fn td(t: impl Into<String>) -> Cela {
-    Cela { text: Some(t.into()), th: false, colspan: 1, negreta: false }
+    Cela {
+        text: Some(t.into()),
+        th: false,
+        colspan: 1,
+        negreta: false,
+    }
 }
 /// Una dada o una línia per a omplir si falta
 pub(crate) fn tdo(t: Option<String>) -> Cela {
-    Cela { text: t.filter(|x| !x.trim().is_empty()), th: false, colspan: 1, negreta: false }
+    Cela {
+        text: t.filter(|x| !x.trim().is_empty()),
+        th: false,
+        colspan: 1,
+        negreta: false,
+    }
 }
 impl Cela {
     pub(crate) fn span(mut self, n: u8) -> Self {
@@ -146,7 +208,15 @@ impl Cela {
     }
 }
 fn paper(files: Vec<Vec<Cela>>) -> Bloc {
-    Bloc::Taula { forma: "paper", cap: vec![], num: vec![], files, destacats: vec![], peu: vec![], buit: None }
+    Bloc::Taula {
+        forma: "paper",
+        cap: vec![],
+        num: vec![],
+        files,
+        destacats: vec![],
+        peu: vec![],
+        buit: None,
+    }
 }
 fn llistat(cap: Vec<String>, num: Vec<usize>, files: Vec<Vec<String>>, peu: Vec<String>, buit: Option<String>) -> Bloc {
     Bloc::Taula {
@@ -220,7 +290,10 @@ fn majuscula(s: &str) -> String {
 }
 /// Major d'edat en una data
 pub(crate) fn major_en(naixement: Option<&str>, data: &str) -> bool {
-    match (naixement.and_then(|n| NaiveDate::parse_from_str(n, "%Y-%m-%d").ok()), NaiveDate::parse_from_str(data, "%Y-%m-%d").ok()) {
+    match (
+        naixement.and_then(|n| NaiveDate::parse_from_str(n, "%Y-%m-%d").ok()),
+        NaiveDate::parse_from_str(data, "%Y-%m-%d").ok(),
+    ) {
         (Some(n), Some(d)) => d.checked_sub_months(Months::new(12 * 18)).is_some_and(|l| n <= l),
         _ => false,
     }
@@ -235,7 +308,8 @@ pub fn linies_text(text: Option<&str>) -> Vec<String> {
         .collect()
 }
 
-pub(crate) const ORDRE_CARRECS_SQL: &str = "CASE t.carrec WHEN 'presidencia' THEN 1 WHEN 'vicepresidencia' THEN 2 WHEN 'secretaria' THEN 3 \
+pub(crate) const ORDRE_CARRECS_SQL: &str =
+    "CASE t.carrec WHEN 'presidencia' THEN 1 WHEN 'vicepresidencia' THEN 2 WHEN 'secretaria' THEN 3 \
      WHEN 'tresoreria' THEN 4 WHEN 'vocal' THEN 5 ELSE 6 END";
 
 impl Compas {
@@ -252,12 +326,21 @@ impl Compas {
         if let Some(c) = self.cfg("societat_cif") {
             dades.push(format!("CIF {c}"));
         }
-        for k in ["societat_adreca", "societat_poblacio", "societat_telefon", "societat_email", "societat_web"] {
+        for k in [
+            "societat_adreca",
+            "societat_poblacio",
+            "societat_telefon",
+            "societat_email",
+            "societat_web",
+        ] {
             if let Some(v) = self.cfg(k) {
                 dades.push(v);
             }
         }
-        Capcalera { entitat: self.societat(), dades }
+        Capcalera {
+            entitat: self.societat(),
+            dades,
+        }
     }
 
     /// «20 d'octubre de 2026»
@@ -266,7 +349,11 @@ impl Compas {
             .and_then(|x| NaiveDate::parse_from_str(x.get(..10).unwrap_or(x), "%Y-%m-%d").ok())
             .unwrap_or_else(|| Local::now().date_naive());
         let mes = self.t(&format!("mes.{}", d.month()));
-        let de = if self.idioma() == "ca" && mes.starts_with(['a', 'e', 'i', 'o', 'u']) { "d'" } else { "de " };
+        let de = if self.idioma() == "ca" && mes.starts_with(['a', 'e', 'i', 'o', 'u']) {
+            "d'"
+        } else {
+            "de "
+        };
         format!("{} {de}{mes} de {}", d.day(), d.year())
     }
 
@@ -310,7 +397,11 @@ impl Compas {
     fn signatures(&self, signant: &Option<String>, carrec: &str, president: &Option<String>) -> Bloc {
         let mut signes = vec![];
         if let Some(p) = president {
-            signes.push(Signa { rol: Some(self.t("cert.vistiplau")), nom: p.clone(), carrec: Some(self.t("cert.president")) });
+            signes.push(Signa {
+                rol: Some(self.t("cert.vistiplau")),
+                nom: p.clone(),
+                carrec: Some(self.t("cert.president")),
+            });
         }
         signes.push(Signa {
             rol: Some(self.t("cert.signatura")),
@@ -327,7 +418,13 @@ impl Compas {
             None => linia(),
         }];
         trossos.push(tx(format!(", {}", self.tf("cert.intro", &[carrec, &self.societat()]))));
-        vec![Bloc::P { trossos, estil: "justificat" }, p("certifica", self.t("cert.certifica"))]
+        vec![
+            Bloc::P {
+                trossos,
+                estil: "justificat",
+            },
+            p("certifica", self.t("cert.certifica")),
+        ]
     }
 
     fn final_certificat(&self) -> Bloc {
@@ -342,7 +439,13 @@ impl Compas {
     }
 
     fn doc(&self, titol: String, resum: String, consell: String, fulls: Vec<Full>) -> Document {
-        Document { titol, resum, consell, capcalera: self.capcalera_document(), fulls }
+        Document {
+            titol,
+            resum,
+            consell,
+            capcalera: self.capcalera_document(),
+            fulls,
+        }
     }
 
     fn no_trobat(&self) -> Error {
@@ -404,8 +507,12 @@ impl Compas {
         let mut fulls = vec![];
         for pe in &persones {
             let menor = !pe.s("data_naixement").is_some_and(|n| es_major_edat(&n));
-            let mut b = vec![Bloc::Titol { text: self.t("consent.titol") }];
-            b.push(Bloc::Apartat { text: self.t(if menor { "consent.dades_alumne" } else { "consent.dades_persona" }) });
+            let mut b = vec![Bloc::Titol {
+                text: self.t("consent.titol"),
+            }];
+            b.push(Bloc::Apartat {
+                text: self.t(if menor { "consent.dades_alumne" } else { "consent.dades_persona" }),
+            });
             let mut files = vec![
                 vec![th(self.t("consent.nom_complet")), td(nom_natural(pe)).span(3).b()],
                 vec![
@@ -416,13 +523,20 @@ impl Compas {
                 ],
             ];
             if !menor {
-                files.push(vec![th(self.t("camp.telefon")), tdo(pe.s("telefon")), th(self.t("camp.email")), tdo(pe.s("email"))]);
+                files.push(vec![
+                    th(self.t("camp.telefon")),
+                    tdo(pe.s("telefon")),
+                    th(self.t("camp.email")),
+                    tdo(pe.s("email")),
+                ]);
             }
             b.push(paper(files));
             if menor {
                 let tutor = self.tutors_persona(pe.i("id").unwrap_or(0))?.into_iter().next();
                 let g = |k: &str| tutor.as_ref().and_then(|t| t.s(k));
-                b.push(Bloc::Apartat { text: self.t("consent.dades_tutor") });
+                b.push(Bloc::Apartat {
+                    text: self.t("consent.dades_tutor"),
+                });
                 b.push(paper(vec![
                     vec![th(self.t("consent.nom_complet")), tdo(tutor.as_ref().map(nom_natural)).span(3)],
                     vec![
@@ -431,14 +545,26 @@ impl Compas {
                         th(self.t("camp.tipus_relacio")),
                         tdo(g("tipus_relacio").map(|r| self.t(&format!("opt.{r}")))),
                     ],
-                    vec![th(self.t("camp.telefon")), tdo(g("telefon")), th(self.t("camp.email")), tdo(g("email"))],
+                    vec![
+                        th(self.t("camp.telefon")),
+                        tdo(g("telefon")),
+                        th(self.t("camp.email")),
+                        tdo(g("email")),
+                    ],
                 ]));
             }
-            b.push(p("", self.tf(if menor { "consent.declara_menor" } else { "consent.declara_major" }, &[&societat])));
+            b.push(p(
+                "",
+                self.tf(if menor { "consent.declara_menor" } else { "consent.declara_major" }, &[&societat]),
+            ));
             b.push(Bloc::Caselles {
                 items: ["consent.autoritze", "consent.no_autoritze"]
                     .iter()
-                    .map(|k| Casella { text: self.t(k), detall: None, descripcio: None })
+                    .map(|k| Casella {
+                        text: self.t(k),
+                        detall: None,
+                        descripcio: None,
+                    })
                     .collect(),
             });
             b.push(p("justificat", self.t("consent.text")));
@@ -459,9 +585,18 @@ impl Compas {
                     carrec: None,
                 }],
             });
-            fulls.push(Full { classe: "document", capcalera: true, blocs: b });
+            fulls.push(Full {
+                classe: "document",
+                capcalera: true,
+                blocs: b,
+            });
         }
-        Ok(self.doc(self.t("consent.titol"), self.tf("consent.n_fulls", &[&persones.len().to_string()]), self.t("consent.consell"), fulls))
+        Ok(self.doc(
+            self.t("consent.titol"),
+            self.tf("consent.n_fulls", &[&persones.len().to_string()]),
+            self.t("consent.consell"),
+            fulls,
+        ))
     }
 
     /* ---------- Certificats ---------- */
@@ -501,14 +636,21 @@ impl Compas {
                     .ok_or_else(|| self.no_trobat())?;
                 let num = s.s("numero").map(|n| self.tf("cert.amb_numero", &[&n])).unwrap_or_default();
                 let nt = self.nom_tipus_soci(s.s("tipus"));
-                let tip = if nt.is_empty() { String::new() } else { self.tf("cert.tipus_soci", &[&nt.to_lowercase()]) };
+                let tip = if nt.is_empty() {
+                    String::new()
+                } else {
+                    self.tf("cert.tipus_soci", &[&nt.to_lowercase()])
+                };
                 let cos = if s.txt("estat") == "actiu" {
                     match s.s("data_alta") {
                         Some(a) => self.tf("cert.soci_actiu", &[&dl(&a), &(num + &tip)]),
                         None => self.tf("cert.soci_actiu_sense", &[&(num + &tip)]),
                     }
                 } else {
-                    self.tf("cert.soci_baixa", &[&o_text(dlo(s.s("data_alta"))), &o_text(dlo(s.s("data_baixa"))), &num])
+                    self.tf(
+                        "cert.soci_baixa",
+                        &[&o_text(dlo(s.s("data_alta"))), &o_text(dlo(s.s("data_baixa"))), &num],
+                    )
                 };
                 (s, cos, vec![], "socis")
             }
@@ -521,7 +663,10 @@ impl Compas {
                         [id],
                     )?
                     .ok_or_else(|| self.no_trobat())?;
-                let mut extra = m.s("instrument_veu").map(|x| self.tf("cert.amb_instrument", &[&x])).unwrap_or_default();
+                let mut extra = m
+                    .s("instrument_veu")
+                    .map(|x| self.tf("cert.amb_instrument", &[&x]))
+                    .unwrap_or_default();
                 if let Some(f) = m.s("funcio").filter(|f| f != "membre") {
                     extra += &self.tf("cert.com_a", &[&self.t(&format!("opt.{f}")).to_lowercase()]);
                 }
@@ -529,7 +674,10 @@ impl Compas {
                 let cos = if m.txt("estat") == "actiu" {
                     self.tf("cert.membre_actiu", &[&m.txt("agrupacio"), &alta, &extra])
                 } else {
-                    self.tf("cert.membre_baixa", &[&m.txt("agrupacio"), &alta, &o_text(dlo(m.s("data_baixa"))), &extra])
+                    self.tf(
+                        "cert.membre_baixa",
+                        &[&m.txt("agrupacio"), &alta, &o_text(dlo(m.s("data_baixa"))), &extra],
+                    )
                 };
                 (m, cos, vec![], "membres")
             }
@@ -552,10 +700,18 @@ impl Compas {
                     .map(|f| f.txt("e"))
                     .collect();
                 let mut cos = self.tf(
-                    if m.txt("estat") == "actiu" { "cert.matricula_actiu" } else { "cert.matricula_baixa" },
+                    if m.txt("estat") == "actiu" {
+                        "cert.matricula_actiu"
+                    } else {
+                        "cert.matricula_baixa"
+                    },
                     &[&m.txt("curs")],
                 );
-                cos += &if llista.is_empty() { ".".to_string() } else { format!(" {}", self.t("cert.assignatures")) };
+                cos += &if llista.is_empty() {
+                    ".".to_string()
+                } else {
+                    format!(" {}", self.t("cert.assignatures"))
+                };
                 (m, cos, llista, "matricules")
             }
             "carrec_festa" => {
@@ -581,11 +737,16 @@ impl Compas {
         self.audita("certificat", Some(taula), Some(id), None)?;
         let (signant, carrec, president) = self.signants()?;
         let nom = nom_natural(&pe);
-        let mut b = vec![Bloc::Titol { text: self.t("cert.titol") }];
+        let mut b = vec![Bloc::Titol {
+            text: self.t("cert.titol"),
+        }];
         b.extend(self.intro_certificat(&signant, &carrec));
         b.push(p("justificat", format!("{} {cos}", self.cert_persona(&pe))));
         if !llista.is_empty() {
-            b.push(Bloc::Llista { ordenada: false, items: llista });
+            b.push(Bloc::Llista {
+                ordenada: false,
+                items: llista,
+            });
         }
         b.push(self.final_certificat());
         b.push(self.signatures(&signant, &carrec, &president));
@@ -593,7 +754,11 @@ impl Compas {
             format!("{} · {nom}", self.t("cert.titol")),
             nom,
             self.t("cert.consell"),
-            vec![Full { classe: "document certificat", capcalera: true, blocs: b }],
+            vec![Full {
+                classe: "document certificat",
+                capcalera: true,
+                blocs: b,
+            }],
         ))
     }
 
@@ -602,7 +767,9 @@ impl Compas {
     fn doc_junta(&mut self) -> Result<Document> {
         self.requereix("societat.view")?;
         let (signant, carrec, president) = self.signants()?;
-        let mut b = vec![Bloc::Titol { text: self.t("cert.titol") }];
+        let mut b = vec![Bloc::Titol {
+            text: self.t("cert.titol"),
+        }];
         b.extend(self.intro_certificat(&signant, &carrec));
         b.push(p("justificat", self.t("junta.cert_text")));
         let files = self
@@ -611,7 +778,12 @@ impl Compas {
             .map(|c| vec![self.nom_carrec(c), nom_natural(c), c.txt("document"), dl(&c.txt("data_inici"))])
             .collect();
         b.push(llistat(
-            vec![self.t("camp.carrec"), self.t("camp.nom"), self.t("camp.document"), self.t("camp.data_inici")],
+            vec![
+                self.t("camp.carrec"),
+                self.t("camp.nom"),
+                self.t("camp.document"),
+                self.t("camp.data_inici"),
+            ],
             vec![],
             files,
             vec![],
@@ -621,13 +793,28 @@ impl Compas {
         b.push(self.signatures(&signant, &carrec, &president));
         self.audita("certificat_junta", None, None, None)?;
         let t = self.t("junta.certificat");
-        Ok(self.doc(t.clone(), t, self.t("cert.consell"), vec![Full { classe: "document certificat", capcalera: true, blocs: b }]))
+        Ok(self.doc(
+            t.clone(),
+            t,
+            self.t("cert.consell"),
+            vec![Full {
+                classe: "document certificat",
+                capcalera: true,
+                blocs: b,
+            }],
+        ))
     }
 
     fn doc_reunio(&mut self, id: i64, doc: &str, acord: usize) -> Result<Document> {
         self.requereix("societat.view")?;
-        let r = self.consulta_una("SELECT * FROM reunions WHERE id = ?", [id])?.ok_or_else(|| self.no_trobat())?;
-        let doc = if ["convocatoria", "acta", "certificat"].contains(&doc) { doc } else { "acta" };
+        let r = self
+            .consulta_una("SELECT * FROM reunions WHERE id = ?", [id])?
+            .ok_or_else(|| self.no_trobat())?;
+        let doc = if ["convocatoria", "acta", "certificat"].contains(&doc) {
+            doc
+        } else {
+            "acta"
+        };
         let (signant, carrec, president) = self.signants()?;
         let societat = self.societat();
         let organ = self.t(&format!("reunio.organ.{}", r.txt("tipus")));
@@ -645,8 +832,14 @@ impl Compas {
                     (Some(h), None) => self.tf("reunio.hora", &[&h]),
                     _ => String::new(),
                 };
-                b.push(p("justificat", self.tf("reunio.conv_text", &[&organ, &data, &hores, &o_text(r.s("lloc"))])));
-                b.push(Bloc::Llista { ordenada: true, items: o_punts(&ordre) });
+                b.push(p(
+                    "justificat",
+                    self.tf("reunio.conv_text", &[&organ, &data, &hores, &o_text(r.s("lloc"))]),
+                ));
+                b.push(Bloc::Llista {
+                    ordenada: true,
+                    items: o_punts(&ordre),
+                });
                 if r.txt("tipus").starts_with("assemblea") {
                     b.push(p("justificat", self.t("reunio.conv_socis")));
                 }
@@ -670,20 +863,43 @@ impl Compas {
                     "justificat",
                     self.tf(
                         "reunio.acta_intro",
-                        &[&o_text(r.s("lloc")), &data, &r.s("hora").unwrap_or_else(|| "___".into()), &organ, &societat],
+                        &[
+                            &o_text(r.s("lloc")),
+                            &data,
+                            &r.s("hora").unwrap_or_else(|| "___".into()),
+                            &organ,
+                            &societat,
+                        ],
                     ),
                 ));
-                b.push(Bloc::Apartat { text: self.t("camp.assistents") });
+                b.push(Bloc::Apartat {
+                    text: self.t("camp.assistents"),
+                });
                 b.push(p("", if assistents.is_empty() { "……".into() } else { assistents }));
-                b.push(Bloc::Apartat { text: self.t("camp.ordre_del_dia") });
-                b.push(Bloc::Llista { ordenada: true, items: o_punts(&ordre) });
+                b.push(Bloc::Apartat {
+                    text: self.t("camp.ordre_del_dia"),
+                });
+                b.push(Bloc::Llista {
+                    ordenada: true,
+                    items: o_punts(&ordre),
+                });
                 if let Some(d) = r.s("desenvolupament") {
-                    b.push(Bloc::Apartat { text: self.t("camp.desenvolupament") });
+                    b.push(Bloc::Apartat {
+                        text: self.t("camp.desenvolupament"),
+                    });
                     b.push(p("justificat", d));
                 }
-                b.push(Bloc::Apartat { text: self.t("camp.acords") });
-                b.push(Bloc::Llista { ordenada: true, items: o_punts(&acords) });
-                b.push(p("justificat", self.tf("reunio.acta_final", &[&r.s("hora_fi").unwrap_or_else(|| "___".into())])));
+                b.push(Bloc::Apartat {
+                    text: self.t("camp.acords"),
+                });
+                b.push(Bloc::Llista {
+                    ordenada: true,
+                    items: o_punts(&acords),
+                });
+                b.push(p(
+                    "justificat",
+                    self.tf("reunio.acta_final", &[&r.s("hora_fi").unwrap_or_else(|| "___".into())]),
+                ));
             }
             _ => {
                 let a = acords.get(acord.max(1) - 1).cloned().unwrap_or_else(|| "……".into());
@@ -695,21 +911,40 @@ impl Compas {
         }
         b.push(self.signatures(&signant, &carrec, &president));
         self.audita(&format!("reunio_{doc}"), Some("reunions"), Some(id), None)?;
-        Ok(self.doc(titol.clone(), titol, self.t("cert.consell"), vec![Full { classe: "document certificat", capcalera: true, blocs: b }]))
+        Ok(self.doc(
+            titol.clone(),
+            titol,
+            self.t("cert.consell"),
+            vec![Full {
+                classe: "document certificat",
+                capcalera: true,
+                blocs: b,
+            }],
+        ))
     }
 
     /* ---------- Contracte de cessió ---------- */
 
     fn files_persona_contracte(&self, pe: Option<&Valors>, amb_naixement: bool) -> Vec<Vec<Cela>> {
         let g = |k: &str| pe.and_then(|x| x.s(k));
-        let cp_pob = format!("{} {}", g("codi_postal").unwrap_or_default(), g("poblacio").unwrap_or_default()).trim().to_string();
-        let adreca = [g("adreca"), Some(cp_pob).filter(|x| !x.is_empty())].into_iter().flatten().collect::<Vec<_>>().join(", ");
+        let cp_pob = format!("{} {}", g("codi_postal").unwrap_or_default(), g("poblacio").unwrap_or_default())
+            .trim()
+            .to_string();
+        let adreca = [g("adreca"), Some(cp_pob).filter(|x| !x.is_empty())]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(", ");
         vec![
             vec![th(self.t("consent.nom_complet")), tdo(pe.map(nom_natural)).span(3).b()],
             vec![
                 th(self.t("camp.document")),
                 tdo(g("document")),
-                if amb_naixement { th(self.t("camp.data_naixement")) } else { th(self.t("camp.tipus_relacio")) },
+                if amb_naixement {
+                    th(self.t("camp.data_naixement"))
+                } else {
+                    th(self.t("camp.tipus_relacio"))
+                },
                 if amb_naixement {
                     tdo(dlo(g("data_naixement")))
                 } else {
@@ -717,7 +952,12 @@ impl Compas {
                 },
             ],
             vec![th(self.t("camp.adreca")), tdo(Some(adreca)).span(3)],
-            vec![th(self.t("camp.telefon")), tdo(g("telefon")), th(self.t("camp.email")), tdo(g("email"))],
+            vec![
+                th(self.t("camp.telefon")),
+                tdo(g("telefon")),
+                th(self.t("camp.email")),
+                tdo(g("email")),
+            ],
         ]
     }
 
@@ -737,7 +977,11 @@ impl Compas {
         self.audita("contracte_cessio", Some("cessions"), Some(id), None)?;
         let entrega = c.txt("data_entrega");
         let menor = pe.s("data_naixement").is_some() && !major_en(pe.s("data_naixement").as_deref(), &entrega);
-        let tutors = if menor { self.tutors_persona(pe.i("id").unwrap_or(0))? } else { vec![] };
+        let tutors = if menor {
+            self.tutors_persona(pe.i("id").unwrap_or(0))?
+        } else {
+            vec![]
+        };
         let societat = self.societat();
         let (signant, _, president) = self.signants()?;
         let per_entitat = president.or(signant);
@@ -747,7 +991,9 @@ impl Compas {
             None => societat.clone(),
         };
 
-        let mut b = vec![Bloc::Titol { text: self.t("cessio.titol") }];
+        let mut b = vec![Bloc::Titol {
+            text: self.t("cessio.titol"),
+        }];
         b.push(Bloc::P {
             trossos: vec![
                 tx(self.tf("cessio.entitat", &[""])),
@@ -770,22 +1016,43 @@ impl Compas {
                 b.push(paper(self.files_persona_contracte(Some(tu), false)));
             }
         }
-        b.push(Bloc::Apartat { text: self.t("cessio.objecte") });
+        b.push(Bloc::Apartat {
+            text: self.t("cessio.objecte"),
+        });
         b.push(paper(vec![
-            vec![th(self.t("camp.tipus")), td(c.txt("instrument")).b(), th(self.t("camp.inventari")), td(c.txt("inventari"))],
-            vec![th(self.t("camp.marca")), tdo(c.s("marca")), th(self.t("camp.model")), tdo(c.s("model"))],
+            vec![
+                th(self.t("camp.tipus")),
+                td(c.txt("instrument")).b(),
+                th(self.t("camp.inventari")),
+                td(c.txt("inventari")),
+            ],
+            vec![
+                th(self.t("camp.marca")),
+                tdo(c.s("marca")),
+                th(self.t("camp.model")),
+                tdo(c.s("model")),
+            ],
             vec![
                 th(self.t("camp.num_serie")),
                 tdo(c.s("num_serie")),
                 th(self.t("camp.fianca")),
                 td(c.n("fianca").map(euros).unwrap_or_else(|| "—".into())),
             ],
-            vec![th(self.t("camp.data_entrega")), td(dl(&entrega)), th(self.t("camp.data_prevista")), tdo(dlo(c.s("data_prevista")))],
+            vec![
+                th(self.t("camp.data_entrega")),
+                td(dl(&entrega)),
+                th(self.t("camp.data_prevista")),
+                tdo(dlo(c.s("data_prevista"))),
+            ],
             vec![th(self.t("camp.estat_entrega")), tdo(c.s("estat_entrega")).span(3)],
         ]));
-        let condicions = self.cfg("cessio_condicions").unwrap_or_else(|| self.tf("cessio.condicions_defecte", &[&societat]));
+        let condicions = self
+            .cfg("cessio_condicions")
+            .unwrap_or_else(|| self.tf("cessio.condicions_defecte", &[&societat]));
         let re = regex::Regex::new(r"^\d+[.)]\s*").unwrap();
-        b.push(Bloc::Apartat { text: self.t("cessio.condicions") });
+        b.push(Bloc::Apartat {
+            text: self.t("cessio.condicions"),
+        });
         b.push(Bloc::Llista {
             ordenada: true,
             items: condicions
@@ -803,23 +1070,39 @@ impl Compas {
         b.push(Bloc::Signatures {
             lloc: Some(lloc),
             signes: vec![
-                Signa { rol: Some(self.t("cessio.signa_entitat")), nom: per_entitat.unwrap_or_default(), carrec: None },
+                Signa {
+                    rol: Some(self.t("cessio.signa_entitat")),
+                    nom: per_entitat.unwrap_or_default(),
+                    carrec: None,
+                },
                 Signa {
                     rol: Some(self.t(if menor { "cessio.signa_tutor" } else { "cessio.signa_cessionari" })),
-                    nom: if menor { tutors.first().map(nom_natural).unwrap_or_default() } else { nom.clone() },
+                    nom: if menor {
+                        tutors.first().map(nom_natural).unwrap_or_default()
+                    } else {
+                        nom.clone()
+                    },
                     carrec: None,
                 },
             ],
         });
         b.push(Bloc::Requadre {
             titol: self.t("cessio.devolucio"),
-            linies: vec![self.t("cessio.devolucio_data"), self.t("cessio.devolucio_estat"), self.t("cessio.devolucio_signa")],
+            linies: vec![
+                self.t("cessio.devolucio_data"),
+                self.t("cessio.devolucio_estat"),
+                self.t("cessio.devolucio_signa"),
+            ],
         });
         Ok(self.doc(
             format!("{} · {nom}", self.t("cessio.titol")),
             format!("{nom} · {}", c.txt("inventari")),
             self.t("cessio.consell"),
-            vec![Full { classe: "document contracte", capcalera: true, blocs: b }],
+            vec![Full {
+                classe: "document contracte",
+                capcalera: true,
+                blocs: b,
+            }],
         ))
     }
 
@@ -830,7 +1113,10 @@ impl Compas {
         let societat = self.societat();
         let nif = self.cfg("sepa_nif").or(self.cfg("societat_cif"));
         let mut tarifes: std::collections::HashMap<String, Valors> = Default::default();
-        for t in self.consulta("SELECT * FROM tarifes WHERE tipus = 'quota_soci' AND estat = 'actiu' ORDER BY id", [])? {
+        for t in self.consulta(
+            "SELECT * FROM tarifes WHERE tipus = 'quota_soci' AND estat = 'actiu' ORDER BY id",
+            [],
+        )? {
             tarifes.entry(t.txt("tipus_soci")).or_insert(t);
         }
         let mut items = vec![];
@@ -852,19 +1138,37 @@ impl Compas {
             });
         }
         let cas = |ks: &[&str]| Bloc::Caselles {
-            items: ks.iter().map(|k| Casella { text: self.t(k), detall: None, descripcio: None }).collect(),
+            items: ks
+                .iter()
+                .map(|k| Casella {
+                    text: self.t(k),
+                    detall: None,
+                    descripcio: None,
+                })
+                .collect(),
         };
-        let intro = self.cfg("full_alta_intro").unwrap_or_else(|| self.tf("alta.intro_defecte", &[&societat]));
-        let contacte = self.cfg("societat_email").or(self.cfg("societat_adreca")).unwrap_or_else(|| "…".into());
-        let peu = self.cfg("full_alta_peu").unwrap_or_else(|| self.tf("alta.peu_defecte", &[&societat, &contacte]));
+        let intro = self
+            .cfg("full_alta_intro")
+            .unwrap_or_else(|| self.tf("alta.intro_defecte", &[&societat]));
+        let contacte = self
+            .cfg("societat_email")
+            .or(self.cfg("societat_adreca"))
+            .unwrap_or_else(|| "…".into());
+        let peu = self
+            .cfg("full_alta_peu")
+            .unwrap_or_else(|| self.tf("alta.peu_defecte", &[&societat, &contacte]));
         let buida = || td("");
         let id_creditor = nif
             .map(|n| identificador_creditor(&n, &self.cfg("sepa_sufix").unwrap_or_else(|| "000".into())))
             .unwrap_or_else(|| "…".into());
         let b = vec![
-            Bloc::Titol { text: self.t("alta.titol") },
+            Bloc::Titol {
+                text: self.t("alta.titol"),
+            },
             p("justificat", intro),
-            Bloc::Apartat { text: self.t("alta.dades") },
+            Bloc::Apartat {
+                text: self.t("alta.dades"),
+            },
             paper(vec![
                 vec![th(self.t("camp.nom")), buida(), th(self.t("camp.cognoms")), buida()],
                 vec![th(self.t("camp.document")), buida(), th(self.t("camp.data_naixement")), buida()],
@@ -872,9 +1176,13 @@ impl Compas {
                 vec![th(self.t("camp.codi_postal")), buida(), th(self.t("camp.poblacio")), buida()],
                 vec![th(self.t("camp.telefon")), buida(), th(self.t("camp.email")), buida()],
             ]),
-            Bloc::Apartat { text: self.t("alta.tipus") },
+            Bloc::Apartat {
+                text: self.t("alta.tipus"),
+            },
             Bloc::Caselles { items },
-            Bloc::Apartat { text: self.t("alta.pagament") },
+            Bloc::Apartat {
+                text: self.t("alta.pagament"),
+            },
             cas(&["opt.domiciliacio", "opt.efectiu", "opt.transferencia"]),
             Bloc::Iban {
                 titol: self.t("alta.sepa_titol"),
@@ -882,16 +1190,31 @@ impl Compas {
                 titular: self.t("mandat.titular"),
                 legal: self.tf("mandat.text_legal", &[&societat]),
             },
-            Bloc::Apartat { text: self.t("alta.imatge") },
+            Bloc::Apartat {
+                text: self.t("alta.imatge"),
+            },
             cas(&["opt.autoritza", "opt.no_autoritza"]),
             Bloc::Signatures {
                 lloc: Some(self.t("alta.lloc_data")),
-                signes: vec![Signa { rol: None, nom: self.t("alta.signatura"), carrec: None }],
+                signes: vec![Signa {
+                    rol: None,
+                    nom: self.t("alta.signatura"),
+                    carrec: None,
+                }],
             },
             p("legal", peu),
         ];
         let t = self.t("alta.titol");
-        Ok(self.doc(t.clone(), t, self.t("alta.consell"), vec![Full { classe: "document full-alta", capcalera: true, blocs: b }]))
+        Ok(self.doc(
+            t.clone(),
+            t,
+            self.t("alta.consell"),
+            vec![Full {
+                classe: "document full-alta",
+                capcalera: true,
+                blocs: b,
+            }],
+        ))
     }
 
     /* ---------- Registre de les activitats de tractament (RGPD) ---------- */
@@ -906,19 +1229,47 @@ impl Compas {
                 n("SELECT COUNT(*) FROM alumnes WHERE estat = 'actiu'") + n("SELECT COUNT(DISTINCT tutor_id) FROM tutories"),
                 Some("escola"),
             ),
-            ("professorat", n("SELECT COUNT(*) FROM professors WHERE estat = 'actiu'"), Some("escola")),
-            ("agrupacions", n("SELECT COUNT(DISTINCT persona_id) FROM membres WHERE estat = 'actiu'"), Some("agrupacions")),
+            (
+                "professorat",
+                n("SELECT COUNT(*) FROM professors WHERE estat = 'actiu'"),
+                Some("escola"),
+            ),
+            (
+                "agrupacions",
+                n("SELECT COUNT(DISTINCT persona_id) FROM membres WHERE estat = 'actiu'"),
+                Some("agrupacions"),
+            ),
             (
                 "cobraments",
                 n("SELECT COUNT(DISTINCT persona_id) FROM rebuts") + n("SELECT COUNT(*) FROM mandats WHERE estat = 'actiu'"),
                 Some("economia"),
             ),
-            ("imatge", n("SELECT COUNT(*) FROM persones WHERE consentiment_imatge <> 'pendent'"), None),
+            (
+                "imatge",
+                n("SELECT COUNT(*) FROM persones WHERE consentiment_imatge <> 'pendent'"),
+                None,
+            ),
             ("junta", n("SELECT COUNT(DISTINCT persona_id) FROM carrecs"), Some("junta")),
-            ("comunicacions", n("SELECT COUNT(*) FROM persones WHERE actiu = 1 AND COALESCE(email, '') <> ''"), None),
-            ("loteria", n("SELECT COUNT(DISTINCT persona_id) FROM loteria_entregues"), Some("loteria")),
-            ("instruments", n("SELECT COUNT(DISTINCT persona_id) FROM cessions"), Some("instruments")),
-            ("uniformes", n("SELECT COUNT(DISTINCT persona_id) FROM uniforme_lliuraments"), Some("uniformes")),
+            (
+                "comunicacions",
+                n("SELECT COUNT(*) FROM persones WHERE actiu = 1 AND COALESCE(email, '') <> ''"),
+                None,
+            ),
+            (
+                "loteria",
+                n("SELECT COUNT(DISTINCT persona_id) FROM loteria_entregues"),
+                Some("loteria"),
+            ),
+            (
+                "instruments",
+                n("SELECT COUNT(DISTINCT persona_id) FROM cessions"),
+                Some("instruments"),
+            ),
+            (
+                "uniformes",
+                n("SELECT COUNT(DISTINCT persona_id) FROM uniforme_lliuraments"),
+                Some("uniformes"),
+            ),
         ];
         let mut dades = vec![];
         if let Some(c) = self.cfg("societat_cif") {
@@ -929,19 +1280,37 @@ impl Compas {
                 dades.push(v);
             }
         }
-        let mut mesures = vec![self.t("rgpd.mes.local"), self.t("rgpd.mes.comptes"), self.t("rgpd.mes.registre"), self.t("rgpd.mes.copies")];
+        let mut mesures = vec![
+            self.t("rgpd.mes.local"),
+            self.t("rgpd.mes.comptes"),
+            self.t("rgpd.mes.registre"),
+            self.t("rgpd.mes.copies"),
+        ];
         if self.carpeta_externa()?.is_some() {
-            mesures.push(self.t(if self.xifrat_actiu()? { "rgpd.mes.externa_xifrada" } else { "rgpd.mes.externa" }));
+            mesures.push(self.t(if self.xifrat_actiu()? {
+                "rgpd.mes.externa_xifrada"
+            } else {
+                "rgpd.mes.externa"
+            }));
         }
         mesures.push(self.t("rgpd.mes.paper"));
         let fila2 = |a: String, b: String| vec![th(a), td(b)];
         let mut b = vec![
-            Bloc::Titol { text: self.t("rgpd.titol") },
-            Bloc::Subtitol { text: self.tf("rgpd.subtitol", &[&self.data_llarga(None)]) },
-            Bloc::Apartat { text: self.t("rgpd.responsable") },
+            Bloc::Titol {
+                text: self.t("rgpd.titol"),
+            },
+            Bloc::Subtitol {
+                text: self.tf("rgpd.subtitol", &[&self.data_llarga(None)]),
+            },
+            Bloc::Apartat {
+                text: self.t("rgpd.responsable"),
+            },
             paper(vec![
                 fila2(self.t("rgpd.entitat"), self.societat()),
-                fila2(self.t("rgpd.dades_contacte"), if dades.is_empty() { "……".into() } else { dades.join(" · ") }),
+                fila2(
+                    self.t("rgpd.dades_contacte"),
+                    if dades.is_empty() { "……".into() } else { dades.join(" · ") },
+                ),
                 fila2(self.t("rgpd.dpd"), self.t("rgpd.dpd_text")),
             ]),
         ];
@@ -951,7 +1320,9 @@ impl Compas {
                 continue;
             }
             i += 1;
-            b.push(Bloc::Apartat { text: format!("{i}. {}", self.t(&format!("rgpd.act.{k}"))) });
+            b.push(Bloc::Apartat {
+                text: format!("{i}. {}", self.t(&format!("rgpd.act.{k}"))),
+            });
             let mut files = vec![];
             for camp in ["finalitat", "base", "interessats", "dades", "destinataris", "conservacio"] {
                 let mut text = self.t(&format!("rgpd.{k}.{camp}"));
@@ -963,12 +1334,26 @@ impl Compas {
             files.push(fila2(self.t("rgpd.camp.transferencies"), self.t("rgpd.cap_transferencia")));
             b.push(paper(files));
         }
-        b.push(Bloc::Apartat { text: self.t("rgpd.mesures") });
-        b.push(Bloc::Llista { ordenada: false, items: mesures });
+        b.push(Bloc::Apartat {
+            text: self.t("rgpd.mesures"),
+        });
+        b.push(Bloc::Llista {
+            ordenada: false,
+            items: mesures,
+        });
         b.push(p("legal", self.t("rgpd.avis")));
         self.audita("rgpd", None, None, None)?;
         let t = self.t("rgpd.titol");
-        Ok(self.doc(t.clone(), t, self.t("rgpd.consell"), vec![Full { classe: "document llistat rgpd", capcalera: true, blocs: b }]))
+        Ok(self.doc(
+            t.clone(),
+            t,
+            self.t("rgpd.consell"),
+            vec![Full {
+                classe: "document llistat rgpd",
+                capcalera: true,
+                blocs: b,
+            }],
+        ))
     }
 
     /* ---------- Relació de despeses d'una subvenció ---------- */
@@ -989,10 +1374,19 @@ impl Compas {
     }
 
     fn columnes_relacio(&self) -> Vec<String> {
-        ["subv.col_num", "camp.data", "camp.proveidor", "camp.nif_proveidor", "subv.col_factura", "camp.concepte", "subv.col_import_factura", "camp.import_imputat"]
-            .iter()
-            .map(|k| self.t(k))
-            .collect()
+        [
+            "subv.col_num",
+            "camp.data",
+            "camp.proveidor",
+            "camp.nif_proveidor",
+            "subv.col_factura",
+            "camp.concepte",
+            "subv.col_import_factura",
+            "camp.import_imputat",
+        ]
+        .iter()
+        .map(|k| self.t(k))
+        .collect()
     }
 
     fn doc_subvencio(&mut self, id: i64) -> Result<Document> {
@@ -1032,19 +1426,41 @@ impl Compas {
                 ]
             })
             .collect();
-        let mut peu = vec![self.t("total"), String::new(), String::new(), String::new(), String::new(), String::new()];
+        let mut peu = vec![
+            self.t("total"),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+            String::new(),
+        ];
         peu.extend([euros(factures), euros(total)]);
         let data = self.data_llarga(None);
         let b = vec![
             Bloc::Titol { text: titol.clone() },
             paper(dades),
             llistat(self.columnes_relacio(), vec![6, 7], files, peu, Some(self.t("subv.sense_despeses"))),
-            p("justificat", self.tf("subv.relacio_peu", &[&despeses.len().to_string(), &euros(total)])),
-            p("justificat", self.cfg("societat_poblacio").map(|x| format!("{x}, {data}")).unwrap_or(data)),
+            p(
+                "justificat",
+                self.tf("subv.relacio_peu", &[&despeses.len().to_string(), &euros(total)]),
+            ),
+            p(
+                "justificat",
+                self.cfg("societat_poblacio").map(|x| format!("{x}, {data}")).unwrap_or(data),
+            ),
             self.signatures(&signant, &carrec, &president),
         ];
         self.audita("subvencio_relacio", Some("subvencions"), Some(id), None)?;
-        Ok(self.doc(format!("{titol} · {}", f.txt("nom")), titol, self.t("cert.consell"), vec![Full { classe: "document", capcalera: true, blocs: b }]))
+        Ok(self.doc(
+            format!("{titol} · {}", f.txt("nom")),
+            titol,
+            self.t("cert.consell"),
+            vec![Full {
+                classe: "document",
+                capcalera: true,
+                blocs: b,
+            }],
+        ))
     }
 
     /// La relació de despeses en CSV (separat per punt i coma, amb BOM, com PHP). Retorna (nom del fitxer, contingut)
@@ -1071,14 +1487,20 @@ impl Compas {
         peu.push(num(despeses.iter().filter_map(|d| d.n("imputat")).sum()));
         files.push(peu);
         self.audita("exporta", Some("subvencions"), Some(id), Some("relacio"))?;
-        let nom = format!("justificacio-{}-{}.csv", crate::informes::slug(&f.txt("nom")), f.i("exercici").unwrap_or(0));
+        let nom = format!(
+            "justificacio-{}-{}.csv",
+            crate::informes::slug(&f.txt("nom")),
+            f.i("exercici").unwrap_or(0)
+        );
         Ok((nom, crate::informes::csv(&files)))
     }
 
     /// Duplica una subvenció per a l'any següent: dades i requisits (sense fer), sense imports concedits ni cobraments
     pub fn duplica_subvencio(&mut self, id: i64) -> Result<i64> {
         self.requereix("economia.edit")?;
-        let f = self.consulta_una("SELECT * FROM subvencions WHERE id = ?", [id])?.ok_or_else(|| self.no_trobat())?;
+        let f = self
+            .consulta_una("SELECT * FROM subvencions WHERE id = ?", [id])?
+            .ok_or_else(|| self.no_trobat())?;
         let mes_un = |d: Option<String>| {
             d.and_then(|d| NaiveDate::parse_from_str(&d, "%Y-%m-%d").ok())
                 .and_then(|d| d.checked_add_months(Months::new(12)))
@@ -1134,12 +1556,22 @@ impl Compas {
         if let Some(fi) = a.s("data_fi").filter(|f| Some(f) != a.s("data").as_ref()) {
             quan += &format!(" – {}", dl(&fi));
         }
-        let sub: Vec<String> = [a.s("tipus").map(|t| self.t(&format!("opt.{t}"))), Some(quan), a.s("lloc"), a.s("agrupacio")]
-            .into_iter()
-            .flatten()
-            .collect();
+        let sub: Vec<String> = [
+            a.s("tipus").map(|t| self.t(&format!("opt.{t}"))),
+            Some(quan),
+            a.s("lloc"),
+            a.s("agrupacio"),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
         let amb_import = ins.iter().any(|i| i.n("import").unwrap_or(0.0) > 0.0);
-        let mut cap = vec!["#".to_string(), self.t("ent1.persones"), self.t("camp.telefon"), self.t("camp.places_inscripcio")];
+        let mut cap = vec![
+            "#".to_string(),
+            self.t("ent1.persones"),
+            self.t("camp.telefon"),
+            self.t("camp.places_inscripcio"),
+        ];
         if amb_import {
             cap.extend([self.t("camp.import"), self.t("ent1.rebuts")]);
         }
@@ -1151,10 +1583,19 @@ impl Compas {
             .map(|(n, i)| {
                 places += i.i("places").unwrap_or(0);
                 total += i.n("import").unwrap_or(0.0);
-                let mut f = vec![(n + 1).to_string(), nom_llista(i), i.txt("telefon"), i.i("places").unwrap_or(0).to_string()];
+                let mut f = vec![
+                    (n + 1).to_string(),
+                    nom_llista(i),
+                    i.txt("telefon"),
+                    i.i("places").unwrap_or(0).to_string(),
+                ];
                 if amb_import {
                     f.push(i.n("import").map(euros).unwrap_or_default());
-                    f.push(i.s("rebut").map(|r| format!("{r} · {}", self.t(&format!("opt.{}", i.txt("estat_rebut"))))).unwrap_or_default());
+                    f.push(
+                        i.s("rebut")
+                            .map(|r| format!("{r} · {}", self.t(&format!("opt.{}", i.txt("estat_rebut")))))
+                            .unwrap_or_default(),
+                    );
                 }
                 f.extend([i.txt("observacions"), "☐".into()]);
                 f
@@ -1174,14 +1615,21 @@ impl Compas {
             Bloc::Apartat { text: a.txt("nom") },
             Bloc::Subtitol { text: sub.join(" · ") },
             llistat(cap, num, files, peu, Some(self.t("cap_element"))),
-            p("peu", self.tf("llist.generat", &[&Local::now().format("%d/%m/%Y %H:%M").to_string()])),
+            p(
+                "peu",
+                self.tf("llist.generat", &[&Local::now().format("%d/%m/%Y %H:%M").to_string()]),
+            ),
         ];
         self.audita("llistat", Some("activitats"), Some(id), None)?;
         Ok(self.doc(
             format!("{} · {}", self.t("act.llista_inscrits"), a.txt("nom")),
             a.txt("nom"),
             self.t("llist.consell"),
-            vec![Full { classe: "llistat", capcalera: true, blocs: b }],
+            vec![Full {
+                classe: "llistat",
+                capcalera: true,
+                blocs: b,
+            }],
         ))
     }
 }

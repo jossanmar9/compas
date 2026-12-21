@@ -55,7 +55,13 @@ impl Compas {
                 .iter()
                 .map(|p| {
                     let p = p.replace('\'', "''");
-                    format!("({})", cols.iter().map(|c| format!("CLAU({c}) LIKE '%{p}%'")).collect::<Vec<_>>().join(" OR "))
+                    format!(
+                        "({})",
+                        cols.iter()
+                            .map(|c| format!("CLAU({c}) LIKE '%{p}%'"))
+                            .collect::<Vec<_>>()
+                            .join(" OR ")
+                    )
                 })
                 .collect::<Vec<_>>()
                 .join(" AND ")
@@ -185,7 +191,13 @@ impl Compas {
             }
         }
         if es("societat.view", Some("activitats")) {
-            for f in self.consulta(&format!("SELECT id, nom, data FROM activitats WHERE {} ORDER BY data DESC LIMIT 4", on(&["nom", "lloc"])), [])? {
+            for f in self.consulta(
+                &format!(
+                    "SELECT id, nom, data FROM activitats WHERE {} ORDER BY data DESC LIMIT 4",
+                    on(&["nom", "lloc"])
+                ),
+                [],
+            )? {
                 r.push(ResultatCerca {
                     tipus: tipus("activitats"),
                     titol: f.txt("nom"),
@@ -196,7 +208,13 @@ impl Compas {
             }
         }
         if es("economia.view", Some("subvencions")) {
-            for f in self.consulta(&format!("SELECT id, nom, exercici FROM subvencions WHERE {} ORDER BY exercici DESC LIMIT 4", on(&["nom", "expedient"])), [])? {
+            for f in self.consulta(
+                &format!(
+                    "SELECT id, nom, exercici FROM subvencions WHERE {} ORDER BY exercici DESC LIMIT 4",
+                    on(&["nom", "expedient"])
+                ),
+                [],
+            )? {
                 r.push(ResultatCerca {
                     tipus: tipus("subvencions"),
                     titol: f.txt("nom"),
@@ -207,7 +225,13 @@ impl Compas {
             }
         }
         if es("societat.view", Some("documents")) {
-            for f in self.consulta(&format!("SELECT id, titol, tipus FROM documents WHERE {} ORDER BY id DESC LIMIT 4", on(&["titol"])), [])? {
+            for f in self.consulta(
+                &format!(
+                    "SELECT id, titol, tipus FROM documents WHERE {} ORDER BY id DESC LIMIT 4",
+                    on(&["titol"])
+                ),
+                [],
+            )? {
                 r.push(ResultatCerca {
                     tipus: tipus("documents"),
                     titol: f.txt("titol"),
@@ -218,7 +242,10 @@ impl Compas {
             }
         }
         if es("economia.view", Some("loteria")) {
-            for f in self.consulta(&format!("SELECT id, nom FROM loteries WHERE {} ORDER BY id DESC LIMIT 3", on(&["nom"])), [])? {
+            for f in self.consulta(
+                &format!("SELECT id, nom FROM loteries WHERE {} ORDER BY id DESC LIMIT 3", on(&["nom"])),
+                [],
+            )? {
                 r.push(ResultatCerca {
                     tipus: tipus("loteries"),
                     titol: f.txt("nom"),
@@ -246,14 +273,24 @@ impl Compas {
             })
         };
         if self.pot("config.manage") {
-            pas("entitat", self.cfg("societat_cif").is_some() && self.cfg("societat_adreca").is_some(), "configuracio", &[]);
+            pas(
+                "entitat",
+                self.cfg("societat_cif").is_some() && self.cfg("societat_adreca").is_some(),
+                "configuracio",
+                &[],
+            );
             pas("logo", self.fitxer_logo().is_some(), "configuracio", &[]);
         }
         if self.pot("persones.edit") {
             pas("persones", n("SELECT COUNT(*) FROM persones") >= 5, "importa", &[]);
         }
         if self.pot("economia.edit") && self.modul_actiu("economia") {
-            pas("quotes", n("SELECT COUNT(*) FROM tarifes WHERE estat = 'actiu'") > 0, "llista", &[("e", "tarifes".into())]);
+            pas(
+                "quotes",
+                n("SELECT COUNT(*) FROM tarifes WHERE estat = 'actiu'") > 0,
+                "llista",
+                &[("e", "tarifes".into())],
+            );
             pas("banc", self.cfg("sepa_iban").is_some(), "config-economia", &[]);
         }
         if self.pot("escola.edit") && self.modul_actiu("escola") {
@@ -265,7 +302,10 @@ impl Compas {
         if self.pot("copia.manage") {
             pas("copies", self.carpeta_externa()?.is_some(), "copies", &[]);
         }
-        Ok(PrimersPassos { passos, amagats: self.cfg("primers_passos_amagats").as_deref() == Some("1") })
+        Ok(PrimersPassos {
+            passos,
+            amagats: self.cfg("primers_passos_amagats").as_deref() == Some("1"),
+        })
     }
 
     pub fn amaga_primers_passos(&mut self, amaga: bool) -> Result<()> {

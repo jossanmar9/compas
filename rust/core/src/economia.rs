@@ -676,7 +676,12 @@ impl Compas {
                      ORDER BY a.data DESC LIMIT 100",
                 )?;
                 let v = st
-                    .query_map([], |r| Ok(Opcio { id: r.get(0)?, nom: r.get(1)? }))?
+                    .query_map([], |r| {
+                        Ok(Opcio {
+                            id: r.get(0)?,
+                            nom: r.get(1)?,
+                        })
+                    })?
                     .collect::<std::result::Result<_, _>>()?;
                 Some(v)
             } else {
@@ -1007,7 +1012,9 @@ impl Compas {
     fn calcula_activitat(&self, activitat: i64) -> Result<(String, Vec<RebutPrevist>)> {
         let (nom, data): (String, String) = self
             .conn
-            .query_row("SELECT nom, data FROM activitats WHERE id = ?", [activitat], |r| Ok((r.get(0)?, r.get(1)?)))
+            .query_row("SELECT nom, data FROM activitats WHERE id = ?", [activitat], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
             .optional()?
             .ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
         type Ins = (i64, i64, String, Option<String>, Option<String>, Option<i64>, Option<i64>, i64, f64);
@@ -1018,7 +1025,17 @@ impl Compas {
         )?;
         let files: Vec<Ins> = st
             .query_map([activitat], |r| {
-                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?, r.get(8)?))
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                    r.get(6)?,
+                    r.get(7)?,
+                    r.get(8)?,
+                ))
             })?
             .collect::<std::result::Result<_, _>>()?;
         let mut rebuts = vec![];
@@ -1032,10 +1049,18 @@ impl Compas {
             let nom_pagador = if pagador == persona {
                 crate::persones::nom_complet(&Some(pnom.clone()), &cognoms)
             } else {
-                self.conn.query_row(&format!("SELECT {NOM_PERSONA_SQL} FROM persones p WHERE p.id = ?"), [pagador], |r| r.get(0))?
+                self.conn.query_row(
+                    &format!("SELECT {NOM_PERSONA_SQL} FROM persones p WHERE p.id = ?"),
+                    [pagador],
+                    |r| r.get(0),
+                )?
             };
             let natural = format!("{pnom} {}", cognoms.as_deref().unwrap_or("")).trim().to_string();
-            let extra = if places > 1 { format!(" ({})", self.tf("act.n_places", &[&places.to_string()])) } else { String::new() };
+            let extra = if places > 1 {
+                format!(" ({})", self.tf("act.n_places", &[&places.to_string()]))
+            } else {
+                String::new()
+            };
             rebuts.push(RebutPrevist {
                 persona_id: pagador,
                 nom: nom_pagador,
@@ -1043,7 +1068,11 @@ impl Compas {
                 tipus: "activitat".into(),
                 periode: data_llegible_zero(&data),
                 clau: format!("activitat:{activitat}:{id}"),
-                linies: vec![Linia { concepte: format!("{nom} — {natural}{extra}"), import: round2(import), alumne_id: None }],
+                linies: vec![Linia {
+                    concepte: format!("{nom} — {natural}{extra}"),
+                    import: round2(import),
+                    alumne_id: None,
+                }],
                 total: 0.0,
                 mandat_id: None,
                 forma: String::new(),
@@ -1082,7 +1111,11 @@ impl Compas {
                 tipus: "quota_entitat".into(),
                 periode: exercici.clone(),
                 clau: format!("entitat:{id}:{any}"),
-                linies: vec![Linia { concepte: format!("{concepte} — {nom}{num}"), import: round2(quota), alumne_id: None }],
+                linies: vec![Linia {
+                    concepte: format!("{concepte} — {nom}{num}"),
+                    import: round2(quota),
+                    alumne_id: None,
+                }],
                 total: 0.0,
                 mandat_id: None,
                 forma: String::new(),

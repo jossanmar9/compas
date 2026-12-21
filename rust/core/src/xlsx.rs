@@ -91,7 +91,11 @@ fn text(s: &str) -> String {
 pub fn nom_full(nom: &str, usats: &[String]) -> String {
     let net: String = nom.chars().map(|c| if ":\\/?*[]".contains(c) { ' ' } else { c }).collect();
     let net = net.split_whitespace().collect::<Vec<_>>().join(" ");
-    let base: String = if net.is_empty() { "Full".into() } else { net.chars().take(31).collect() };
+    let base: String = if net.is_empty() {
+        "Full".into()
+    } else {
+        net.chars().take(31).collect()
+    };
     let mut nom = base.clone();
     let mut i = 2;
     while usats.iter().any(|u| u.to_lowercase() == nom.to_lowercase()) {
@@ -159,7 +163,9 @@ fn estils() -> String {
         }
     };
     let centre = r#"horizontal="center" vertical="center""#;
-    let mut s = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="15"/><color rgb="FF14284B"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF56607A"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="10"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="12"/><color rgb="FF1E7D4F"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EDF5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF6D6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF5F7FB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>"#);
+    let mut s = String::from(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="15"/><color rgb="FF14284B"/><name val="Calibri"/><family val="2"/></font><font><i/><sz val="10"/><color rgb="FF56607A"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="10"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="12"/><color rgb="FF1E7D4F"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8EDF5"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF6D6"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF5F7FB"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>"#,
+    );
     s += vora;
     s += r#"</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12">"#;
     s += &xf(0, 0, 0, 0, "");
@@ -181,7 +187,11 @@ fn estils() -> String {
 fn full_xml(f: &FullXlsx) -> String {
     let (mut files, mut max_col, mut max_fila) = (String::new(), 1, 1);
     for (fila, cols) in &f.celles {
-        let alt = f.altures.get(fila).map(|a| format!(r#" ht="{a}" customHeight="1""#)).unwrap_or_default();
+        let alt = f
+            .altures
+            .get(fila)
+            .map(|a| format!(r#" ht="{a}" customHeight="1""#))
+            .unwrap_or_default();
         files += &format!(r#"<row r="{fila}"{alt}>"#);
         for (col, (v, estil)) in cols {
             let r = format!("{}{fila}", columna(*col));
@@ -194,7 +204,10 @@ fn full_xml(f: &FullXlsx) -> String {
                 Valor::Buit => format!(r#"<c r="{r}" s="{estil}"/>"#),
                 Valor::Text(s) if s.is_empty() => format!(r#"<c r="{r}" s="{estil}"/>"#),
                 Valor::Num(n) => format!(r#"<c r="{r}" s="{estil}"><v>{n}</v></c>"#),
-                Valor::Text(s) => format!(r#"<c r="{r}" s="{estil}" t="inlineStr"><is><t xml:space="preserve">{}</t></is></c>"#, text(s)),
+                Valor::Text(s) => format!(
+                    r#"<c r="{r}" s="{estil}" t="inlineStr"><is><t xml:space="preserve">{}</t></is></c>"#,
+                    text(s)
+                ),
             };
             max_col = max_col.max(*col);
         }
@@ -270,8 +283,12 @@ pub fn llibre(fulls: &[FullXlsx], titol: &str) -> Vec<u8> {
     for (i, f) in fulls.iter().enumerate() {
         let n = i + 1;
         fitxers_fulls.push((format!("xl/worksheets/sheet{n}.xml"), full_xml(f).into_bytes()));
-        tipus += &format!(r#"<Override PartName="/xl/worksheets/sheet{n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>"#);
-        relacions += &format!(r#"<Relationship Id="rId{n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{n}.xml"/>"#);
+        tipus += &format!(
+            r#"<Override PartName="/xl/worksheets/sheet{n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>"#
+        );
+        relacions += &format!(
+            r#"<Relationship Id="rId{n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet{n}.xml"/>"#
+        );
         llista += &format!(r#"<sheet name="{}" sheetId="{n}" r:id="rId{n}"/>"#, text(&f.nom));
         if let Some((a, b)) = f.titols {
             noms += &format!(
@@ -281,7 +298,11 @@ pub fn llibre(fulls: &[FullXlsx], titol: &str) -> Vec<u8> {
         }
     }
     let n = fulls.len();
-    let defs = if noms.is_empty() { String::new() } else { format!("<definedNames>{noms}</definedNames>") };
+    let defs = if noms.is_empty() {
+        String::new()
+    } else {
+        format!("<definedNames>{noms}</definedNames>")
+    };
     let cap = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#;
     let mut fitxers: Vec<(String, Vec<u8>)> = vec![
         (
@@ -347,7 +368,11 @@ impl Compas {
             let f = self.full_assistencia(&a.txt("nom"), &membres, columnes, &usats);
             fulls.push(f);
         }
-        let nom = if agrupacio.is_some() { agrupacions[0].txt("nom") } else { self.t("ent.agrupacions") };
+        let nom = if agrupacio.is_some() {
+            agrupacions[0].txt("nom")
+        } else {
+            self.t("ent.agrupacions")
+        };
         let s = crate::informes::slug(&nom);
         let fitxer = format!("assistencia-{}.xlsx", if s.is_empty() { "agrupacions".into() } else { s });
         let x = llibre(&fulls, &format!("{} · {nom}", self.t("assist.titol")));
@@ -365,7 +390,10 @@ impl Compas {
         let n_files = membres.len() + FILES_BUIDES;
         let fila_fi = fila_ini + n_files as u32 - 1;
         let fila_total = fila_fi + 1;
-        let mut f = FullXlsx { nom: nom_full(agrupacio, usats), ..Default::default() };
+        let mut f = FullXlsx {
+            nom: nom_full(agrupacio, usats),
+            ..Default::default()
+        };
         let tx = |s: String| Valor::Text(s);
         f.posa(1, 1, tx(format!("{} · {agrupacio}", self.t("assist.titol"))), 1);
         let sub: Vec<String> = [
@@ -409,14 +437,21 @@ impl Compas {
             f.posa(
                 fila,
                 col_total,
-                Valor::Formula(format!("IF($B{fila}=\"\",\"\",COUNTIF({rang},\"X\"))"), Some(if m.is_some() { "0".into() } else { String::new() }), m.is_none()),
+                Valor::Formula(
+                    format!("IF($B{fila}=\"\",\"\",COUNTIF({rang},\"X\"))"),
+                    Some(if m.is_some() { "0".into() } else { String::new() }),
+                    m.is_none(),
+                ),
                 9,
             );
             f.posa(
                 fila,
                 col_pct,
                 Valor::Formula(
-                    format!("IF(OR($B{fila}=\"\",COUNTA({rang_dates})=0),\"\",{}{fila}/COUNTA({rang_dates}))", l(col_total)),
+                    format!(
+                        "IF(OR($B{fila}=\"\",COUNTA({rang_dates})=0),\"\",{}{fila}/COUNTA({rang_dates}))",
+                        l(col_total)
+                    ),
                     Some(String::new()),
                     true,
                 ),
@@ -431,13 +466,18 @@ impl Compas {
             f.posa(
                 fila_total,
                 c,
-                Valor::Formula(format!("IF({lc}$4=\"\",\"\",COUNTIF({lc}{fila_ini}:{lc}{fila_fi},\"X\"))"), Some(String::new()), true),
+                Valor::Formula(
+                    format!("IF({lc}$4=\"\",\"\",COUNTIF({lc}{fila_ini}:{lc}{fila_fi},\"X\"))"),
+                    Some(String::new()),
+                    true,
+                ),
                 9,
             );
         }
         f.posa(fila_total, col_total, Valor::Buit, 8);
         f.posa(fila_total, col_pct, Valor::Buit, 8);
-        f.amplades.extend([(1, 5.0), (2, 30.0), (3, 16.0), (col_total, 7.0), (col_pct, 7.0)]);
+        f.amplades
+            .extend([(1, 5.0), (2, 30.0), (3, 16.0), (col_total, 7.0), (col_pct, 7.0)]);
         for c in primera..=ultima {
             f.amplades.insert(c, 6.5);
         }
@@ -454,7 +494,13 @@ impl Compas {
             format!("{}4:{}5", l(col_total), l(col_total)),
             format!("{}4:{}5", l(col_pct), l(col_pct)),
         ];
-        f.llistes = vec![(caselles.clone(), vec!["X".into()], self.t("assist.titol"), self.t("assist.error"), self.t("assist.entrada"))];
+        f.llistes = vec![(
+            caselles.clone(),
+            vec!["X".into()],
+            self.t("assist.titol"),
+            self.t("assist.error"),
+            self.t("assist.entrada"),
+        )];
         f.condicional = vec![(caselles, "X".into(), 0)];
         f.fixa = Some((primera, fila_ini));
         f.titols = Some((4, 5));

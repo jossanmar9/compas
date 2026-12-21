@@ -140,7 +140,15 @@ fn ara_llegible() -> String {
 }
 
 fn sel(nom: &'static str, etiqueta: String, opcions: Vec<(String, String)>, valor: String, buit: Option<String>) -> Param {
-    Param { nom, etiqueta, tipus: "select", opcions, buit, valor, ajuda: None }
+    Param {
+        nom,
+        etiqueta,
+        tipus: "select",
+        opcions,
+        buit,
+        valor,
+        ajuda: None,
+    }
 }
 
 impl Compas {
@@ -157,13 +165,23 @@ impl Compas {
     }
 
     pub(crate) fn llista_categories(&self) -> Result<Vec<Valors>> {
-        self.consulta("SELECT id, nom, edat_min, edat_max FROM categories ORDER BY COALESCE(ordre, 999999), edat_min, nom", [])
+        self.consulta(
+            "SELECT id, nom, edat_min, edat_max FROM categories ORDER BY COALESCE(ordre, 999999), edat_min, nom",
+            [],
+        )
     }
 
     fn te_categories(&self) -> bool {
         let tipus = self.tipus_entitat();
-        crate::textos::paquet(self.idioma()).tipus.get(&tipus).is_some_and(|t| !t.categories.is_empty())
-            || self.conn.query_row("SELECT COUNT(*) FROM categories", [], |r| r.get::<_, i64>(0)).unwrap_or(0) > 0
+        crate::textos::paquet(self.idioma())
+            .tipus
+            .get(&tipus)
+            .is_some_and(|t| !t.categories.is_empty())
+            || self
+                .conn
+                .query_row("SELECT COUNT(*) FROM categories", [], |r| r.get::<_, i64>(0))
+                .unwrap_or(0)
+                > 0
     }
 
     /// Edat que una persona fa durant l'any en què comença l'exercici
@@ -216,23 +234,39 @@ impl Compas {
         let g = |k: &str| p.get(k).cloned().unwrap_or_default();
         let curs_actual = self.curs_actual()?.unwrap_or(0);
         let curs = p.get("curs").and_then(|c| c.parse().ok()).unwrap_or(curs_actual);
-        let cursos = || -> Result<Vec<(String, String)>> {
-            Ok(self.opcions_ref("cursos")?.into_iter().map(|(i, n)| (i.to_string(), n)).collect())
-        };
+        let cursos =
+            || -> Result<Vec<(String, String)>> { Ok(self.opcions_ref("cursos")?.into_iter().map(|(i, n)| (i.to_string(), n)).collect()) };
         Ok(match clau {
             "alumnes_grup" => vec![
                 sel("curs", self.t("camp.curs_id"), cursos()?, curs.to_string(), None),
-                sel("grup", self.t("camp.grup_id"), self.opcions_grups(curs)?, g("grup"), Some(self.t("llist.tria_grup"))),
+                sel(
+                    "grup",
+                    self.t("camp.grup_id"),
+                    self.opcions_grups(curs)?,
+                    g("grup"),
+                    Some(self.t("llist.tria_grup")),
+                ),
             ],
             "socis" => vec![
                 sel(
                     "tipus",
                     self.t("camp.tipus"),
-                    self.opcions_ref("tipus_socis")?.into_iter().map(|(i, n)| (i.to_string(), n)).collect(),
+                    self.opcions_ref("tipus_socis")?
+                        .into_iter()
+                        .map(|(i, n)| (i.to_string(), n))
+                        .collect(),
                     g("tipus"),
                     Some(self.t("filtre.tots")),
                 ),
-                Param { nom: "baixes", etiqueta: self.t("mostra_baixes"), tipus: "check", opcions: vec![], buit: None, valor: g("baixes"), ajuda: None },
+                Param {
+                    nom: "baixes",
+                    etiqueta: self.t("mostra_baixes"),
+                    tipus: "check",
+                    opcions: vec![],
+                    buit: None,
+                    valor: g("baixes"),
+                    ajuda: None,
+                },
             ],
             "musics" => vec![sel(
                 "agrupacio",
@@ -267,27 +301,52 @@ impl Compas {
                     tipus: "text",
                     opcions: vec![],
                     buit: None,
-                    valor: p.get("fites").cloned().unwrap_or_else(|| self.cfg("antiguitat_fites").unwrap_or_else(|| "25, 50".into())),
+                    valor: p
+                        .get("fites")
+                        .cloned()
+                        .unwrap_or_else(|| self.cfg("antiguitat_fites").unwrap_or_else(|| "25, 50".into())),
                     ajuda: Some(self.t("antig.fites_ajuda")),
                 },
-                Param { nom: "tots", etiqueta: self.t("antig.tots"), tipus: "check", opcions: vec![], buit: None, valor: g("tots"), ajuda: None },
+                Param {
+                    nom: "tots",
+                    etiqueta: self.t("antig.tots"),
+                    tipus: "check",
+                    opcions: vec![],
+                    buit: None,
+                    valor: g("tots"),
+                    ajuda: None,
+                },
             ],
             "memoria" => vec![sel("curs", self.t("camp.curs_id"), cursos()?, curs.to_string(), None)],
             "categories" => {
-                let mut q = vec![("socis".to_string(), self.t("ent.socis")), ("persones".to_string(), self.t("ent.persones"))];
+                let mut q = vec![
+                    ("socis".to_string(), self.t("ent.socis")),
+                    ("persones".to_string(), self.t("ent.persones")),
+                ];
                 if self.modul_actiu("escola") {
                     q.push(("alumnes".into(), self.t("ent.alumnes")));
                 }
                 if self.modul_actiu("agrupacions") {
                     q.push(("membres".into(), self.t("ent.membres")));
                 }
-                vec![sel("qui", self.t("cat.qui"), q, p.get("qui").cloned().unwrap_or_else(|| "socis".into()), None)]
+                vec![sel(
+                    "qui",
+                    self.t("cat.qui"),
+                    q,
+                    p.get("qui").cloned().unwrap_or_else(|| "socis".into()),
+                    None,
+                )]
             }
             "llicencies" => vec![sel(
                 "temporada",
                 self.t("camp.temporada"),
-                self.valors_usats("llicencies", "temporada")?.into_iter().map(|t| (t.clone(), t)).collect(),
-                p.get("temporada").cloned().unwrap_or_else(|| self.nom_exercici(self.any_exercici())),
+                self.valors_usats("llicencies", "temporada")?
+                    .into_iter()
+                    .map(|t| (t.clone(), t))
+                    .collect(),
+                p.get("temporada")
+                    .cloned()
+                    .unwrap_or_else(|| self.nom_exercici(self.any_exercici())),
                 Some(self.t("filtre.tots")),
             )],
             _ => vec![],
@@ -299,14 +358,28 @@ impl Compas {
         self.comprova_informe(clau)?;
         let params = self.params_informe(clau, p)?;
         let informe = self.dades_informe(clau, p)?;
-        let falta = informe.is_none().then(|| self.t(if clau == "musics" { "llist.tria_agrupacio" } else { "llist.tria_grup" }));
-        Ok(PaginaInforme { clau: clau.into(), titol: self.t(&format!("inf.{clau}")), params, informe, falta })
+        let falta = informe.is_none().then(|| {
+            self.t(if clau == "musics" {
+                "llist.tria_agrupacio"
+            } else {
+                "llist.tria_grup"
+            })
+        });
+        Ok(PaginaInforme {
+            clau: clau.into(),
+            titol: self.t(&format!("inf.{clau}")),
+            params,
+            informe,
+            falta,
+        })
     }
 
     /// L'informe en CSV. Retorna (nom del fitxer, contingut)
     pub fn csv_informe(&mut self, clau: &str, p: &Params) -> Result<(String, String)> {
         self.comprova_informe(clau)?;
-        let d = self.dades_informe(clau, p)?.ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
+        let d = self
+            .dades_informe(clau, p)?
+            .ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
         let mut files = vec![vec![d.titol.clone()]];
         for s in &d.seccions {
             if let Some(t) = &s.titol {
@@ -328,7 +401,9 @@ impl Compas {
     /// L'informe per a imprimir
     pub fn doc_informe(&mut self, clau: &str, p: &Params) -> Result<Document> {
         self.comprova_informe(clau)?;
-        let d = self.dades_informe(clau, p)?.ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
+        let d = self
+            .dades_informe(clau, p)?
+            .ok_or_else(|| Error::NoTrobat(self.t("err.no_trobat")))?;
         self.audita("llistat", None, None, Some(clau))?;
         let mut b = vec![Bloc::Apartat { text: d.titol.clone() }];
         if let Some(s) = &d.subtitol {
@@ -342,20 +417,31 @@ impl Compas {
                 forma: "llistat",
                 cap: s.cols,
                 num: s.num,
-                files: s.files.into_iter().map(|f| f.into_iter().map(crate::documents::td).collect::<Vec<Cela>>()).collect(),
+                files: s
+                    .files
+                    .into_iter()
+                    .map(|f| f.into_iter().map(crate::documents::td).collect::<Vec<Cela>>())
+                    .collect(),
                 destacats: s.destacats,
                 peu: s.peu,
                 buit: Some(self.t("cap_element")),
             });
         }
         let nota = d.nota.map(|n| format!("{n} ")).unwrap_or_default();
-        b.push(crate::documents::p("peu", format!("{nota}{}", self.tf("llist.generat", &[&ara_llegible()]))));
+        b.push(crate::documents::p(
+            "peu",
+            format!("{nota}{}", self.tf("llist.generat", &[&ara_llegible()])),
+        ));
         Ok(Document {
             titol: d.titol.clone(),
             resum: d.titol,
             consell: self.t("llist.consell"),
             capcalera: self.capcalera_document(),
-            fulls: vec![Full { classe: "llistat", capcalera: true, blocs: b }],
+            fulls: vec![Full {
+                classe: "llistat",
+                capcalera: true,
+                blocs: b,
+            }],
         })
     }
 
@@ -397,12 +483,20 @@ impl Compas {
                             tutors.iter().filter_map(|t| t.s(k)).collect::<Vec<_>>().join("\n")
                         }
                     };
-                    f.push(a.s("data_naixement").and_then(|n| edat(&n, &avui)).map(|e| e.to_string()).unwrap_or_default());
+                    f.push(
+                        a.s("data_naixement")
+                            .and_then(|n| edat(&n, &avui))
+                            .map(|e| e.to_string())
+                            .unwrap_or_default(),
+                    );
                     f.push(
                         tutors
                             .iter()
                             .map(|t| {
-                                let r = t.s("tipus_relacio").map(|r| format!(" ({})", self.t(&format!("opt.{r}")))).unwrap_or_default();
+                                let r = t
+                                    .s("tipus_relacio")
+                                    .map(|r| format!(" ({})", self.t(&format!("opt.{r}"))))
+                                    .unwrap_or_default();
                                 format!("{}{r}", nom_natural(t))
                             })
                             .collect::<Vec<_>>()
@@ -422,16 +516,30 @@ impl Compas {
                     cols.push(self.t("camp.nia"));
                 }
                 cols.extend(["llist.edat", "llist.tutors", "camp.telefon", "camp.email", "llist.imatge"].map(|k| self.t(k)));
-                let prof = grup.s("professor").map(|p| format!(" · {}: {p}", self.t("camp.professor_id"))).unwrap_or_default();
+                let prof = grup
+                    .s("professor")
+                    .map(|p| format!(" · {}: {p}", self.t("camp.professor_id")))
+                    .unwrap_or_default();
                 Informe {
                     titol: format!("{} · {}", grup.txt("assignatura"), grup.txt("nom")),
                     subtitol: Some(format!("{} {}{prof}", self.t("camp.curs_id"), grup.txt("curs"))),
-                    seccions: vec![Seccio { titol: None, cols, num: vec![if amb_nia { 2 } else { 1 }], files, destacats, peu: vec![] }],
+                    seccions: vec![Seccio {
+                        titol: None,
+                        cols,
+                        num: vec![if amb_nia { 2 } else { 1 }],
+                        files,
+                        destacats,
+                        peu: vec![],
+                    }],
                     nota: Some(self.t("llist.nota_imatge")),
                 }
             }
             "socis" => {
-                let mut on = if g("baixes") == "1" { "1=1".to_string() } else { "s.estat = 'actiu'".into() };
+                let mut on = if g("baixes") == "1" {
+                    "1=1".to_string()
+                } else {
+                    "s.estat = 'actiu'".into()
+                };
                 let mut vals: Vec<rusqlite::types::Value> = vec![];
                 if !g("tipus").is_empty() {
                     on += " AND s.tipus = ?";
@@ -444,8 +552,11 @@ impl Compas {
                     ),
                     rusqlite::params_from_iter(vals),
                 )?;
-                let tipus: HashMap<String, String> =
-                    self.opcions_ref("tipus_socis")?.into_iter().map(|(i, n)| (i.to_string(), n)).collect();
+                let tipus: HashMap<String, String> = self
+                    .opcions_ref("tipus_socis")?
+                    .into_iter()
+                    .map(|(i, n)| (i.to_string(), n))
+                    .collect();
                 let files = socis
                     .iter()
                     .map(|s| {
@@ -472,9 +583,17 @@ impl Compas {
                     titol: self.t("llist.socis_titol"),
                     subtitol: Some(sub),
                     seccions: vec![Seccio {
-                        cols: ["camp.numero", "ent1.socis", "camp.document", "camp.telefon", "camp.email", "camp.tipus", "camp.data_alta"]
-                            .map(|k| self.t(k))
-                            .to_vec(),
+                        cols: [
+                            "camp.numero",
+                            "ent1.socis",
+                            "camp.document",
+                            "camp.telefon",
+                            "camp.email",
+                            "camp.tipus",
+                            "camp.data_alta",
+                        ]
+                        .map(|k| self.t(k))
+                        .to_vec(),
                         num: vec![0],
                         files,
                         ..Default::default()
@@ -492,18 +611,35 @@ impl Compas {
                     [agr.i("id").unwrap_or(0)],
                 )?;
                 let mut seccions: Vec<(String, Seccio)> = vec![];
-                let cols = ["llist.music", "camp.funcio", "camp.telefon", "camp.email", "camp.data_alta"].map(|k| self.t(k)).to_vec();
+                let cols = ["llist.music", "camp.funcio", "camp.telefon", "camp.email", "camp.data_alta"]
+                    .map(|k| self.t(k))
+                    .to_vec();
                 for m in &membres {
-                    let inst = m.s("instrument_veu").map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).unwrap_or_else(|| self.t("llist.sense_instrument"));
+                    let inst = m
+                        .s("instrument_veu")
+                        .map(|x| x.trim().to_string())
+                        .filter(|x| !x.is_empty())
+                        .unwrap_or_else(|| self.t("llist.sense_instrument"));
                     let clau = inst.to_lowercase();
                     let pos = match seccions.iter().position(|(k, _)| *k == clau) {
                         Some(i) => i,
                         None => {
-                            seccions.push((clau, Seccio { titol: Some(inst), cols: cols.clone(), ..Default::default() }));
+                            seccions.push((
+                                clau,
+                                Seccio {
+                                    titol: Some(inst),
+                                    cols: cols.clone(),
+                                    ..Default::default()
+                                },
+                            ));
                             seccions.len() - 1
                         }
                     };
-                    let funcio = m.s("funcio").filter(|f| f != "membre").map(|f| self.t(&format!("opt.{f}"))).unwrap_or_default();
+                    let funcio = m
+                        .s("funcio")
+                        .filter(|f| f != "membre")
+                        .map(|f| self.t(&format!("opt.{f}")))
+                        .unwrap_or_default();
                     seccions[pos].1.files.push(vec![
                         nom_llista(m),
                         funcio,
@@ -550,9 +686,22 @@ impl Compas {
                         Some(c) => self.conn.query_row("SELECT nom FROM cursos WHERE id = ?", [c], |r| r.get(0)).ok(),
                         None => None,
                     };
-                    (ps, format!("{}{}", self.t("llist.tot_alumnat"), nc.map(|n| format!(" · {n}")).unwrap_or_default()))
+                    (
+                        ps,
+                        format!(
+                            "{}{}",
+                            self.t("llist.tot_alumnat"),
+                            nc.map(|n| format!(" · {n}")).unwrap_or_default()
+                        ),
+                    )
                 };
-                let compte = |v: &str| persones.iter().filter(|p| p.s("consentiment_imatge").as_deref().unwrap_or("pendent") == v).count().to_string();
+                let compte = |v: &str| {
+                    persones
+                        .iter()
+                        .filter(|p| p.s("consentiment_imatge").as_deref().unwrap_or("pendent") == v)
+                        .count()
+                        .to_string()
+                };
                 let destacats = persones
                     .iter()
                     .enumerate()
@@ -564,18 +713,29 @@ impl Compas {
                     .map(|p| {
                         vec![
                             nom_llista(p),
-                            p.s("data_naixement").and_then(|n| edat(&n, &avui)).map(|e| e.to_string()).unwrap_or_default(),
-                            self.t(&format!("imatge.{}", p.s("consentiment_imatge").unwrap_or_else(|| "pendent".into()))),
+                            p.s("data_naixement")
+                                .and_then(|n| edat(&n, &avui))
+                                .map(|e| e.to_string())
+                                .unwrap_or_default(),
+                            self.t(&format!(
+                                "imatge.{}",
+                                p.s("consentiment_imatge").unwrap_or_else(|| "pendent".into())
+                            )),
                             p.s("consentiment_data").map(|d| dl(&d)).unwrap_or_default(),
                         ]
                     })
                     .collect();
                 Informe {
                     titol: format!("{} · {titol}", self.t("llist.consent_titol")),
-                    subtitol: Some(self.tf("llist.consent_resum", &[&compte("autoritza"), &compte("no_autoritza"), &compte("pendent")])),
+                    subtitol: Some(self.tf(
+                        "llist.consent_resum",
+                        &[&compte("autoritza"), &compte("no_autoritza"), &compte("pendent")],
+                    )),
                     seccions: vec![Seccio {
                         titol: None,
-                        cols: ["ent1.alumnes", "llist.edat", "llist.imatge", "camp.consentiment_data"].map(|k| self.t(k)).to_vec(),
+                        cols: ["ent1.alumnes", "llist.edat", "llist.imatge", "camp.consentiment_data"]
+                            .map(|k| self.t(k))
+                            .to_vec(),
                         num: vec![1],
                         files,
                         destacats,
@@ -588,7 +748,10 @@ impl Compas {
             "memoria" => self.dades_memoria(id("curs"))?,
             "categories" => self.dades_categories(&g("qui"))?,
             "llicencies" => {
-                let temporada = p.get("temporada").cloned().unwrap_or_else(|| self.nom_exercici(self.any_exercici()));
+                let temporada = p
+                    .get("temporada")
+                    .cloned()
+                    .unwrap_or_else(|| self.nom_exercici(self.any_exercici()));
                 let files = self.consulta(
                     "SELECT l.*, p.nom, p.cognoms, p.data_naixement, a.nom AS agrupacio FROM llicencies l JOIN persones p ON p.id = l.persona_id \
                      LEFT JOIN agrupacions a ON a.id = l.agrupacio_id WHERE l.estat <> 'baixa' AND (?1 = '' OR l.temporada = ?1) \
@@ -597,9 +760,17 @@ impl Compas {
                 )?;
                 let cats = self.llista_categories()?;
                 let any = self.any_exercici();
-                let cols = ["ent1.persones", "llist.categoria", "camp.federacio", "camp.numero_llicencia", "camp.data_caducitat", "camp.revisio_medica", "camp.estat_llicencia"]
-                    .map(|k| self.t(k))
-                    .to_vec();
+                let cols = [
+                    "ent1.persones",
+                    "llist.categoria",
+                    "camp.federacio",
+                    "camp.numero_llicencia",
+                    "camp.data_caducitat",
+                    "camp.revisio_medica",
+                    "camp.estat_llicencia",
+                ]
+                .map(|k| self.t(k))
+                .to_vec();
                 let mut seccions: Vec<Seccio> = vec![];
                 let prop = crate::associacio::d_mes(30);
                 for l in &files {
@@ -607,7 +778,11 @@ impl Compas {
                     let pos = match seccions.iter().position(|s| s.titol.as_deref() == Some(&clau)) {
                         Some(i) => i,
                         None => {
-                            seccions.push(Seccio { titol: Some(clau), cols: cols.clone(), ..Default::default() });
+                            seccions.push(Seccio {
+                                titol: Some(clau),
+                                cols: cols.clone(),
+                                ..Default::default()
+                            });
                             seccions.len() - 1
                         }
                     };
@@ -627,7 +802,15 @@ impl Compas {
                     ]);
                 }
                 Informe {
-                    titol: format!("{}{}", self.t("inf.llicencies"), if temporada.is_empty() { String::new() } else { format!(" · {temporada}") }),
+                    titol: format!(
+                        "{}{}",
+                        self.t("inf.llicencies"),
+                        if temporada.is_empty() {
+                            String::new()
+                        } else {
+                            format!(" · {temporada}")
+                        }
+                    ),
                     subtitol: Some(self.tf("n_resultats", &[&files.len().to_string()])),
                     seccions,
                     nota: Some(self.t("llic.nota_informe")),
@@ -648,9 +831,18 @@ impl Compas {
                     subtitol: Some(self.tf("n_resultats", &[&files.len().to_string()])),
                     seccions: vec![Seccio {
                         titol: None,
-                        cols: ["camp.numero_federada", "camp.nom", "camp.cif", "camp.poblacio", "camp.representant", "camp.telefon", "camp.email", "camp.quota"]
-                            .map(|k| self.t(k))
-                            .to_vec(),
+                        cols: [
+                            "camp.numero_federada",
+                            "camp.nom",
+                            "camp.cif",
+                            "camp.poblacio",
+                            "camp.representant",
+                            "camp.telefon",
+                            "camp.email",
+                            "camp.quota",
+                        ]
+                        .map(|k| self.t(k))
+                        .to_vec(),
                         num: vec![0, 7],
                         files: files
                             .iter()
@@ -668,7 +860,16 @@ impl Compas {
                             })
                             .collect(),
                         destacats: vec![],
-                        peu: vec![String::new(), self.t("total"), String::new(), String::new(), String::new(), String::new(), String::new(), euros(total)],
+                        peu: vec![
+                            String::new(),
+                            self.t("total"),
+                            String::new(),
+                            String::new(),
+                            String::new(),
+                            String::new(),
+                            String::new(),
+                            euros(total),
+                        ],
                     }],
                     nota: None,
                 }
@@ -678,18 +879,31 @@ impl Compas {
                     "SELECT c.*, p.nom, p.cognoms FROM carrecs_festa c JOIN persones p ON p.id = c.persona_id ORDER BY c.exercici DESC, c.id",
                     [],
                 )?;
-                let cols = ["camp.carrec_festa", "ent1.persones", "camp.data_proclamacio"].map(|k| self.t(k)).to_vec();
+                let cols = ["camp.carrec_festa", "ent1.persones", "camp.data_proclamacio"]
+                    .map(|k| self.t(k))
+                    .to_vec();
                 let mut seccions: Vec<(String, Seccio)> = vec![];
                 for c in &files {
                     let ex = c.txt("exercici");
                     let pos = match seccions.iter().position(|(k, _)| *k == ex) {
                         Some(i) => i,
                         None => {
-                            seccions.push((ex.clone(), Seccio { titol: Some(self.tf("festa.exercici", &[&ex])), cols: cols.clone(), ..Default::default() }));
+                            seccions.push((
+                                ex.clone(),
+                                Seccio {
+                                    titol: Some(self.tf("festa.exercici", &[&ex])),
+                                    cols: cols.clone(),
+                                    ..Default::default()
+                                },
+                            ));
                             seccions.len() - 1
                         }
                     };
-                    seccions[pos].1.files.push(vec![c.txt("carrec"), nom_llista(c), c.s("data").map(|d| dl(&d)).unwrap_or_default()]);
+                    seccions[pos].1.files.push(vec![
+                        c.txt("carrec"),
+                        nom_llista(c),
+                        c.s("data").map(|d| dl(&d)).unwrap_or_default(),
+                    ]);
                 }
                 Informe {
                     titol: self.t("inf.carrecs_festa"),
@@ -703,8 +917,15 @@ impl Compas {
     }
 
     fn dades_antiguitat(&mut self, p: &Params) -> Result<Informe> {
-        let any: i32 = p.get("any").and_then(|a| a.parse::<i32>().ok()).unwrap_or_else(|| avui()[..4].parse::<i32>().unwrap_or(2026)).clamp(1900, 2200);
-        let text_fites = p.get("fites").cloned().unwrap_or_else(|| self.cfg("antiguitat_fites").unwrap_or_else(|| "25, 50".into()));
+        let any: i32 = p
+            .get("any")
+            .and_then(|a| a.parse::<i32>().ok())
+            .unwrap_or_else(|| avui()[..4].parse::<i32>().unwrap_or(2026))
+            .clamp(1900, 2200);
+        let text_fites = p
+            .get("fites")
+            .cloned()
+            .unwrap_or_else(|| self.cfg("antiguitat_fites").unwrap_or_else(|| "25, 50".into()));
         let mut fites: Vec<i32> = text_fites
             .split(|c: char| !c.is_ascii_digit())
             .filter_map(|x| x.parse().ok())
@@ -716,8 +937,12 @@ impl Compas {
         if p.get("fites").is_some_and(|f| !f.is_empty()) && self.pot("socis.edit") {
             crate::db::desa_config(&self.conn, "antiguitat_fites", Some(&llista_fites))?;
         }
-        let cols_soci = ["ent1.socis", "camp.numero", "camp.data_alta", "antig.anys"].map(|k| self.t(k)).to_vec();
-        let cols_music = ["llist.music", "ent.agrupacions", "antig.primera_alta", "antig.anys"].map(|k| self.t(k)).to_vec();
+        let cols_soci = ["ent1.socis", "camp.numero", "camp.data_alta", "antig.anys"]
+            .map(|k| self.t(k))
+            .to_vec();
+        let cols_music = ["llist.music", "ent.agrupacions", "antig.primera_alta", "antig.anys"]
+            .map(|k| self.t(k))
+            .to_vec();
         let musics = self.consulta(
             "SELECT p.id, p.nom, p.cognoms, MIN(m.data_alta) AS alta, GROUP_CONCAT(DISTINCT CASE WHEN m.estat = 'actiu' THEN a.nom END) AS agrupacions \
              FROM membres m JOIN persones p ON p.id = m.persona_id JOIN agrupacions a ON a.id = m.agrupacio_id \
@@ -731,21 +956,36 @@ impl Compas {
         )?;
         let any_de = |f: &Valors, k: &str| f.s(k).and_then(|d| d.get(..4).and_then(|a| a.parse::<i32>().ok())).unwrap_or(0);
         let fila_soci = |x: &Valors, n: i32| vec![nom_llista(x), x.txt("numero"), dl(&x.txt("data_alta")), n.to_string()];
-        let fila_music = |x: &Valors, n: i32| vec![nom_llista(x), x.txt("agrupacions").replace(',', ", "), dl(&x.txt("alta")), n.to_string()];
+        let fila_music = |x: &Valors, n: i32| {
+            vec![
+                nom_llista(x),
+                x.txt("agrupacions").replace(',', ", "),
+                dl(&x.txt("alta")),
+                n.to_string(),
+            ]
+        };
         let mut seccions = vec![];
         for n in &fites {
             seccions.push(Seccio {
                 titol: Some(self.tf("antig.socis_fita", &[&n.to_string(), &any.to_string()])),
                 cols: cols_soci.clone(),
                 num: vec![1, 3],
-                files: socis.iter().filter(|x| any_de(x, "data_alta") == any - n).map(|x| fila_soci(x, *n)).collect(),
+                files: socis
+                    .iter()
+                    .filter(|x| any_de(x, "data_alta") == any - n)
+                    .map(|x| fila_soci(x, *n))
+                    .collect(),
                 ..Default::default()
             });
             seccions.push(Seccio {
                 titol: Some(self.tf("antig.musics_fita", &[&n.to_string(), &any.to_string()])),
                 cols: cols_music.clone(),
                 num: vec![3],
-                files: musics.iter().filter(|x| any_de(x, "alta") == any - n).map(|x| fila_music(x, *n)).collect(),
+                files: musics
+                    .iter()
+                    .filter(|x| any_de(x, "alta") == any - n)
+                    .map(|x| fila_music(x, *n))
+                    .collect(),
                 ..Default::default()
             });
         }
@@ -774,7 +1014,11 @@ impl Compas {
     }
 
     fn dades_categories(&self, qui: &str) -> Result<Informe> {
-        let qui = if ["socis", "alumnes", "membres", "persones"].contains(&qui) { qui } else { "socis" };
+        let qui = if ["socis", "alumnes", "membres", "persones"].contains(&qui) {
+            qui
+        } else {
+            "socis"
+        };
         let any = self.any_exercici();
         let sql = match qui {
             "alumnes" => "SELECT p.*, NULL AS numero FROM alumnes al JOIN persones p ON p.id = al.persona_id WHERE al.estat = 'actiu'",
@@ -782,8 +1026,13 @@ impl Compas {
             "persones" => "SELECT p.*, (SELECT s.numero FROM socis s WHERE s.persona_id = p.id AND s.estat = 'actiu' LIMIT 1) AS numero FROM persones p WHERE p.actiu = 1",
             _ => "SELECT p.*, s.numero FROM socis s JOIN persones p ON p.id = s.persona_id WHERE s.estat = 'actiu'",
         };
-        let persones = self.consulta(&format!("{sql} ORDER BY p.data_naixement DESC, p.cognoms COLLATE ALFA, p.nom COLLATE ALFA"), [])?;
-        let cols = ["ent1.persones", "camp.numero", "camp.data_naixement", "llist.edat_exercici"].map(|k| self.t(k)).to_vec();
+        let persones = self.consulta(
+            &format!("{sql} ORDER BY p.data_naixement DESC, p.cognoms COLLATE ALFA, p.nom COLLATE ALFA"),
+            [],
+        )?;
+        let cols = ["ent1.persones", "camp.numero", "camp.data_naixement", "llist.edat_exercici"]
+            .map(|k| self.t(k))
+            .to_vec();
         let cats = self.llista_categories()?;
         let mut seccions: Vec<(String, Seccio)> = cats
             .iter()
@@ -794,7 +1043,10 @@ impl Compas {
                         titol: Some(format!(
                             "{} ({})",
                             c.txt("nom"),
-                            self.tf("cat.edats", &[&c.i("edat_min").unwrap_or(0).to_string(), &c.i("edat_max").unwrap_or(0).to_string()])
+                            self.tf(
+                                "cat.edats",
+                                &[&c.i("edat_min").unwrap_or(0).to_string(), &c.i("edat_max").unwrap_or(0).to_string()]
+                            )
                         )),
                         cols: cols.clone(),
                         num: vec![1, 3],
@@ -803,7 +1055,12 @@ impl Compas {
                 )
             })
             .collect();
-        let mut sense = Seccio { titol: Some(self.t("cat.sense")), cols: cols.clone(), num: vec![1, 3], ..Default::default() };
+        let mut sense = Seccio {
+            titol: Some(self.t("cat.sense")),
+            cols: cols.clone(),
+            num: vec![1, 3],
+            ..Default::default()
+        };
         for pe in &persones {
             let n = pe.s("data_naixement");
             let fila = vec![
@@ -903,7 +1160,10 @@ impl Compas {
                 vec![self.t("llist.edat"), self.t("mem.alumnes")],
                 vec![1],
                 files,
-                vec![self.tf("mem.menors_majors", &[&menors.to_string(), &(alumnes.len() - menors).to_string()]), String::new()],
+                vec![
+                    self.tf("mem.menors_majors", &[&menors.to_string(), &(alumnes.len() - menors).to_string()]),
+                    String::new(),
+                ],
             ));
             seccions.push(simple(
                 self.t("mem.per_assignatura"),
@@ -922,7 +1182,11 @@ impl Compas {
             ));
             let mut pobs: Vec<(String, i64)> = vec![];
             for a in &alumnes {
-                let pob = a.s("poblacio").map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).unwrap_or_else(|| self.t("mem.sense_poblacio"));
+                let pob = a
+                    .s("poblacio")
+                    .map(|x| x.trim().to_string())
+                    .filter(|x| !x.is_empty())
+                    .unwrap_or_else(|| self.t("mem.sense_poblacio"));
                 match pobs.iter_mut().find(|(k, _)| *k == pob) {
                     Some(x) => x.1 += 1,
                     None => pobs.push((pob, 1)),
@@ -936,7 +1200,10 @@ impl Compas {
                 pobs.into_iter().map(|(k, v)| vec![k, v.to_string()]).collect(),
                 vec![],
             ));
-            let prof = n("SELECT COUNT(DISTINCT professor_id) FROM grups WHERE curs_id = ? AND professor_id IS NOT NULL", &[&cid]);
+            let prof = n(
+                "SELECT COUNT(DISTINCT professor_id) FROM grups WHERE curs_id = ? AND professor_id IS NOT NULL",
+                &[&cid],
+            );
             let grups = n("SELECT COUNT(*) FROM grups WHERE curs_id = ?", &[&cid]);
             seccions.push(simple(
                 self.t("mem.escola"),
@@ -976,7 +1243,10 @@ impl Compas {
         let any_ex = self.any_exercici();
         if !cats.is_empty() {
             let mut compte: HashMap<String, i64> = HashMap::new();
-            for pe in self.consulta("SELECT p.data_naixement FROM socis s JOIN persones p ON p.id = s.persona_id WHERE s.estat = 'actiu'", [])? {
+            for pe in self.consulta(
+                "SELECT p.data_naixement FROM socis s JOIN persones p ON p.id = s.persona_id WHERE s.estat = 'actiu'",
+                [],
+            )? {
                 let c = Self::categoria_edat(&cats, pe.s("data_naixement").as_deref(), any_ex).unwrap_or_else(|| self.t("cat.sense"));
                 *compte.entry(c).or_default() += 1;
             }
@@ -986,7 +1256,9 @@ impl Compas {
                 self.tf("mem.per_categoria", &[&self.nom_exercici(any_ex)]),
                 vec![self.t("llist.categoria"), self.t("ent.socis")],
                 vec![1],
-                noms.into_iter().filter_map(|c| compte.get(&c).map(|n| vec![c.clone(), n.to_string()])).collect(),
+                noms.into_iter()
+                    .filter_map(|c| compte.get(&c).map(|n| vec![c.clone(), n.to_string()]))
+                    .collect(),
                 vec![],
             ));
         }
@@ -1036,7 +1308,11 @@ impl Compas {
                 ));
             }
         }
-        let tipus: HashMap<String, String> = self.opcions_ref("tipus_socis")?.into_iter().map(|(i, n)| (i.to_string(), n)).collect();
+        let tipus: HashMap<String, String> = self
+            .opcions_ref("tipus_socis")?
+            .into_iter()
+            .map(|(i, n)| (i.to_string(), n))
+            .collect();
         let socis = self.consulta(
             "SELECT COALESCE(tipus, '') AS tipus, COUNT(*) AS n FROM socis WHERE estat = 'actiu' GROUP BY tipus ORDER BY n DESC",
             [],
@@ -1057,13 +1333,23 @@ impl Compas {
             vec![self.t("mem.concepte"), self.t("mem.total")],
             vec![1],
             vec![
-                vec![self.t("mem.altes"), n("SELECT COUNT(*) FROM socis WHERE substr(data_alta, 1, 4) = ?", &[&any_ref]).to_string()],
-                vec![self.t("mem.baixes"), n("SELECT COUNT(*) FROM socis WHERE substr(data_baixa, 1, 4) = ?", &[&any_ref]).to_string()],
+                vec![
+                    self.t("mem.altes"),
+                    n("SELECT COUNT(*) FROM socis WHERE substr(data_alta, 1, 4) = ?", &[&any_ref]).to_string(),
+                ],
+                vec![
+                    self.t("mem.baixes"),
+                    n("SELECT COUNT(*) FROM socis WHERE substr(data_baixa, 1, 4) = ?", &[&any_ref]).to_string(),
+                ],
             ],
             vec![],
         ));
         Ok(Informe {
-            titol: format!("{}{}", self.t("mem.titol"), curs.as_ref().map(|c| format!(" · {}", c.txt("nom"))).unwrap_or_default()),
+            titol: format!(
+                "{}{}",
+                self.t("mem.titol"),
+                curs.as_ref().map(|c| format!(" · {}", c.txt("nom"))).unwrap_or_default()
+            ),
             subtitol: Some(self.tf("mem.subtitol", &[&dl(&r)])),
             seccions,
             nota: Some(self.t("mem.nota")),
@@ -1105,7 +1391,11 @@ impl Compas {
     /// Fulls d'etiquetes amb el nom i l'adreça
     pub fn doc_etiquetes(&mut self, qui: &str, format: &str, salta: usize, nomes_adreca: bool, vores: bool) -> Result<Document> {
         self.requereix("persones.view")?;
-        let qui = if ["socis", "tutors", "musics", "totes"].contains(&qui) { qui } else { "socis" };
+        let qui = if ["socis", "tutors", "musics", "totes"].contains(&qui) {
+            qui
+        } else {
+            "socis"
+        };
         let f = FORMATS_ETIQUETES.iter().find(|x| x.0 == format).unwrap_or(&FORMATS_ETIQUETES[0]);
         let mut persones = self.destinataris_etiquetes(qui)?;
         if nomes_adreca {
@@ -1115,7 +1405,9 @@ impl Compas {
         let per_full = (f.1 * f.2) as usize;
         let mut caselles: Vec<Option<Vec<String>>> = vec![None; salta.min(30)];
         for pe in &persones {
-            let mut l3 = format!("{} {}", pe.txt("codi_postal").trim(), pe.txt("poblacio").trim()).trim().to_string();
+            let mut l3 = format!("{} {}", pe.txt("codi_postal").trim(), pe.txt("poblacio").trim())
+                .trim()
+                .to_string();
             if let Some(prov) = pe.s("provincia").map(|x| x.trim().to_string()).filter(|x| !x.is_empty()) {
                 if prov.to_lowercase() != pe.txt("poblacio").trim().to_lowercase() {
                     l3 = if l3.is_empty() { prov } else { format!("{l3} ({prov})") };
@@ -1137,7 +1429,15 @@ impl Compas {
             .map(|c| Full {
                 classe: "etiquetes",
                 capcalera: false,
-                blocs: vec![Bloc::Etiquetes { cols: f.1, amplada: f.3, alcada: f.4, dalt: f.5, esquerra: f.6, vores, caselles: c.to_vec() }],
+                blocs: vec![Bloc::Etiquetes {
+                    cols: f.1,
+                    amplada: f.3,
+                    alcada: f.4,
+                    dalt: f.5,
+                    esquerra: f.6,
+                    vores,
+                    caselles: c.to_vec(),
+                }],
             })
             .collect();
         Ok(Document {

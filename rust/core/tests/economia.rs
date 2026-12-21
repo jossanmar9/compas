@@ -469,19 +469,37 @@ fn rebuts_activitat_i_federades() {
     let adult = persona(&mut c, "Adulta", "1980-01-01");
     let altra = persona(&mut c, "Rep", "1975-01-01");
     let act = c
-        .desa_fila("activitats", None, &v(json!({"nom": "Sopar", "data": "2026-12-30", "preu": 25, "places": 40})))
+        .desa_fila(
+            "activitats",
+            None,
+            &v(json!({"nom": "Sopar", "data": "2026-12-30", "preu": 25, "places": 40})),
+        )
         .unwrap();
     let ins = c
-        .desa_fila("activitat_inscripcions", None, &v(json!({"activitat_id": act, "persona_id": adult, "places": 2})))
+        .desa_fila(
+            "activitat_inscripcions",
+            None,
+            &v(json!({"activitat_id": act, "persona_id": adult, "places": 2})),
+        )
         .unwrap();
     // L'import es calcula amb el preu i les places
     assert_eq!(c.fila("activitat_inscripcions", ins).unwrap()["import"], json!(50.0));
     let op = c.opcions_generacio(None, None).unwrap();
     assert!(op.activitats.unwrap().iter().any(|a| a.id == act));
-    let d = DemandaRebuts { tipus: "activitat".into(), any: None, curs: None, periode: String::new(), activitat: Some(act) };
+    let d = DemandaRebuts {
+        tipus: "activitat".into(),
+        any: None,
+        curs: None,
+        periode: String::new(),
+        activitat: Some(act),
+    };
     let p = c.previsualitza_rebuts(&d).unwrap();
     assert_eq!((p.nous, p.total_nous), (1, 50.0));
-    assert!(p.rebuts[0].linies[0].concepte.contains("2 places"), "{}", p.rebuts[0].linies[0].concepte);
+    assert!(
+        p.rebuts[0].linies[0].concepte.contains("2 places"),
+        "{}",
+        p.rebuts[0].linies[0].concepte
+    );
     let (n, _, _) = c.genera_rebuts(&d, "2026-12-01").unwrap();
     assert_eq!(n, 1);
     // La inscripció apunta al seu rebut, i ja no se'n fa un altre
@@ -490,9 +508,21 @@ fn rebuts_activitat_i_federades() {
 
     // Federades (el mòdul no ve actiu en una societat musical): a nom de qui la representa; la que no en té ix a «sense pagador»
     compas_core::db::desa_config(c.conn(), "moduls_desactivats", Some("")).unwrap();
-    c.desa_fila("entitats_federades", None, &v(json!({"nom": "Falla A", "quota": 120, "persona_id": altra, "numero": "3"}))).unwrap();
-    c.desa_fila("entitats_federades", None, &v(json!({"nom": "Falla B", "quota": 120}))).unwrap();
-    let d = DemandaRebuts { tipus: "federades".into(), any: Some(2026), curs: None, periode: String::new(), activitat: None };
+    c.desa_fila(
+        "entitats_federades",
+        None,
+        &v(json!({"nom": "Falla A", "quota": 120, "persona_id": altra, "numero": "3"})),
+    )
+    .unwrap();
+    c.desa_fila("entitats_federades", None, &v(json!({"nom": "Falla B", "quota": 120})))
+        .unwrap();
+    let d = DemandaRebuts {
+        tipus: "federades".into(),
+        any: Some(2026),
+        curs: None,
+        periode: String::new(),
+        activitat: None,
+    };
     let p = c.previsualitza_rebuts(&d).unwrap();
     assert_eq!((p.nous, p.total_nous), (1, 120.0));
     assert_eq!(p.sense_pagador, vec!["Falla B".to_string()]);

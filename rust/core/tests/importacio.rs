@@ -41,9 +41,15 @@ fn importa_socis_alumnes_i_obres() {
          ;Garcia Puig, Anna;12/03/1970;12345678Z;;\n",
         "socis",
     );
-    assert_eq!(imp.assignacio, vec!["numero", "nom_complet", "data_naixement", "document", "telefon", "iban"]);
+    assert_eq!(
+        imp.assignacio,
+        vec!["numero", "nom_complet", "data_naixement", "document", "telefon", "iban"]
+    );
     let rev = c.revisa_importacio(&imp).unwrap();
-    assert_eq!(rev.files.iter().map(|f| f.estat.as_str()).collect::<Vec<_>>(), vec!["nova", "nova", "repetida"]);
+    assert_eq!(
+        rev.files.iter().map(|f| f.estat.as_str()).collect::<Vec<_>>(),
+        vec!["nova", "nova", "repetida"]
+    );
     let r = c.executa_importacio(&imp, &[]).unwrap();
     assert_eq!((r.noves, r.rols, r.saltades, r.domiciliacions), (2, 2, 1, 1));
     let nums: Vec<String> = c
@@ -57,12 +63,21 @@ fn importa_socis_alumnes_i_obres() {
     assert_eq!(nums, vec!["7", "8"]);
 
     // La mateixa persona torna a vindre: es reconeix pel DNI i, si es marca, només es completen les dades
-    let imp = llig(&c, dir.path(), "p.csv", "Nom;Cognoms;DNI;Correu\nAnna;Garcia Puig;12.345.678-Z;anna@exemple.org\n", "persones");
+    let imp = llig(
+        &c,
+        dir.path(),
+        "p.csv",
+        "Nom;Cognoms;DNI;Correu\nAnna;Garcia Puig;12.345.678-Z;anna@exemple.org\n",
+        "persones",
+    );
     let rev = c.revisa_importacio(&imp).unwrap();
     assert_eq!(rev.files[0].estat, "existeix");
     let r = c.executa_importacio(&imp, &[2]).unwrap();
     assert_eq!((r.noves, r.actualitzades), (0, 1));
-    let email: String = c.conn().query_row("SELECT email FROM persones WHERE document = '12345678Z'", [], |x| x.get(0)).unwrap();
+    let email: String = c
+        .conn()
+        .query_row("SELECT email FROM persones WHERE document = '12345678Z'", [], |x| x.get(0))
+        .unwrap();
     assert_eq!(email, "anna@exemple.org");
 
     // Alumnes: el NIA perd els zeros en Excel i es tornen a posar; el tutor es crea i paga la domiciliació
@@ -81,7 +96,11 @@ fn importa_socis_alumnes_i_obres() {
     assert_eq!(nia, "012345");
     let titular: String = c
         .conn()
-        .query_row("SELECT p.nom FROM mandats m JOIN persones p ON p.id = m.persona_id ORDER BY m.id DESC LIMIT 1", [], |x| x.get(0))
+        .query_row(
+            "SELECT p.nom FROM mandats m JOIN persones p ON p.id = m.persona_id ORDER BY m.id DESC LIMIT 1",
+            [],
+            |x| x.get(0),
+        )
         .unwrap();
     assert_eq!(titular, "Marta");
 
@@ -97,19 +116,38 @@ fn importa_socis_alumnes_i_obres() {
     assert_eq!((r.noves, r.tipus_nous), (2, 1));
     let rev = c.revisa_importacio(&imp).unwrap();
     assert!(rev.files.iter().all(|f| f.estat == "existeix"));
-    let estat: String = c.conn().query_row("SELECT estat FROM obres WHERE numero_arxiu = 'ARX-1'", [], |x| x.get(0)).unwrap();
+    let estat: String = c
+        .conn()
+        .query_row("SELECT estat FROM obres WHERE numero_arxiu = 'ARX-1'", [], |x| x.get(0))
+        .unwrap();
     assert_eq!(estat, "incomplet");
 
     // Abans d'importar s'ha fet una còpia de seguretat
-    assert!(std::fs::read_dir(dir.path().join("copies")).unwrap().any(|f| f.unwrap().file_name().to_string_lossy().contains("abans-importar")));
+    assert!(std::fs::read_dir(dir.path().join("copies")).unwrap().any(|f| f
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .contains("abans-importar")));
 
     // Els documents d'una entitat recent no fallen encara que falten dades
     for doc in ["full_alta", "rgpd", "junta"] {
-        let d = c.document(&DemandaDocument { doc: doc.into(), ..Default::default() }).unwrap();
+        let d = c
+            .document(&DemandaDocument {
+                doc: doc.into(),
+                ..Default::default()
+            })
+            .unwrap();
         assert!(!d.fulls.is_empty(), "{doc}");
     }
     let soci: i64 = c.conn().query_row("SELECT id FROM socis LIMIT 1", [], |x| x.get(0)).unwrap();
-    let d = c.document(&DemandaDocument { doc: "certificat".into(), tipus: Some("soci".into()), id: Some(soci), ..Default::default() }).unwrap();
+    let d = c
+        .document(&DemandaDocument {
+            doc: "certificat".into(),
+            tipus: Some("soci".into()),
+            id: Some(soci),
+            ..Default::default()
+        })
+        .unwrap();
     let text = serde_json::to_string(&d).unwrap();
     assert!(text.contains("Anna Garcia Puig") && text.contains("12345678Z"), "{text}");
 }
