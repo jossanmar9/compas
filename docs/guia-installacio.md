@@ -23,7 +23,7 @@ Baixa l'[última versió](https://github.com/jossanmar9/compas/releases/latest).
 | Fedora, openSUSE… | `compas-X.Y.Z.x86_64.rpm` |
 | Qualsevol Linux, sense instal·lar | `Compas-X.Y.Z-linux-x86_64.AppImage` |
 | macOS | `Compas-X.Y.Z-macos.dmg` |
-| Android | `Compas-X.Y.Z-android.apk` |
+| Android | `Compas-X.Y.Z-android-arm64.apk` (la majoria de mòbils) o `Compas-X.Y.Z-android.apk` (qualsevol, també els vells) |
 
 ## Windows
 
@@ -72,7 +72,7 @@ L'AppImage necessita les biblioteques WebKitGTK 4.1 i GTK 3, que porten la major
 
 ## Android
 
-1. Al mòbil o la tauleta, baixa `Compas-X.Y.Z-android.apk` de la pàgina de versions i obri'l.
+1. Al mòbil o la tauleta, baixa `Compas-X.Y.Z-android-arm64.apk` de la pàgina de versions i obri'l. Si el mòbil diu que l'aplicació no és compatible (passa amb alguns de molt vells), baixa `Compas-X.Y.Z-android.apk`, que va en tots.
 2. Android demanarà permís per a instal·lar aplicacions des del navegador o des de l'aplicació de fitxers: prem **Configuració**, activa **Permet d'esta font** i torna arrere.
 3. Prem **Instal·la**. Si Google Play Protect diu que no coneix l'aplicació, prem **Més detalls → Instal·la igualment**: Compàs no està a Google Play.
 

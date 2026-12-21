@@ -102,7 +102,7 @@ Descarga la [última versión](../../releases/latest):
 | **Fedora, openSUSE…** | `compas-X.Y.Z.x86_64.rpm` | `sudo dnf install ./compas-X.Y.Z.x86_64.rpm` |
 | **Cualquier Linux** | `Compas-X.Y.Z-linux-x86_64.AppImage` | Sin instalar: hazlo ejecutable y ábrelo. |
 | **macOS** | `Compas-X.Y.Z-macos.dmg` | Ábrelo y arrastra Compàs a Aplicaciones. |
-| **Android** (móvil o tableta) | `Compas-X.Y.Z-android.apk` | Ábrelo en el móvil y permite instalar aplicaciones de esta fuente. Las copias se guardan dentro de la app: guarda una de vez en cuando. |
+| **Android** (móvil o tableta) | `Compas-X.Y.Z-android-arm64.apk` (o `-android.apk`, para cualquier Android, también los viejos) | Ábrelo en el móvil y permite instalar aplicaciones de esta fuente. Las copias se guardan dentro de la app: guarda una de vez en cuando. |
 
 Compàs todavía no está firmado digitalmente, así que la primera vez Windows (SmartScreen) y macOS (Gatekeeper) pueden avisar. En Windows: **Más información → Ejecutar de todas formas**. En macOS: clic derecho sobre Compàs → **Abrir**. Los paquetes se hacen en GitHub Actions a partir del código público. Más detalles en la [guía de instalación](docs/guia-instalacion.md).
 

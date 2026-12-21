@@ -182,7 +182,8 @@ jobs:
               f'| **compas-{v}.x86_64.rpm** | Fedora, openSUSE…: `sudo dnf install ./compas-{v}.x86_64.rpm` |',
               f'| **Compas-{v}-linux-x86_64.AppImage** | Qualsevol Linux, sense instal·lar: fes-lo executable i obri\'l. |',
               f'| **Compas-{v}-macos.dmg** | macOS 11 o posterior (Intel i Apple Silicon). |',
-          ] + ([f'| **Compas-{v}-android.apk** | Android 7 o posterior: obri\'l al mòbil i permet instal·lar aplicacions d\'esta font. |']
+          ] + ([f'| **Compas-{v}-android-arm64.apk** | Android 7 o posterior, per a la majoria de mòbils i tauletes (més menut). Obri\'l al mòbil i permet instal·lar aplicacions d\'esta font. |',
+                f'| **Compas-{v}-android.apk** | El mateix, per a qualsevol Android (també els més vells o amb processador Intel). |']
                if os.path.exists(f'paquets/Compas-{v}-android.apk') else []) + ['',
               '**Si ja feies servir Compàs 2**: instal·la la versió nova i, la primera vegada, tria «Continua amb les meues dades». '
               'Les dades es copien; la versió anterior no es toca.', '',

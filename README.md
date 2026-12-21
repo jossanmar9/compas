@@ -102,7 +102,7 @@ Baixa l'[última versió](../../releases/latest):
 | **Fedora, openSUSE…** | `compas-X.Y.Z.x86_64.rpm` | `sudo dnf install ./compas-X.Y.Z.x86_64.rpm` |
 | **Qualsevol Linux** | `Compas-X.Y.Z-linux-x86_64.AppImage` | Sense instal·lar: fes-lo executable i obri'l. |
 | **macOS** | `Compas-X.Y.Z-macos.dmg` | Obri'l i arrossega Compàs a Aplicacions. |
-| **Android** (mòbil o tauleta) | `Compas-X.Y.Z-android.apk` | Obri'l al mòbil i permet instal·lar aplicacions d'esta font. Les còpies es guarden dins de l'app: desa-ne una de tant en tant. |
+| **Android** (mòbil o tauleta) | `Compas-X.Y.Z-android-arm64.apk` (o `-android.apk`, per a qualsevol Android, també els vells) | Obri'l al mòbil i permet instal·lar aplicacions d'esta font. Les còpies es guarden dins de l'app: desa-ne una de tant en tant. |
 
 Compàs encara no està signat digitalment, així que la primera vegada Windows (SmartScreen) i macOS (Gatekeeper) poden avisar. A Windows: **Més informació → Executa igualment**. A macOS: clic dret sobre Compàs → **Obri**. Els paquets es fan a GitHub Actions a partir del codi públic. Més detalls a la [guia d'instal·lació](docs/guia-installacio.md).
 

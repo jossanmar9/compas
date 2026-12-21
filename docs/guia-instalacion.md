@@ -23,7 +23,7 @@ Descarga la [última versión](https://github.com/jossanmar9/compas/releases/lat
 | Fedora, openSUSE… | `compas-X.Y.Z.x86_64.rpm` |
 | Cualquier Linux, sin instalar | `Compas-X.Y.Z-linux-x86_64.AppImage` |
 | macOS | `Compas-X.Y.Z-macos.dmg` |
-| Android | `Compas-X.Y.Z-android.apk` |
+| Android | `Compas-X.Y.Z-android-arm64.apk` (la mayoría de móviles) o `Compas-X.Y.Z-android.apk` (cualquiera, también los viejos) |
 
 ## Windows
 
@@ -72,7 +72,7 @@ La AppImage necesita las bibliotecas WebKitGTK 4.1 y GTK 3, que traen la mayorí
 
 ## Android
 
-1. En el móvil o la tableta, descarga `Compas-X.Y.Z-android.apk` de la página de versiones y ábrelo.
+1. En el móvil o la tableta, descarga `Compas-X.Y.Z-android-arm64.apk` de la página de versiones y ábrelo. Si el móvil dice que la aplicación no es compatible (pasa con algunos muy viejos), descarga `Compas-X.Y.Z-android.apk`, que va en todos.
 2. Android pedirá permiso para instalar aplicaciones desde el navegador o desde la aplicación de archivos: pulsa **Ajustes**, activa **Permitir de esta fuente** y vuelve atrás.
 3. Pulsa **Instalar**. Si Google Play Protect dice que no conoce la aplicación, pulsa **Más detalles → Instalar de todas formas**: Compàs no está en Google Play.
 

@@ -91,6 +91,13 @@ jobs:
           "$eines/apksigner" sign --ks "$clau" --ks-key-alias "$alies" --ks-pass "pass:$contra" --key-pass "pass:$contra" \
             --out "paquet/$nom" alineat.apk
           "$eines/apksigner" verify --print-certs "paquet/$nom" | head -3
+          # Un altre APK, només per als mòbils actuals (arm64): el mateix sense les altres arquitectures, molt més menut
+          cp "$sense" arm64-sense.apk
+          zip -q -d arm64-sense.apk 'lib/armeabi-v7a/*' 'lib/x86_64/*'
+          "$eines/zipalign" -f -p 4 arm64-sense.apk arm64-alineat.apk
+          "$eines/apksigner" sign --ks "$clau" --ks-key-alias "$alies" --ks-pass "pass:$contra" --key-pass "pass:$contra" \
+            --out "paquet/${nom%.apk}-arm64.apk" arm64-alineat.apk
+          "$eines/apksigner" verify "paquet/${nom%.apk}-arm64.apk"
           ls -la paquet
       # Només l'APK signat amb la clau de l'entitat es diu «paquets-Android» (el que publica publica.yml)
       - uses: actions/upload-artifact@v4
@@ -122,7 +129,7 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            adb install -r paquet/*.apk
+            adb install -r "$(ls paquet/*.apk | grep -v arm64 | head -1)"
             adb shell monkey -p io.github.jossanmar9.compas -c android.intent.category.LAUNCHER 1
             sleep 30
             echo "== procés: $(adb shell pidof io.github.jossanmar9.compas)"
